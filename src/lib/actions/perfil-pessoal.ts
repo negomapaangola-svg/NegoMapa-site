@@ -82,7 +82,7 @@ export async function actualizarLocalizacaoCliente(input: { provincia: unknown; 
       !municipio || municipio.length > 100 || bairro.length > 100) {
       return { ok: false, message: 'Seleccione uma província e indique um município válidos.' };
     }
-    const { data: perfil, error: perfilError } = await supabase.from('profiles').select('account_type,account_status').eq('id', user.id).maybeSingle();
+    const { data: perfil, error: perfilError } = await supabase.from('profiles').select('account_type').eq('id', user.id).maybeSingle();
     if (perfilError || perfil?.account_type !== 'cliente') return { ok: false, message: 'Esta opção está disponível apenas para contas de cliente.' };
     const { data: actualizado, error } = await supabase.from('profiles').update({
       localizacao_provincia: provincia, localizacao_municipio: municipio, localizacao_bairro: bairro || null,
@@ -218,7 +218,7 @@ export async function escolherTipoConta(tipo: unknown) {
     }
 
     const { data: perfil, error: leituraError } = await admin
-      .from('profiles').select('account_type').eq('id', user.id).maybeSingle()
+      .from('profiles').select('account_type,account_status').eq('id', user.id).maybeSingle()
 
     if (leituraError) {
       console.error('Erro ao verificar o tipo de conta. Código:', leituraError.code)
