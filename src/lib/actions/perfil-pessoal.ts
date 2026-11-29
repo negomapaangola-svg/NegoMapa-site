@@ -82,7 +82,7 @@ export async function actualizarLocalizacaoCliente(input: { provincia: unknown; 
       !municipio || municipio.length > 100 || bairro.length > 100) {
       return { ok: false, message: 'Seleccione uma província e indique um município válidos.' };
     }
-    const { data: perfil, error: perfilError } = await supabase.from('profiles').select('account_type').eq('id', user.id).maybeSingle();
+    const { data: perfil, error: perfilError } = await supabase.from('profiles').select('account_type,account_status').eq('id', user.id).maybeSingle();
     if (perfilError || perfil?.account_type !== 'cliente') return { ok: false, message: 'Esta opção está disponível apenas para contas de cliente.' };
     const { data: actualizado, error } = await supabase.from('profiles').update({
       localizacao_provincia: provincia, localizacao_municipio: municipio, localizacao_bairro: bairro || null,
@@ -224,6 +224,9 @@ export async function escolherTipoConta(tipo: unknown) {
       console.error('Erro ao verificar o tipo de conta. Código:', leituraError.code)
       return { ok: false, message: 'Não foi possível verificar a conta.' }
     }
+    if (perfil && perfil.account_status !== 'active') {
+      return { ok: false, message: 'A conta não está activa. Regularize o estado da conta antes de continuar.' }
+    }
     if (perfil?.account_type === 'cliente') {
       return { ok: true, message: 'A sua conta já está configurada como cliente.' }
     }
@@ -234,13 +237,13 @@ export async function escolherTipoConta(tipo: unknown) {
     if (perfil) {
       const { data, error: updateError } = await admin
         .from('profiles').update({ account_type: 'cliente' })
-        .eq('id', user.id).is('account_type', null).select('id').maybeSingle()
+        .eq('id', user.id).eq('account_status', 'active').is('account_type', null).select('id').maybeSingle()
       if (updateError || !data) {
         return { ok: false, message: 'A escolha já foi efectuada ou não pôde ser guardada.' }
       }
     } else {
       const { error: insertError } = await admin
-        .from('profiles').insert({ id: user.id, account_type: 'cliente' })
+        .from('profiles').insert({ id: user.id, account_type: 'cliente', account_status: 'active' })
       if (insertError) {
         console.error('Erro ao criar perfil pessoal. Código:', insertError.code)
         return { ok: false, message: 'Não foi possível criar o perfil pessoal. Actualize a página e tente novamente.' }
