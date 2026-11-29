@@ -54,6 +54,31 @@ export default function CadastrarEmpresaPage() {
   const [accountStatus, setAccountStatus] = React.useState<"idle" | "submitting">("idle")
   const [pendingEmail, setPendingEmail] = React.useState<string | null>(null)
 
+  // Um cadastro empresarial começa sempre por uma conta cliente activa.
+  // A escolha inicial é feita no servidor e nunca atribui o tipo empresa.
+  const prepararContaCliente = async (currentUser: User): Promise<boolean> => {
+    const escolha = await escolherTipoConta("cliente")
+    if (!escolha.ok) {
+      setAcessoBloqueado(escolha.message)
+      return false
+    }
+
+    const permissao = await verificarPodeCriarEmpresa()
+    if (!permissao.success) {
+      setAcessoBloqueado(permissao.error ?? "Esta conta não pode criar uma empresa.")
+      return false
+    }
+
+    const { data: cats } = await createBrowserSupabaseClient()
+      .from("categorias")
+      .select("id, nome")
+      .eq("ativo", true)
+      .order("nome")
+    setCategorias((cats as CategoriaOpcao[]) ?? [])
+    setUser(currentUser)
+    return true
+  }
+
   React.useEffect(() => {
     async function fetchUser() {
       const supabase = createBrowserSupabaseClient()
@@ -79,31 +104,6 @@ export default function CadastrarEmpresaPage() {
     }
     fetchUser()
   }, [])
-
-  // Um cadastro empresarial começa sempre por uma conta cliente activa.
-  // A escolha inicial é feita no servidor e nunca atribui o tipo empresa.
-  const prepararContaCliente = async (currentUser: User): Promise<boolean> => {
-    const escolha = await escolherTipoConta("cliente")
-    if (!escolha.ok) {
-      setAcessoBloqueado(escolha.message)
-      return false
-    }
-
-    const permissao = await verificarPodeCriarEmpresa()
-    if (!permissao.success) {
-      setAcessoBloqueado(permissao.error ?? "Esta conta não pode criar uma empresa.")
-      return false
-    }
-
-    const { data: cats } = await createBrowserSupabaseClient()
-      .from("categorias")
-      .select("id, nome")
-      .eq("ativo", true)
-      .order("nome")
-    setCategorias((cats as CategoriaOpcao[]) ?? [])
-    setUser(currentUser)
-    return true
-  }
 
   const handleAccountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target
