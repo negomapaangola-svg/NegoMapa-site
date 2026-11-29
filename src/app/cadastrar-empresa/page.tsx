@@ -203,12 +203,16 @@ export default function CadastrarEmpresaPage() {
     let empresaCriada = false
 
     const limparUploadsOrfaos = async () => {
-      const resultados = await Promise.all([
-        ...(logoPath ? [supabase.storage.from("empresas-logos").remove([logoPath])] : []),
-        ...(docPath ? [supabase.storage.from("documentos-privados").remove([docPath])] : []),
-      ])
-      if (resultados.some((resultado) => resultado.error)) {
-        console.error("Não foi possível remover todos os uploads órfãos do cadastro empresarial.")
+      try {
+        const resultados = await Promise.all([
+          ...(logoPath ? [supabase.storage.from("empresas-logos").remove([logoPath])] : []),
+          ...(docPath ? [supabase.storage.from("documentos-privados").remove([docPath])] : []),
+        ])
+        if (resultados.some((resultado) => resultado.error)) {
+          console.error("Não foi possível remover todos os uploads órfãos do cadastro empresarial.")
+        }
+      } catch {
+        console.error("Ocorreu um erro ao limpar uploads órfãos do cadastro empresarial.")
       }
     }
 
@@ -223,29 +227,32 @@ export default function CadastrarEmpresaPage() {
 
       if (d.logotipo) {
         const path = `${user.id}/logotipo-${Date.now()}.${extensaoDe(d.logotipo)}`
+        logoPath = path
         const { error: upErr } = await supabase.storage
           .from("empresas-logos")
           .upload(path, d.logotipo, { contentType: d.logotipo.type, upsert: false })
         if (upErr) {
+          await limparUploadsOrfaos()
+          logoPath = null
           setSubmitError(`Não foi possível enviar o logótipo: ${upErr.message}. Os seus dados foram mantidos.`)
           return
         }
-        logoPath = path
       }
 
       const legalizada = d.legalizada === "sim"
       if (legalizada && d.comprovativo) {
         const path = `${user.id}/legalizacao-${Date.now()}.${extensaoDe(d.comprovativo)}`
+        docPath = path
         const { error: upErr } = await supabase.storage
           .from("documentos-privados")
           .upload(path, d.comprovativo, { contentType: d.comprovativo.type, upsert: false })
         if (upErr) {
           await limparUploadsOrfaos()
           logoPath = null
+          docPath = null
           setSubmitError(`Não foi possível enviar o comprovativo: ${upErr.message}. Os seus dados foram mantidos.`)
           return
         }
-        docPath = path
       }
 
       const resultado = await criarEmpresaPendente({
