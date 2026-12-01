@@ -37,8 +37,11 @@ export function MultiStepForm<T extends object>({
   const isFirst = index === 0
   const isLast = index === total - 1
 
-  // Ao mudar de etapa, leva o foco ao título para leitores de ecrã e teclado.
+  // Ao mudar de etapa, leva o foco ao título e volta ao topo do formulário.
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
     headingRef.current?.focus()
   }, [index])
 
@@ -79,20 +82,21 @@ export function MultiStepForm<T extends object>({
 
   const progressPercent = Math.round(((index + 1) / total) * 100)
   const errorCount = Object.keys(errors).length
+  const erroId = 'erro-etapa-atual'
 
   return (
     <Card padding="lg" className="w-full max-w-2xl mx-auto">
       {/* Barra de progresso no topo */}
       <div className="mb-6">
-        <div className="mb-2 flex items-center justify-between text-sm font-semibold text-neutral-700 dark:text-neutral-300">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-sm font-semibold text-neutral-700 dark:text-neutral-300">
           <span>
-            Etapa {index + 1} de {total}
+            Etapa {index + 1} de {total}: {step.title}
           </span>
           <span aria-hidden="true">{progressPercent}%</span>
         </div>
         <div
           role="progressbar"
-          aria-label={`Etapa ${index + 1} de ${total}`}
+          aria-label={`Etapa ${index + 1} de ${total}: ${step.title}`}
           aria-valuemin={1}
           aria-valuemax={total}
           aria-valuenow={index + 1}
@@ -123,12 +127,19 @@ export function MultiStepForm<T extends object>({
         </header>
 
         {errorCount > 0 && (
-          <div role="alert" className="rounded-[4px] border border-red-600 bg-red-50 p-4 text-sm font-semibold text-red-700 dark:bg-red-950/30">
-            Corrija os {errorCount} {errorCount === 1 ? 'campo' : 'campos'} assinalado{errorCount === 1 ? '' : 's'} antes de continuar.
+          <div
+            id={erroId}
+            role="alert"
+            className="rounded-[4px] border border-red-600 bg-red-50 p-4 text-sm font-semibold text-red-700 dark:bg-red-950/30 dark:text-red-200"
+          >
+            Corrija {errorCount === 1 ? 'o campo assinalado' : `os ${errorCount} campos assinalados`} antes de continuar.
           </div>
         )}
 
-        <div className="flex flex-col gap-5">
+        <div
+          className="flex flex-col gap-5"
+          aria-describedby={errorCount > 0 ? erroId : undefined}
+        >
           {step.render({ data, errors, setField, goTo })}
         </div>
 
