@@ -25,6 +25,9 @@ export type DadosEmpresaPendente = {
   nif?: string | null
   legalizada: boolean
   documentoPath?: string | null
+  categorias?: string[]
+  tipoDocumento?: string | null
+  estadoLegalizacao?: 'sim' | 'nao' | 'ainda_nao' | null
 }
 
 async function validarClienteSemPerfil(supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>, userId: string) {
@@ -95,26 +98,36 @@ export async function criarEmpresaPendente(dados: DadosEmpresaPendente) {
   if ((dados.bairro ?? '').length > 120 || (dados.descricao ?? '').length > 2000 || (dados.website ?? '').length > 500 ||
       (dados.nif ?? '').length > 40) return { success: false, error: 'Um ou mais campos excedem o limite permitido.' }
 
+  const onboardingV2 = process.env.COMPANY_ONBOARDING_V2 === 'true'
+
+  const payload: Record<string, unknown> = {
+    name: nome,
+    slug,
+    sector: setor,
+    province: provincia,
+    city: municipio,
+    bairro: dados.bairro?.trim() || null,
+    latitude_aproximada: latitude === null ? null : Math.round(latitude * 100) / 100,
+    longitude_aproximada: longitude === null ? null : Math.round(longitude * 100) / 100,
+    description: dados.descricao?.trim() || null,
+    phone: telefone || null,
+    whatsapp: whatsapp || null,
+    email,
+    website: dados.website?.trim() || null,
+    logo_url: dados.logoPath || null,
+    nif: dados.legalizada ? (dados.nif?.trim() || null) : null,
+    estado_legalizacao: dados.legalizada ? 'legalizada' : null,
+    documento_legalizacao_path: dados.legalizada ? (dados.documentoPath || null) : null,
+  }
+
+  if (onboardingV2) {
+    payload.categorias = Array.isArray(dados.categorias) ? dados.categorias : []
+    payload.tipo_documento_legalizacao = dados.legalizada ? (dados.tipoDocumento?.trim() || null) : null
+    payload.estado_legalizacao = dados.estadoLegalizacao ?? (dados.legalizada ? 'sim' : 'nao')
+  }
+
   const { error } = await supabase.rpc('create_company_profile_and_request', {
-    p_profile_data: {
-      name: nome,
-      slug,
-      sector: setor,
-      province: provincia,
-      city: municipio,
-      bairro: dados.bairro?.trim() || null,
-      latitude_aproximada: latitude === null ? null : Math.round(latitude * 100) / 100,
-      longitude_aproximada: longitude === null ? null : Math.round(longitude * 100) / 100,
-      description: dados.descricao?.trim() || null,
-      phone: telefone || null,
-      whatsapp: whatsapp || null,
-      email,
-      website: dados.website?.trim() || null,
-      logo_url: dados.logoPath || null,
-      nif: dados.legalizada ? (dados.nif?.trim() || null) : null,
-      estado_legalizacao: dados.legalizada ? 'legalizada' : null,
-      documento_legalizacao_path: dados.legalizada ? (dados.documentoPath || null) : null,
-    },
+    p_profile_data: payload,
   })
   if (error) {
     if (error.code === '23505') return { success: false, error: 'Já existe um registo ou pedido associado a esta conta.' }
