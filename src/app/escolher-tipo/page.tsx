@@ -92,10 +92,14 @@ export default async function EscolherTipoPage() {
                     <p className="text-sm font-medium text-sky-800 dark:text-sky-200">A sua conta atual.</p>
                   )}
                   {o.tipo !== 'cliente' && (eCliente || !temTipo) && (
-                    <Button asChild size="sm" fullWidth variant="outline">
-                      <Link href={o.tipo === 'profissional' ? '/cadastrar-profissional' : '/cadastrar-empresa'}>
-                        {o.tipo === 'profissional' ? 'Tornar-me profissional' : 'Tornar-me empresa'}
-                      </Link>
+                    <Button
+                      as={Link}
+                      href={o.tipo === 'profissional' ? '/cadastrar-profissional' : '/cadastrar-empresa'}
+                      size="sm"
+                      fullWidth
+                      variant="outline"
+                    >
+                      {o.tipo === 'profissional' ? 'Tornar-me profissional' : 'Tornar-me empresa'}
                     </Button>
                   )}
                   {o.tipo !== 'cliente' && temTipo && !eCliente && (
