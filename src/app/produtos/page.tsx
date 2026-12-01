@@ -7,7 +7,7 @@ import { IMAGENS } from '@/lib/imagens';
 
 export const metadata = {
   title: 'Produtos | NegóMapa',
-  description: 'Encontre produtos de empresas angolanas por categoria, localização e preço.',
+  description: 'Encontre produtos de empresas angolanas por categoria, localização, disponibilidade e entrega.',
 };
 
 type Produto = {
@@ -16,25 +16,31 @@ type Produto = {
   titulo: string;
   descricao: string | null;
   preco: number | null;
+  preco_promocional: number | null;
   preco_tipo: string;
   entrega: string;
   provincia: string;
   municipio: string | null;
   categoria_id: string;
+  quantidade_stock: number | null;
+  disponibilidade: string;
+  faz_entrega: boolean;
+  empresa_nome: string;
+  empresa_bairro: string | null;
   produto_imagens: { url: string; ordem: number }[];
 };
 
 export default async function ProdutosPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; categoria?: string }>;
+  searchParams: Promise<{ q?: string; categoria?: string; disponivel?: string; entrega?: string }>;
 }) {
-  const { q = '', categoria = '' } = await searchParams;
+  const { q = '', categoria = '', disponivel = '', entrega = '' } = await searchParams;
   const supabase = await createSupabaseServerClient();
 
   let consulta = supabase
     .from('produtos_publicos')
-    .select('id, slug, titulo, descricao, preco, preco_tipo, entrega, provincia, municipio, categoria_id, produto_imagens(url, ordem)')
+    .select('id, slug, titulo, descricao, preco, preco_promocional, preco_tipo, entrega, provincia, municipio, categoria_id, quantidade_stock, disponibilidade, faz_entrega, empresa_nome, empresa_bairro, produto_imagens(url, ordem)')
     .order('criado_em', { ascending: false })
     .limit(48);
 
@@ -44,6 +50,14 @@ export default async function ProdutosPage({
 
   if (categoria) {
     consulta = consulta.eq('categoria_id', categoria);
+  }
+
+  if (disponivel === '1') {
+    consulta = consulta.eq('disponibilidade', 'disponivel_hoje');
+  }
+
+  if (entrega === '1') {
+    consulta = consulta.eq('faz_entrega', true);
   }
 
   const { data: produtos } = await consulta;
@@ -83,6 +97,18 @@ export default async function ProdutosPage({
             ))}
           </select>
 
+          <div className="grid grid-cols-2 gap-3">
+            <label className="flex items-center gap-3 rounded-xl border border-card-border bg-white/70 px-4 py-3 dark:bg-neutral-800/70 dark:text-cream">
+              <input type="checkbox" name="disponivel" value="1" defaultChecked={disponivel === '1'} />
+              Disponível hoje
+            </label>
+
+            <label className="flex items-center gap-3 rounded-xl border border-card-border bg-white/70 px-4 py-3 dark:bg-neutral-800/70 dark:text-cream">
+              <input type="checkbox" name="entrega" value="1" defaultChecked={entrega === '1'} />
+              Com entrega
+            </label>
+          </div>
+
           <button
             type="submit"
             className="w-full rounded-xl bg-orange-500 px-6 py-3 text-sm font-bold text-white hover:bg-orange-600"
@@ -109,8 +135,10 @@ export default async function ProdutosPage({
                   ? `${produto.descricao.slice(0, 90)}...`
                   : produto.descricao
                 : 'Produto disponível no NegóMapa.';
-              const localizacao = [produto.provincia, produto.municipio].filter(Boolean).join(', ');
-              const preco = produto.preco_tipo === 'sob_consulta' ? 'Sob consulta' : `${formatCurrency(produto.preco ?? 0)} Kz`;
+              const localizacao = [produto.empresa_bairro, produto.municipio, produto.provincia].filter(Boolean).join(', ');
+              const preco = produto.preco_promocional ?? produto.preco;
+              const precoTexto = produto.preco_tipo === 'sob_consulta' ? 'Sob consulta' : `${formatCurrency(preco ?? 0)} Kz`;
+              const disponivelHoje = produto.disponibilidade === 'disponivel_hoje';
 
               return (
                 <Card key={produto.id} variant="liquid" padding="lg" className="flex flex-col border-card-border">
@@ -126,8 +154,26 @@ export default async function ProdutosPage({
 
                   <h2 className="mt-4 text-lg font-bold text-ink dark:text-cream">{produto.titulo}</h2>
                   <p className="mt-1 text-sm text-neutral-600 dark:text-cream-text">{descricao}</p>
-                  <p className="mt-3 text-xl font-bold text-orange-600 dark:text-orange-400">{preco}</p>
-                  <p className="mt-1 text-sm text-neutral-600 dark:text-cream-text">{localizacao || 'Angola'}</p>
+                  <p className="mt-3 text-xl font-bold text-orange-600 dark:text-orange-400">{precoTexto}</p>
+
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <span className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                      disponivelHoje
+                        ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
+                        : 'bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-cream-text'
+                    }`}>
+                      {disponivelHoje ? 'Disponível hoje' : 'Só por encomenda'}
+                    </span>
+
+                    {produto.faz_entrega && (
+                      <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
+                        Com entrega
+                      </span>
+                    )}
+                  </div>
+
+                  <p className="mt-3 text-sm font-semibold text-ink dark:text-cream">{produto.empresa_nome}</p>
+                  <p className="text-sm text-neutral-600 dark:text-cream-text">{localizacao || 'Angola'}</p>
 
                   <Link
                     href={`/produto/${produto.slug}`}
