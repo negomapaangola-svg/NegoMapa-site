@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
 import { Card } from "@/components/ui/Card"
 import { MultiStepForm } from "@/components/forms/multi-step/MultiStepForm"
 import { criarPerfilProfissional } from "@/lib/actions/profissional-painel"
@@ -20,9 +21,26 @@ export function CadastroProfissionalForm({ categorias }: { categorias: ReadonlyA
   if (enviado) {
     return (
       <Card padding="lg" className="w-full max-w-2xl mx-auto">
-        <p className="text-lg font-semibold text-neutral-900 dark:text-neutral-50">
-          O seu cadastro foi gravado e enviado para aprovação.
+        <h2 className="font-heading text-2xl font-bold text-neutral-900 dark:text-neutral-50">
+          Cadastro enviado
+        </h2>
+        <p className="mt-3 text-neutral-600 dark:text-cream-text">
+          O seu cadastro foi gravado e enviado para aprovação. A sua conta continua como cliente até a equipa NegóMapa aprovar o perfil profissional.
         </p>
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <Link
+            href="/perfil"
+            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-orange-500 px-5 text-sm font-semibold text-white transition-colors hover:bg-orange-600"
+          >
+            Completar perfil
+          </Link>
+          <Link
+            href="/profissionais"
+            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-card-border px-5 text-sm font-semibold text-neutral-900 transition-colors hover:border-orange-500 dark:text-cream"
+          >
+            Ver profissionais
+          </Link>
+        </div>
       </Card>
     )
   }
