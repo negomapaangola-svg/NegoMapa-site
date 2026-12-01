@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { destinoSeguro } from '@/lib/redirect-seguro'
+import { escolherTipoConta } from '@/lib/actions/perfil-pessoal'
 
 // Recebe o link do email de confirmação, troca o código por sessão
 // e redirecciona para a escolha do tipo de conta quando o perfil ainda
@@ -18,9 +19,26 @@ export async function GET(request: NextRequest) {
     if (!error && data.user) {
       const { data: perfil } = await supabase
         .from('profiles')
-        .select('account_type')
+        .select('account_type,account_status')
         .eq('id', data.user.id)
         .maybeSingle()
+
+      if (safeNext === '/cadastrar-empresa') {
+        // A intenção explícita de cadastro empresarial escolhe apenas o papel inicial cliente.
+        // A empresa e o pedido continuam sujeitos à RPC e à aprovação administrativa.
+        const escolha = await escolherTipoConta('cliente')
+        if (escolha.ok) {
+          const { data: perfilActualizado } = await supabase
+            .from('profiles')
+            .select('account_type,account_status')
+            .eq('id', data.user.id)
+            .maybeSingle()
+          const elegivel = perfilActualizado?.account_type === 'cliente' &&
+            perfilActualizado.account_status === 'active'
+          return NextResponse.redirect(new URL(elegivel ? safeNext : '/escolher-tipo', origin))
+        }
+        return NextResponse.redirect(new URL('/escolher-tipo', origin))
+      }
 
       const destino = perfil?.account_type ? safeNext : '/escolher-tipo'
       return NextResponse.redirect(new URL(destino, origin))

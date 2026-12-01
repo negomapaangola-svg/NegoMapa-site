@@ -9,6 +9,7 @@ import { MainLayout } from "@/components/layout/MainLayout"
 import { MultiStepForm } from "@/components/forms/multi-step/MultiStepForm"
 import { buildEtapas, dadosVazios, type CategoriaOpcao, type DadosEmpresa } from "./_components/etapas"
 import { criarEmpresaPendente, verificarPodeCriarEmpresa } from "@/lib/actions/conversao-conta"
+import { escolherTipoConta } from "@/lib/actions/perfil-pessoal"
 
 // Limites e tipos dos ficheiros (alinhados com src/lib/actions/upload.ts)
 const LOGOTIPO = {
@@ -53,6 +54,31 @@ export default function CadastrarEmpresaPage() {
   const [accountStatus, setAccountStatus] = React.useState<"idle" | "submitting">("idle")
   const [pendingEmail, setPendingEmail] = React.useState<string | null>(null)
 
+  // Um cadastro empresarial começa sempre por uma conta cliente activa.
+  // A escolha inicial é feita no servidor e nunca atribui o tipo empresa.
+  const prepararContaCliente = async (currentUser: User): Promise<boolean> => {
+    const escolha = await escolherTipoConta("cliente")
+    if (!escolha.ok) {
+      setAcessoBloqueado(escolha.message)
+      return false
+    }
+
+    const permissao = await verificarPodeCriarEmpresa()
+    if (!permissao.success) {
+      setAcessoBloqueado(permissao.error ?? "Esta conta não pode criar uma empresa.")
+      return false
+    }
+
+    const { data: cats } = await createBrowserSupabaseClient()
+      .from("categorias")
+      .select("id, nome")
+      .eq("ativo", true)
+      .order("nome")
+    setCategorias((cats as CategoriaOpcao[]) ?? [])
+    setUser(currentUser)
+    return true
+  }
+
   React.useEffect(() => {
     async function fetchUser() {
       const supabase = createBrowserSupabaseClient()
@@ -60,27 +86,19 @@ export default function CadastrarEmpresaPage() {
       const current = data.user ?? null
       setUser(current)
       if (current) {
-        // Evita duplicados: se já existe empresa para este utilizador, não mostra o formulário
+        // Evita duplicados: se já existe empresa para este utilizador, não mostra o formulário.
         const { data: empresa } = await supabase
           .from("companies")
           .select("id, name, slug, is_approved")
           .eq("user_id", current.id)
           .maybeSingle()
         setExistingCompany(empresa ?? null)
-        const permissao = await verificarPodeCriarEmpresa()
-        if (permissao.isAdmin || (!empresa && !permissao.success)) {
-          setAcessoBloqueado(permissao.error ?? 'Esta conta não pode criar uma empresa.')
-          setLoading(false)
-          return
-        }
 
-        // Categorias para a etapa 3 (se falhar, a etapa mostra uma mensagem)
-        const { data: cats } = await supabase
-          .from("categorias")
-          .select("id, nome")
-          .eq("ativo", true)
-          .order("nome")
-        setCategorias((cats as CategoriaOpcao[]) ?? [])
+        if (empresa) {
+          setUser(current)
+        } else {
+          await prepararContaCliente(current)
+        }
       }
       setLoading(false)
     }
@@ -128,7 +146,7 @@ export default function CadastrarEmpresaPage() {
     }
     // Confirmação de email desactivada: a sessão já existe e segue para o formulário
     if (data.session) {
-      setUser(data.session.user)
+      await prepararContaCliente(data.session.user)
       return
     }
     // Confirmação de email activa: mostrar "Confirme o seu endereço de email"
@@ -180,6 +198,23 @@ export default function CadastrarEmpresaPage() {
 
     setSubmitting(true)
     const supabase = createBrowserSupabaseClient()
+    let logoPath: string | null = null
+    let docPath: string | null = null
+    let empresaCriada = false
+
+    const limparUploadsOrfaos = async () => {
+      try {
+        const resultados = await Promise.all([
+          ...(logoPath ? [supabase.storage.from("empresas-logos").remove([logoPath])] : []),
+          ...(docPath ? [supabase.storage.from("documentos-privados").remove([docPath])] : []),
+        ])
+        if (resultados.some((resultado) => resultado.error)) {
+          console.error("Não foi possível remover todos os uploads órfãos do cadastro empresarial.")
+        }
+      } catch {
+        console.error("Ocorreu um erro ao limpar uploads órfãos do cadastro empresarial.")
+      }
+    }
 
     try {
       // Pré-validação no servidor antes de qualquer upload; a criação volta a validar.
@@ -190,31 +225,34 @@ export default function CadastrarEmpresaPage() {
       }
       const slug = await gerarSlugUnico(d.nome, supabase)
 
-      let logoPath: string | null = null
       if (d.logotipo) {
         const path = `${user.id}/logotipo-${Date.now()}.${extensaoDe(d.logotipo)}`
+        logoPath = path
         const { error: upErr } = await supabase.storage
           .from("empresas-logos")
           .upload(path, d.logotipo, { contentType: d.logotipo.type, upsert: false })
         if (upErr) {
+          await limparUploadsOrfaos()
+          logoPath = null
           setSubmitError(`Não foi possível enviar o logótipo: ${upErr.message}. Os seus dados foram mantidos.`)
           return
         }
-        logoPath = path
       }
 
       const legalizada = d.legalizada === "sim"
-      let docPath: string | null = null
       if (legalizada && d.comprovativo) {
         const path = `${user.id}/legalizacao-${Date.now()}.${extensaoDe(d.comprovativo)}`
+        docPath = path
         const { error: upErr } = await supabase.storage
           .from("documentos-privados")
           .upload(path, d.comprovativo, { contentType: d.comprovativo.type, upsert: false })
         if (upErr) {
+          await limparUploadsOrfaos()
+          logoPath = null
+          docPath = null
           setSubmitError(`Não foi possível enviar o comprovativo: ${upErr.message}. Os seus dados foram mantidos.`)
           return
         }
-        docPath = path
       }
 
       const resultado = await criarEmpresaPendente({
@@ -224,6 +262,8 @@ export default function CadastrarEmpresaPage() {
         provincia: d.provincia,
         municipio: d.municipio,
         bairro: d.bairro || null,
+        latitudeAproximada: d.latitudeAproximada,
+        longitudeAproximada: d.longitudeAproximada,
         descricao: d.descricao || null,
         telefone: d.telefone,
         whatsapp: d.mesmoNumeroWhatsapp ? d.telefone : d.whatsapp,
@@ -235,10 +275,18 @@ export default function CadastrarEmpresaPage() {
         documentoPath: docPath,
       })
       if (!resultado.success) {
+        await limparUploadsOrfaos()
+        logoPath = null
+        docPath = null
         setSubmitError(resultado.error ?? "Não foi possível registar a empresa. Tente novamente.")
         return
       }
+      empresaCriada = true
       setSubmitted(true)
+    } catch {
+      if (!empresaCriada) await limparUploadsOrfaos()
+      console.error("Erro inesperado ao concluir o cadastro empresarial.")
+      setSubmitError("Não foi possível concluir o cadastro. Os dados do formulário foram mantidos; tente novamente.")
     } finally {
       setSubmitting(false)
     }
