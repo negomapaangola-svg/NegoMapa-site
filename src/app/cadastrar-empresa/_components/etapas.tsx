@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/Button'
 import { LocalizacaoPicker } from '@/components/localizacao/LocalizacaoPicker'
 import { SETORES_EMPRESA, PROVINCIAS_ANGOLA, municipiosDa, FAIXAS_PRECO_DESDE } from '@/lib/listas-selecao'
 
+const ONBOARDING_V2 = process.env.NEXT_PUBLIC_COMPANY_ONBOARDING_V2 === 'true'
+
 export type DadosEmpresa = {
   tipoConta: string
   nome: string
@@ -25,7 +27,8 @@ export type DadosEmpresa = {
   whatsapp: string
   email: string
   website: string
-  legalizada: '' | 'sim' | 'nao'
+  legalizada: '' | 'sim' | 'nao' | 'ainda_nao'
+  tipoDocumento: string
   nif: string
   comprovativo: File | null
 }
@@ -49,6 +52,7 @@ export const dadosVazios: DadosEmpresa = {
   email: '',
   website: '',
   legalizada: '',
+  tipoDocumento: '',
   nif: '',
   comprovativo: null,
 }
@@ -56,6 +60,13 @@ export const dadosVazios: DadosEmpresa = {
 export type CategoriaOpcao = { id: string; nome: string }
 
 const OPCOES_FAIXA = FAIXAS_PRECO_DESDE.map((f) => ({ value: String(f.valor), label: f.rotulo }))
+
+const OPCOES_TIPO_DOCUMENTO = [
+  { value: 'alvara', label: 'Alvará' },
+  { value: 'certificado_comercial', label: 'Certificado comercial' },
+  { value: 'cartao_identificacao', label: 'Cartão de identificação' },
+  { value: 'outro', label: 'Outro' },
+]
 
 /** Constrói as 6 etapas. Recebe as categorias carregadas da tabela categorias. */
 export function buildEtapas(categorias: ReadonlyArray<CategoriaOpcao>): ReadonlyArray<StepDefinition<DadosEmpresa>> {
@@ -178,7 +189,9 @@ export function buildEtapas(categorias: ReadonlyArray<CategoriaOpcao>): Readonly
             role="note"
             className="rounded-[4px] border border-orange-500 bg-orange-50 p-3 text-sm text-orange-800 dark:bg-orange-950/30 dark:text-orange-200"
           >
-            As categorias e a faixa de preço ainda não são guardadas: a base de dados não tem colunas para estes campos.
+            {ONBOARDING_V2
+              ? 'As categorias são guardadas com o registo da empresa. A faixa de preço ainda não é guardada.'
+              : 'As categorias e a faixa de preço ainda não são guardadas: a base de dados não tem colunas para estes campos.'}
           </div>
 
           <FileField
@@ -233,7 +246,7 @@ export function buildEtapas(categorias: ReadonlyArray<CategoriaOpcao>): Readonly
       id: 'legalizacao',
       title: 'Legalização',
       description: 'Uma empresa legalizada tem mais confiança. Pode continuar mesmo sem documento.',
-      requiredFields: (d) => ['legalizada', ...(d.legalizada === 'sim' ? ['nif', 'comprovativo'] : [])],
+      requiredFields: (d) => ['legalizada', ...(d.legalizada === 'sim' ? (ONBOARDING_V2 ? ['nif', 'tipoDocumento', 'comprovativo'] : ['nif', 'comprovativo']) : [])],
       render: ({ data, errors, setField }) => (
         <>
           <RadioGroupField
@@ -241,16 +254,35 @@ export function buildEtapas(categorias: ReadonlyArray<CategoriaOpcao>): Readonly
             label="A empresa é legalizada?"
             value={data.legalizada}
             onChange={(v) => setField('legalizada', v as DadosEmpresa['legalizada'])}
-            options={[
-              { value: 'sim', label: 'Sim' },
-              { value: 'nao', label: 'Não' },
-            ]}
+            options={
+              ONBOARDING_V2
+                ? [
+                    { value: 'sim', label: 'Sim' },
+                    { value: 'nao', label: 'Não' },
+                    { value: 'ainda_nao', label: 'Ainda não' },
+                  ]
+                : [
+                    { value: 'sim', label: 'Sim' },
+                    { value: 'nao', label: 'Não' },
+                  ]
+            }
             required
             error={errors.legalizada}
           />
           {data.legalizada === 'sim' && (
             <>
               <TextField id="nif" label="NIF" value={data.nif} onChange={(v) => setField('nif', v)} required error={errors.nif} />
+              {ONBOARDING_V2 && (
+                <SelectField
+                  id="tipoDocumento"
+                  label="Tipo de documento"
+                  value={data.tipoDocumento}
+                  onChange={(v) => setField('tipoDocumento', v)}
+                  options={OPCOES_TIPO_DOCUMENTO}
+                  required
+                  error={errors.tipoDocumento}
+                />
+              )}
               <FileField
                 id="comprovativo"
                 label="Comprovativo de legalização"
@@ -263,7 +295,7 @@ export function buildEtapas(categorias: ReadonlyArray<CategoriaOpcao>): Readonly
               />
             </>
           )}
-          {data.legalizada === 'nao' && (
+          {(data.legalizada === 'nao' || data.legalizada === 'ainda_nao') && (
             <p className="text-sm text-neutral-600 dark:text-neutral-400">
               Pode continuar sem documento. A equipa pode pedir a documentação depois da análise.
             </p>
@@ -278,6 +310,11 @@ export function buildEtapas(categorias: ReadonlyArray<CategoriaOpcao>): Readonly
       requiredFields: [],
       render: ({ data, goTo }) => {
         const nomesCategorias = categorias.filter((c) => data.categorias.includes(c.id)).map((c) => c.nome)
+        const rotuloLegalizacao =
+          data.legalizada === 'sim' ? 'Sim' :
+          data.legalizada === 'nao' ? 'Não' :
+          data.legalizada === 'ainda_nao' ? 'Ainda não' : ''
+        const rotuloTipoDocumento = OPCOES_TIPO_DOCUMENTO.find((o) => o.value === data.tipoDocumento)?.label ?? ''
         const linhas: Array<[string, string, number]> = [
           ['Tipo de conta', 'Empresa', 0],
           ['Nome', data.nome, 1],
@@ -293,7 +330,8 @@ export function buildEtapas(categorias: ReadonlyArray<CategoriaOpcao>): Readonly
           ['WhatsApp', data.mesmoNumeroWhatsapp ? data.telefone : data.whatsapp, 3],
           ['Email', data.email, 3],
           ['Website', data.website, 3],
-          ['Legalizada', data.legalizada === 'sim' ? 'Sim' : data.legalizada === 'nao' ? 'Não' : '', 4],
+          ['Legalizada', rotuloLegalizacao, 4],
+          ...(ONBOARDING_V2 ? ([['Tipo de documento', rotuloTipoDocumento, 4]] as Array<[string, string, number]>) : []),
           ['NIF', data.nif, 4],
           ['Comprovativo', data.comprovativo?.name ?? '', 4],
         ]
