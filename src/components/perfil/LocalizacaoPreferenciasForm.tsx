@@ -135,13 +135,29 @@ export function LocalizacaoPreferenciasForm({
         <p className="mt-1 text-sm text-neutral-600 dark:text-cream-text">Escolha as áreas de interesse. As suas selecções são privadas e não alteram as preferências de notificações.</p>
         <form onSubmit={guardarCategorias} className="mt-4 space-y-4">
           {categorias.length ? (
-            <div className="grid gap-3 sm:grid-cols-2">
-              {categorias.map((categoria) => (
-                <label key={categoria.id} className="flex min-h-11 items-center gap-3 rounded-xl border border-card-border bg-white/50 px-3 py-2 text-sm dark:bg-white/5">
-                  <input type="checkbox" checked={seleccionadas.includes(categoria.id)} onChange={() => alternarCategoria(categoria.id)} className="h-4 w-4 accent-orange-500" />
-                  <span>{categoria.nome}</span>
-                </label>
-              ))}
+            <div className="flex flex-wrap gap-2">
+              {categorias.map((categoria) => {
+                const seleccionada = seleccionadas.includes(categoria.id)
+                return (
+                  <label
+                    key={categoria.id}
+                    className={
+                      'inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors ' +
+                      (seleccionada
+                        ? 'border-orange-500 bg-orange-50 text-orange-800 dark:border-orange-500 dark:bg-orange-950/40 dark:text-orange-200'
+                        : 'border-card-border bg-white/60 text-neutral-700 hover:border-orange-400 dark:bg-white/5 dark:text-cream-text dark:hover:border-orange-500')
+                    }
+                  >
+                    <input
+                      type="checkbox"
+                      checked={seleccionada}
+                      onChange={() => alternarCategoria(categoria.id)}
+                      className="h-4 w-4 accent-orange-500"
+                    />
+                    <span>{categoria.nome}</span>
+                  </label>
+                )
+              })}
             </div>
           ) : <p className="text-sm text-neutral-500">Não existem categorias disponíveis.</p>}
           {mensagemPreferencias && <p role="status" className={okPreferencias ? 'text-sm text-green-700 dark:text-green-300' : 'text-sm text-red-700 dark:text-red-300'}>{mensagemPreferencias}</p>}
