@@ -3,7 +3,7 @@ import 'server-only'
 import { createClient } from '@supabase/supabase-js'
 import { revalidatePath } from 'next/cache'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
-import { PROVINCIAS } from '@/components/home/constants'
+import { PROVINCIAS_ANGOLA } from '@/lib/listas-selecao'
 import { isAdmin } from '@/lib/auth'
 
 type PerfilInput = { nome: string; telefone: string; whatsapp: string; avatar_url: string }
@@ -78,7 +78,7 @@ export async function actualizarLocalizacaoCliente(input: { provincia: unknown; 
     const provincia = typeof input?.provincia === 'string' ? input.provincia.trim() : '';
     const municipio = typeof input?.municipio === 'string' ? input.municipio.trim() : '';
     const bairro = typeof input?.bairro === 'string' ? input.bairro.trim() : '';
-    if (!provincia || !(PROVINCIAS as readonly string[]).includes(provincia) ||
+    if (!provincia || !(PROVINCIAS_ANGOLA as readonly string[]).includes(provincia) ||
       !municipio || municipio.length > 100 || bairro.length > 100) {
       return { ok: false, message: 'Seleccione uma província e indique um município válidos.' };
     }

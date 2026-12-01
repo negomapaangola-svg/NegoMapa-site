@@ -5,7 +5,7 @@ import { TextField, CheckboxField } from '@/components/forms/multi-step/FormFiel
 import { SelectSearchField, SelectField, RadioGroupField, FileField } from '@/components/forms/multi-step/Fields'
 import { Button } from '@/components/ui/Button'
 import { LocalizacaoPicker } from '@/components/localizacao/LocalizacaoPicker'
-import { SETORES_EMPRESA, PROVINCIAS, municipiosDa, FAIXAS_PRECO_DESDE } from '@/lib/listas-selecao'
+import { SETORES_EMPRESA, PROVINCIAS_ANGOLA, municipiosDa, FAIXAS_PRECO_DESDE } from '@/lib/listas-selecao'
 
 export type DadosEmpresa = {
   tipoConta: string
@@ -99,7 +99,7 @@ export function buildEtapas(categorias: ReadonlyArray<CategoriaOpcao>): Readonly
               setField('provincia', v)
               setField('municipio', '')
             }}
-            options={PROVINCIAS}
+            options={PROVINCIAS_ANGOLA}
             required
             error={errors.provincia}
           />

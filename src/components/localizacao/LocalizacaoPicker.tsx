@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { PROVINCIAS } from '@/components/home/constants'
+import { PROVINCIAS_ANGOLA } from '@/lib/listas-selecao'
 
 type Props = {
   latitude: number | null
@@ -71,7 +71,7 @@ export function LocalizacaoPicker({
               <label className="text-sm font-medium">Província
                 <select value={provincia} required onChange={(event) => onProvinciaChange?.(event.target.value)} className="mt-1 w-full rounded-xl border border-card-border bg-white px-3 py-3 dark:bg-neutral-900">
                   <option value="">Seleccionar província</option>
-                  {PROVINCIAS.map((item) => <option key={item} value={item}>{item}</option>)}
+                  {PROVINCIAS_ANGOLA.map((item) => <option key={item} value={item}>{item}</option>)}
                 </select>
               </label>
               <label className="text-sm font-medium">Município
