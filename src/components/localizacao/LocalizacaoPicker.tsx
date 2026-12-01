@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { PROVINCIAS_ANGOLA } from '@/lib/listas-selecao'
+import { PROVINCIAS_ANGOLA, municipiosDeProvincia } from '@/lib/listas-selecao'
 
 type Props = {
   latitude: number | null
@@ -25,6 +25,8 @@ export function LocalizacaoPicker({
   )
   const [pendente, setPendente] = useState(false)
   const [erro, setErro] = useState('')
+
+  const municipiosSugeridos = provincia ? municipiosDeProvincia(provincia) ?? [] : []
 
   function obterLocalizacao() {
     setErro('')
@@ -75,7 +77,22 @@ export function LocalizacaoPicker({
                 </select>
               </label>
               <label className="text-sm font-medium">Município
-                <input value={municipio} required maxLength={100} onChange={(event) => onMunicipioChange?.(event.target.value)} placeholder="O seu município" className="mt-1 w-full rounded-xl border border-card-border bg-white px-3 py-3 dark:bg-neutral-900" />
+                <input
+                  value={municipio}
+                  required
+                  maxLength={100}
+                  list={municipiosSugeridos.length ? `municipios-${provincia}` : undefined}
+                  onChange={(event) => onMunicipioChange?.(event.target.value)}
+                  placeholder="O seu município"
+                  className="mt-1 w-full rounded-xl border border-card-border bg-white px-3 py-3 dark:bg-neutral-900"
+                />
+                {municipiosSugeridos.length > 0 && (
+                  <datalist id={`municipios-${provincia}`}>
+                    {municipiosSugeridos.map((item) => (
+                      <option key={item} value={item} />
+                    ))}
+                  </datalist>
+                )}
               </label>
             </div>
           )}
