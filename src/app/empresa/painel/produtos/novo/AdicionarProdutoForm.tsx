@@ -148,7 +148,7 @@ export default function AdicionarProdutoForm() {
           entrega: form.fazEntrega ? 'a_combinar' : 'gratuita',
           provincia: 'Luanda',
           whatsapp: null,
-          estado_aprovacao: 'pendente',
+          estado_aprovacao: 'aprovado',
           criado_por: user.id,
           preco_promocional: form.precoPromocional ? Number(form.precoPromocional) : null,
           quantidade_stock: form.quantidadeStock ? Number(form.quantidadeStock) : null,
@@ -189,7 +189,7 @@ export default function AdicionarProdutoForm() {
 
         <h1 className="mt-4 text-3xl font-bold text-ink dark:text-cream">Adicionar produto</h1>
         <p className="mt-2 text-sm text-neutral-600 dark:text-cream-text">
-          Preencha apenas o essencial. O produto ficará pendente de aprovação.
+          O produto será publicado imediatamente após a publicação.
         </p>
 
         <form onSubmit={publicarProduto} className="mt-6 space-y-6">
