@@ -57,6 +57,7 @@ export default async function EscolherTipoPage() {
   // Profissional e empresa já escolhidos: a página não se aplica.
   if (perfil?.account_type && perfil.account_type !== 'cliente') redirect('/perfil')
 
+  const temTipo = Boolean(perfil?.account_type)
   const eCliente = perfil?.account_type === 'cliente'
 
   return (
@@ -84,20 +85,20 @@ export default async function EscolherTipoPage() {
                 </CardHeader>
                 <CardContent className="mt-auto">
                   <p className="mb-5 text-sm text-neutral-700 dark:text-cream-text">{o.detalhe}</p>
-                  {o.tipo === 'cliente' && !eCliente && (
+                  {o.tipo === 'cliente' && !temTipo && (
                     <EscolhaTipoConta tipo="cliente" sigla={o.sigla} />
                   )}
                   {o.tipo === 'cliente' && eCliente && (
                     <p className="text-sm font-medium text-sky-800 dark:text-sky-200">A sua conta atual.</p>
                   )}
-                  {o.tipo !== 'cliente' && eCliente && (
+                  {o.tipo !== 'cliente' && (eCliente || !temTipo) && (
                     <Button asChild size="sm" fullWidth variant="outline">
                       <Link href={o.tipo === 'profissional' ? '/cadastrar-profissional' : '/cadastrar-empresa'}>
                         {o.tipo === 'profissional' ? 'Tornar-me profissional' : 'Tornar-me empresa'}
                       </Link>
                     </Button>
                   )}
-                  {o.tipo !== 'cliente' && !eCliente && (
+                  {o.tipo !== 'cliente' && temTipo && !eCliente && (
                     <p className="text-sm text-neutral-600 dark:text-neutral-400">Disponível para contas de cliente.</p>
                   )}
                 </CardContent>
