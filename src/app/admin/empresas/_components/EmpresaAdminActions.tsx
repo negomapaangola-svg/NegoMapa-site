@@ -5,9 +5,9 @@ import { Button } from '@/components/ui/Button'
 import { aprovarEmpresa, rejeitarEmpresa, suspenderEmpresa } from '@/lib/actions/empresas'
 import { eliminarConteudoAdmin } from '@/lib/actions/admin-eliminacao'
 
-type Props = { empresaId: string; isApproved: boolean }
+type Props = { empresaId: string; isApproved: boolean; aprovarBloqueado?: boolean }
 
-export function EmpresaAdminActions({ empresaId, isApproved }: Props) {
+export function EmpresaAdminActions({ empresaId, isApproved, aprovarBloqueado = false }: Props) {
   const router = useRouter()
   const [pending, startTransition] = React.useTransition()
   const [eliminado, setEliminado] = React.useState(false)
@@ -59,7 +59,7 @@ export function EmpresaAdminActions({ empresaId, isApproved }: Props) {
         </div>
       ) : (
         <div className="flex flex-col gap-2 sm:flex-row">
-          <Button variant="primary" size="sm" disabled={pending} onClick={() => run(aprovarEmpresa)} className="min-h-10 w-full sm:w-auto">Aprovar</Button>
+          <Button variant="primary" size="sm" disabled={pending || aprovarBloqueado} onClick={() => run(aprovarEmpresa)} title={aprovarBloqueado ? 'Aprove primeiro o pedido de tipo de conta.' : undefined} className="min-h-10 w-full sm:w-auto">Aprovar</Button>
           <Button variant="destructive" size="sm" disabled={pending} onClick={reject} className="min-h-10 w-full sm:w-auto">Rejeitar</Button>
         </div>
       )}

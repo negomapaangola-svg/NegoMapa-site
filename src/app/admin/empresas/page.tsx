@@ -2,7 +2,7 @@ import { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { isAdmin } from '@/lib/auth'
-import { getAllEmpresasAdmin, EmpresaAdmin, EmpresasAdminResult } from '@/lib/actions/empresas'
+import { getAllEmpresasAdmin, listarDonosClienteComPedidoEmpresa, EmpresaAdmin, EmpresasAdminResult } from '@/lib/actions/empresas'
 import { MainLayout } from '@/components/layout/MainLayout'
 import { Card } from '@/components/ui/Card'
 import { EmpresaAdminActions } from './_components/EmpresaAdminActions'
@@ -16,8 +16,12 @@ export const metadata: Metadata = {
 }
 
 async function AdminEmpresasContent() {
-  const result: EmpresasAdminResult = await getAllEmpresasAdmin()
+  const [result, donosAindaCliente]: [EmpresasAdminResult, string[]] = await Promise.all([
+    getAllEmpresasAdmin(),
+    listarDonosClienteComPedidoEmpresa(),
+  ])
   const empresas: EmpresaAdmin[] = result.success ? result.data : []
+  const bloqueadas = new Set(donosAindaCliente)
 
   const empresasPendentes = empresas.filter(e => !e.is_approved)
   const empresasAprovadas = empresas.filter(e => e.is_approved)
@@ -57,7 +61,7 @@ async function AdminEmpresasContent() {
             ) : (
               <div className="min-w-0 space-y-4">
                 {empresasPendentes.map((empresa) => (
-                  <EmpresaCard key={empresa.id} empresa={empresa} />
+                  <EmpresaCard key={empresa.id} empresa={empresa} donoAindaCliente={bloqueadas.has(empresa.user_id)} />
                 ))}
               </div>
             )}
@@ -78,7 +82,7 @@ async function AdminEmpresasContent() {
             ) : (
               <div className="min-w-0 space-y-4">
                 {empresasAprovadas.map((empresa) => (
-                  <EmpresaCard key={empresa.id} empresa={empresa} />
+                  <EmpresaCard key={empresa.id} empresa={empresa} donoAindaCliente={bloqueadas.has(empresa.user_id)} />
                 ))}
               </div>
             )}
@@ -89,7 +93,7 @@ async function AdminEmpresasContent() {
   )
 }
 
-function EmpresaCard({ empresa }: { empresa: EmpresaAdmin }) {
+function EmpresaCard({ empresa, donoAindaCliente }: { empresa: EmpresaAdmin; donoAindaCliente: boolean }) {
   return (
     <Card variant="default" padding="none" className="min-w-0 overflow-hidden">
       <div className="grid min-w-0 grid-cols-1 gap-0 md:grid-cols-2 xl:grid-cols-6">
@@ -119,9 +123,23 @@ function EmpresaCard({ empresa }: { empresa: EmpresaAdmin }) {
           <p className="break-words text-neutral-600 dark:text-cream-text/70">{empresa.phone || '-'}</p>
         </div>
         <div className="flex min-w-0 flex-wrap items-center justify-start gap-2 p-4 md:justify-end md:p-5">
-          <EmpresaAdminActions empresaId={empresa.id} isApproved={empresa.is_approved} />
+          <EmpresaAdminActions empresaId={empresa.id} isApproved={empresa.is_approved} aprovarBloqueado={donoAindaCliente} />
         </div>
       </div>
+
+      {donoAindaCliente ? (
+        <div role="alert" className="flex min-w-0 flex-col gap-2 border-t border-yellow-300 bg-yellow-50 p-4 text-sm text-yellow-900 dark:border-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-200 sm:flex-row sm:items-center sm:justify-between">
+          <p className="min-w-0 break-words font-medium">
+            O dono desta conta ainda é cliente. Aprove primeiro o pedido de tipo de conta.
+          </p>
+          <Link
+            href="/admin/pedidos-tipo-conta"
+            className="w-fit shrink-0 font-semibold text-yellow-900 underline underline-offset-2 hover:text-orange-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:text-yellow-100 dark:hover:text-orange-300"
+          >
+            Ver pedidos de tipo de conta
+          </Link>
+        </div>
+      ) : null}
 
       <div className="grid min-w-0 grid-cols-1 gap-4 border-t border-card-border bg-white/50 p-4 dark:bg-neutral-800/50 sm:grid-cols-2 md:hidden">
         <div className="min-w-0">
