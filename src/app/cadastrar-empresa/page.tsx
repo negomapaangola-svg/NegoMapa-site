@@ -273,6 +273,14 @@ export default function CadastrarEmpresaPage() {
         nif: legalizada ? d.nif : null,
         legalizada,
         documentoPath: docPath,
+        categorias: d.categorias,
+        tipoDocumento: legalizada ? (d.tipoDocumento || null) : null,
+        estadoLegalizacao:
+          d.legalizada === "ainda_nao"
+            ? "ainda_nao"
+            : d.legalizada === "sim"
+              ? "sim"
+              : "nao",
       })
       if (!resultado.success) {
         await limparUploadsOrfaos()
