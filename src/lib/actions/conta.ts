@@ -384,6 +384,7 @@ export async function guardarPerfilConta(form: FormData): Promise<void> {
   // Snapshot das referências antigas antes de alterar os registos.
   let oldAvatarRefs: string[] = []
   let oldPortfolioRefs: string[] = []
+  let empresaAprovada = false
   if (tipo === 'profissional') {
     const { data: old } = await supabase.from('profissionais').select('avatar_url,portfolio').eq('user_id', user.id).maybeSingle()
     oldAvatarRefs = imageRefs(old?.avatar_url, 'profissionais-avatars', user.id)
@@ -441,6 +442,7 @@ export async function guardarPerfilConta(form: FormData): Promise<void> {
     }
     const owned = await ownedCompany(supabase, user.id)
     if (!owned) redirect('/conta/perfil?erro=sem-perfil')
+    empresaAprovada = owned.is_approved === true
     const sector = field(form, 'sector')
     const province = field(form, 'province')
     const city = field(form, 'city')
@@ -502,7 +504,7 @@ export async function guardarPerfilConta(form: FormData): Promise<void> {
     await cleanupUnreferencedImages(supabase, 'clientes-avatars', oldAvatarRefs, imageRefs(current?.avatar_url, 'clientes-avatars', user.id))
   }
 
-  if (field(form, 'intent') === 'complete' && (tipo === 'profissional' || tipo === 'empresa')) {
+  if (field(form, 'intent') === 'complete' && (tipo === 'profissional' || tipo === 'empresa') && !empresaAprovada) {
     const { data: completion, error: completionError } = await supabase.rpc('complete_my_profile', { p_profile_type: tipo })
     if (completionError || completion?.completed !== true) {
       console.error('Erro ao concluir perfil. Código:', completionError?.code)
@@ -513,7 +515,7 @@ export async function guardarPerfilConta(form: FormData): Promise<void> {
   revalidatePath('/conta')
   revalidatePath('/conta/perfil')
   revalidatePath('/perfil')
-  redirect(field(form, 'intent') === 'complete' ? '/conta/perfil?concluido=1' : '/conta/perfil?salvo=1')
+  redirect(field(form, 'intent') === 'complete' && !empresaAprovada ? '/conta/perfil?concluido=1' : '/conta/perfil?salvo=1')
 }
 
 export async function getContaConteudo() {
