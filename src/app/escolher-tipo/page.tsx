@@ -61,7 +61,7 @@ export default async function EscolherTipoPage() {
 
   return (
     <MainLayout>
-      <main id="main-content" className="min-h-[70vh] bg-cream px-4 py-12 dark:bg-navy-dark sm:py-16">
+      <section className="min-h-[70vh] bg-cream px-4 py-12 dark:bg-navy-dark sm:py-16">
         <div className="mx-auto max-w-5xl">
           <header className="mx-auto mb-9 max-w-2xl text-center">
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-orange-600 dark:text-orange-300">Tipos de conta</p>
@@ -90,7 +90,7 @@ export default async function EscolherTipoPage() {
                   {o.tipo === 'cliente' && eCliente && (
                     <p className="text-sm font-medium text-sky-800 dark:text-sky-200">A sua conta atual.</p>
                   )}
-                  {o.tipo !== 'cliente' && (eCliente || !temTipo) && (
+                  {o.tipo !== 'cliente' && eCliente && (
                     <Link
                       href={o.tipo === 'profissional' ? '/cadastrar-profissional' : '/cadastrar-empresa'}
                       className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-orange-500 bg-white px-3 py-2 font-heading text-sm font-bold text-orange-600 transition-all duration-200 hover:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 dark:border-orange-400 dark:bg-transparent dark:text-orange-300 dark:hover:bg-orange-950/40 dark:focus-visible:ring-offset-neutral-950"
@@ -98,8 +98,8 @@ export default async function EscolherTipoPage() {
                       {o.tipo === 'profissional' ? 'Tornar-me profissional' : 'Tornar-me empresa'}
                     </Link>
                   )}
-                  {o.tipo !== 'cliente' && temTipo && !eCliente && (
-                    <p className="text-sm text-neutral-600 dark:text-neutral-400">Disponível para contas de cliente.</p>
+                  {o.tipo !== 'cliente' && !eCliente && (
+                    <p className="text-sm text-neutral-600 dark:text-neutral-400">Escolha primeiro Cliente para desbloquear esta opção.</p>
                   )}
                 </CardContent>
               </Card>
@@ -110,7 +110,7 @@ export default async function EscolherTipoPage() {
             Até à aprovação, a sua conta continua como cliente.
           </p>
         </div>
-      </main>
+      </section>
     </MainLayout>
   )
 }

@@ -16,7 +16,6 @@ export function EscolhaTipoConta({ tipo, sigla }: { tipo: Tipo; sigla: string })
     start(async () => {
       const resultado = await escolherTipoConta(tipo)
       if (resultado.ok) {
-        router.replace('/perfil')
         router.refresh()
       } else {
         setErro(resultado.message)
