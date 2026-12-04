@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { createSupabaseServerClient } from '@/lib/supabase-server';
 import FazerPedidoForm from './FazerPedidoForm';
 
@@ -10,6 +10,11 @@ export const metadata = {
 export default async function FazerPedidoPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const supabase = await createSupabaseServerClient();
+
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) {
+    redirect(`/login?redirect=${encodeURIComponent(`/produto/${slug}/pedir`)}`);
+  }
 
   const { data: produto } = await supabase
     .from('produtos_publicos')
@@ -31,5 +36,5 @@ export default async function FazerPedidoPage({ params }: { params: Promise<{ sl
     if (assinada?.signedUrl) urls.push(assinada.signedUrl);
   }
 
-  return <FazerPedidoForm produto={produto} imagem={urls[0] ?? null} />;
+  return <FazerPedidoForm produto={produto} slug={slug} userId={user.id} imagem={urls[0] ?? null} />;
 }
