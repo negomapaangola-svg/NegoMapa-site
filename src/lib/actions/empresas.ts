@@ -88,6 +88,61 @@ export async function getAllEmpresasAdmin(): Promise<EmpresasAdminResult> {
   return { success: true, data: data as EmpresaAdmin[] }
 }
 
+const MENSAGEM_DONO_AINDA_CLIENTE =
+  'O dono desta conta ainda é cliente. Aprove primeiro o pedido de tipo de conta.'
+
+type SupabaseServidor = Awaited<ReturnType<typeof createSupabaseServerClient>>
+
+// Donos com profiles.account_type = 'cliente' e pedido pendente para 'empresa'.
+// Usa apenas RPCs administrativas existentes; o RLS de profiles só expõe o próprio perfil.
+// Devolve null se os pedidos pendentes não puderem ser lidos.
+async function lerDonosClienteComPedidoEmpresa(
+  supabase: SupabaseServidor,
+  userIds?: string[],
+): Promise<Set<string> | null> {
+  const { data: pedidos, error: pedidosError } = await supabase.rpc('admin_list_account_type_change_requests')
+  if (pedidosError) {
+    console.error('Erro ao ler pedidos de mudança de tipo (empresas). Código:', pedidosError.code)
+    return null
+  }
+
+  const filtro = userIds ? new Set(userIds) : null
+  const comPedido = new Set<string>()
+  for (const pedido of (pedidos ?? []) as { user_id: string; requested_account_type: string }[]) {
+    if (pedido.requested_account_type !== 'empresa') continue
+    if (filtro && !filtro.has(pedido.user_id)) continue
+    comPedido.add(pedido.user_id)
+  }
+  if (comPedido.size === 0) return comPedido
+
+  const { data: contas, error: contasError } = await supabase.rpc('admin_list_account_deletion_candidates')
+  if (contasError) {
+    // Um pedido pendente só pode ser criado por uma conta cliente e a aprovação muda o tipo;
+    // sem o tipo de conta legível, mantém-se o bloqueio por segurança.
+    console.error('Erro ao ler tipos de conta (empresas). Código:', contasError.code)
+    return comPedido
+  }
+
+  const tipoPorConta = new Map<string, string>()
+  for (const conta of (contas ?? []) as { account_id: string; account_type: string | null }[]) {
+    tipoPorConta.set(conta.account_id, conta.account_type ?? 'cliente')
+  }
+
+  const bloqueados = new Set<string>()
+  for (const userId of comPedido) {
+    const tipo = tipoPorConta.get(userId)
+    if (tipo === undefined || tipo === 'cliente') bloqueados.add(userId)
+  }
+  return bloqueados
+}
+
+export async function listarDonosClienteComPedidoEmpresa(): Promise<string[]> {
+  if (!(await isAdmin())) return []
+  const supabase = await createSupabaseServerClient()
+  const bloqueados = await lerDonosClienteComPedidoEmpresa(supabase)
+  return bloqueados ? Array.from(bloqueados) : []
+}
+
 export async function aprovarEmpresa(empresaId: string): Promise<ActionResult> {
   if (!UUID_RE.test(empresaId)) return { success: false, error: 'Empresa não encontrada.' }
   const adminCheck = await isAdmin()
@@ -109,6 +164,16 @@ export async function aprovarEmpresa(empresaId: string): Promise<ActionResult> {
 
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { success: false, error: 'Sessão expirada.' }
+
+  if (empresa.user_id) {
+    const bloqueados = await lerDonosClienteComPedidoEmpresa(supabase, [empresa.user_id])
+    if (bloqueados === null) {
+      return { success: false, error: 'Não foi possível verificar o tipo de conta do dono. Tente novamente.' }
+    }
+    if (bloqueados.has(empresa.user_id)) {
+      return { success: false, error: MENSAGEM_DONO_AINDA_CLIENTE }
+    }
+  }
 
   const emailValido = typeof empresa.email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(empresa.email)
   const contactoValido = Boolean((empresa.phone ?? '').trim() || (empresa.whatsapp ?? '').trim())
