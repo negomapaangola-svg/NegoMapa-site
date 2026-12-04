@@ -53,3 +53,4 @@
 20261124054600_fase4_corrigir_conversao_empresa.sql|20261125124008|a migração foi aplicada na produção como fase4_corrigir_conversao_empresa_v3; prefixo do ficheiro anterior à versão remota
 20261125090000_fase5_conclusao_obrigatoria_perfil.sql|20261125131431|aplicada na produção pela ferramenta Supabase; versão remota gerada difere do prefixo do ficheiro; SHA-256 normalizado confirmado
 20261127090000_fase4_pedidos_mudanca_tipo_conta.sql|20261127161043|aplicada em produção; versão remota do Supabase difere do prefixo do ficheiro; SHA-256 normalizado verificado
+20261201_company_onboarding_categories_legalizacao.sql|20261204142647|SQL da migração registado em produção sob versão remota 20261204142647; equivalência verificada contra schema_migrations e objectos CHECK, RPC e tabela
