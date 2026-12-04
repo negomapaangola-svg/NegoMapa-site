@@ -152,6 +152,13 @@ function field(form: FormData, name: string) {
   return typeof value === 'string' ? value.trim() : ''
 }
 
+// Para empresas: só inclui a coluna se o formulário enviar o campo.
+// Campos retirados do formulário não apagam nem põem a null os valores existentes.
+function campoEnviado<K extends string>(form: FormData, name: string, coluna: K): Partial<Record<K, string | null>> {
+  if (!form.has(name)) return {}
+  return { [coluna]: field(form, name) || null } as Partial<Record<K, string | null>>
+}
+
 function storagePath(value: string, bucket: string): string | null {
   if (!value) return null
   if (value.startsWith('/api/imagens/')) {
@@ -453,8 +460,11 @@ export async function guardarPerfilConta(form: FormData): Promise<void> {
     const { data: actualizado, error } = await supabase.from('companies').update({
       name: nome, sector: sector || 'Geral', email: email || null, phone: telefone || null,
       whatsapp: whatsapp || null, province: province || '', city: city || null,
-      bairro: field(form, 'bairro') || null, rua: field(form, 'rua') || null, referencia_localizacao: field(form, 'referencia_localizacao') || null, website: field(form, 'website') || null,
-      description: description || null, horario_atendimento: field(form, 'disponibilidade') || null,
+      bairro: field(form, 'bairro') || null, website: field(form, 'website') || null,
+      ...campoEnviado(form, 'rua', 'rua'),
+      ...campoEnviado(form, 'referencia_localizacao', 'referencia_localizacao'),
+      description: description || null,
+      ...campoEnviado(form, 'disponibilidade', 'horario_atendimento'),
       logo_url: logo || null, portfolio,
       ...(requiredChanged ? { profile_completed_at: null } : {}),
     }).eq('id', owned.id).eq('user_id', user.id).select('id').maybeSingle()
@@ -471,15 +481,28 @@ export async function guardarPerfilConta(form: FormData): Promise<void> {
     if (error || !actualizado) redirect('/conta/perfil?erro=guardar')
   }
 
-  const details = {
-    user_id: user.id,
-    formacao: field(form, 'formacao') || null,
-    preferencias: field(form, 'preferencias') || null,
-    disponibilidade: field(form, 'disponibilidade') || null,
-    tipo_empresa: field(form, 'tipo_empresa') || null,
-    tamanho_empresa: field(form, 'tamanho_empresa') || null,
-    updated_at: new Date().toISOString(),
-  }
+  // Empresas: o upsert só leva as colunas que o formulário envia, para não apagar
+  // tipo_empresa, tamanho_empresa, disponibilidade, formacao ou preferencias existentes.
+  // Profissionais e clientes mantêm o comportamento anterior.
+  const details = tipo === 'empresa'
+    ? {
+        user_id: user.id,
+        ...campoEnviado(form, 'formacao', 'formacao'),
+        ...campoEnviado(form, 'preferencias', 'preferencias'),
+        ...campoEnviado(form, 'disponibilidade', 'disponibilidade'),
+        ...campoEnviado(form, 'tipo_empresa', 'tipo_empresa'),
+        ...campoEnviado(form, 'tamanho_empresa', 'tamanho_empresa'),
+        updated_at: new Date().toISOString(),
+      }
+    : {
+        user_id: user.id,
+        formacao: field(form, 'formacao') || null,
+        preferencias: field(form, 'preferencias') || null,
+        disponibilidade: field(form, 'disponibilidade') || null,
+        tipo_empresa: field(form, 'tipo_empresa') || null,
+        tamanho_empresa: field(form, 'tamanho_empresa') || null,
+        updated_at: new Date().toISOString(),
+      }
   const { data: detalhesGuardados, error: detailsError } = await supabase
     .from('conta_detalhes')
     .upsert(details, { onConflict: 'user_id' })
