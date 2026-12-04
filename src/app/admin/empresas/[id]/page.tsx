@@ -80,7 +80,7 @@ async function DetalheEmpresaContent({ id }: { id: string }) {
 
   const { data: empresa, logoUrl, logoErro, comprovativoUrl, comprovativoErro } = resultado
   const estado = estadoDe(empresa)
-  const legalizada = empresa.estado_legalizacao === 'legalizada'
+  const legalizada = empresa.estado_legalizacao === 'legalizada' || empresa.estado_legalizacao === 'sim'
 
   return (
     <MainLayout>
