@@ -5,7 +5,6 @@ import { getUser, isAdmin } from '@/lib/auth'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { MainLayout } from '@/components/layout/MainLayout'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card'
-import { Button } from '@/components/ui/Button'
 import { EscolhaTipoConta } from '@/components/perfil/EscolhaTipoConta'
 
 export const metadata: Metadata = {
@@ -92,15 +91,12 @@ export default async function EscolherTipoPage() {
                     <p className="text-sm font-medium text-sky-800 dark:text-sky-200">A sua conta atual.</p>
                   )}
                   {o.tipo !== 'cliente' && (eCliente || !temTipo) && (
-                    <Button
-                      as={Link}
+                    <Link
                       href={o.tipo === 'profissional' ? '/cadastrar-profissional' : '/cadastrar-empresa'}
-                      size="sm"
-                      fullWidth
-                      variant="outline"
+                      className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-orange-500 bg-white px-3 py-2 font-heading text-sm font-bold text-orange-600 transition-all duration-200 hover:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 dark:border-orange-400 dark:bg-transparent dark:text-orange-300 dark:hover:bg-orange-950/40 dark:focus-visible:ring-offset-neutral-950"
                     >
                       {o.tipo === 'profissional' ? 'Tornar-me profissional' : 'Tornar-me empresa'}
-                    </Button>
+                    </Link>
                   )}
                   {o.tipo !== 'cliente' && temTipo && !eCliente && (
                     <p className="text-sm text-neutral-600 dark:text-neutral-400">Disponível para contas de cliente.</p>
