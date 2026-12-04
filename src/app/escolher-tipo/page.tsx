@@ -94,7 +94,8 @@ export default async function EscolherTipoPage() {
                   {o.tipo !== 'cliente' && (eCliente || !temTipo) && (
                     <Button
                       as={Link}
-                      href={o.tipo === 'profissional' ? '/cadastrar-profissional' : '/cadastrar-empresa'}
+                      asChild
+                      {...({ href: o.tipo === 'profissional' ? '/cadastrar-profissional' : '/cadastrar-empresa' } as { href: string })}
                       size="sm"
                       fullWidth
                       variant="outline"
