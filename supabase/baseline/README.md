@@ -68,7 +68,7 @@ O repositório nunca é alterado pelo script. Tudo acontece em `$RUNNER_TEMP`.
 ## Estado actual
 
 - Não há baseline. O workflow `supabase-local.yml` está em `workflow_dispatch` e **não corre automaticamente**.
-- Estados: zero `divergente`. Pendentes: 4, todos com decisão D9 em aberto.
+- Estados: zero `divergente`. Pendentes: 6 (D9 e seguintes), nenhuma aplicada; a mais recente é `20261201_company_onboarding_categories_legalizacao.sql`, registada em 2026-12-04 e validada só em Postgres local descartável.
 - Decisões e lacunas: [docs/FASE-8-BASELINE-ESTADO.md](../../docs/FASE-8-BASELINE-ESTADO.md).
 
 ## Modo só baseline e guardião de migrações
