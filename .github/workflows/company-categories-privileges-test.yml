@@ -1,0 +1,67 @@
+name: Test company_categories privileges
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'supabase/propostas/20261214_restringir_privilegios_company_categories.sql'
+      - 'supabase/rollback/20261214_company_categories_privilegios_minimos_reversao.sql'
+      - 'supabase/tests/20261201_onboarding_empresa/**'
+      - 'supabase/tests/20261214_company_categories_privilegios/**'
+      - 'supabase/migrations/20261201_company_onboarding_categories_legalizacao.sql'
+      - '.github/workflows/company-categories-privileges-test.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-disposable:
+    name: PostgreSQL descartável — grants e RPC
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: negomapa_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d negomapa_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Run migration, proposal and regression tests in disposable database
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: '5432'
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGDATABASE: negomapa_test
+        run: |
+          set -euo pipefail
+          psql -v ON_ERROR_STOP=1 \
+            -f supabase/tests/20261201_onboarding_empresa/00_esquema_minimo_simulado.sql \
+            -f supabase/migrations/20261201_company_onboarding_categories_legalizacao.sql \
+            -c "GRANT ALL PRIVILEGES ON TABLE public.company_categories TO anon, authenticated" \
+            -f supabase/propostas/20261214_restringir_privilegios_company_categories.sql \
+            -f supabase/tests/20261201_onboarding_empresa/10_testes_rpc_e_privilegios.sql \
+            -f supabase/tests/20261214_company_categories_privilegios/20_testes_privilegios.sql \
+            | tee /tmp/company-categories-privileges-test.log
+          if grep -q 'FALHOU' /tmp/company-categories-privileges-test.log; then
+            echo 'Um ou mais testes de regressão falharam.'
+            exit 1
+          fi
