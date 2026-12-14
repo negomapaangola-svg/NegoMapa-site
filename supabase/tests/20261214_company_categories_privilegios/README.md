@@ -9,11 +9,11 @@ O teste usa o fixture existente da migração 20261201 e uma instância PostgreS
 Ordem:
 1. `00_esquema_minimo_simulado.sql`
 2. `supabase/migrations/20261201_company_onboarding_categories_legalizacao.sql`
-3. Simular os grants antigos com `GRANT ALL PRIVILEGES ON TABLE public.company_categories TO anon, authenticated`
+3. Simular grants prévios: `GRANT ALL PRIVILEGES ON TABLE public.company_categories TO anon, authenticated` e `GRANT SELECT ON TABLE public.company_categories TO PUBLIC`
 4. `supabase/propostas/20261214_restringir_privilegios_company_categories.sql`
 5. `10_testes_rpc_e_privilegios.sql`
 6. `20_testes_privilegios.sql`
 
-O workflow `.github/workflows/company-categories-privileges-test.yml` executa esta sequência num serviço PostgreSQL efémero em cada PR que altere os ficheiros relevantes. O teste falha se qualquer privilégio directo persistir, se a permissão EXECUTE da RPC mudar ou se a RPC real deixar de criar o perfil e a associação à categoria.
+O job `PostgreSQL descartável — grants e RPC` do workflow `.github/workflows/validate.yml` executa esta sequência num serviço PostgreSQL efémero em cada PR que altere os ficheiros relevantes. O teste falha se qualquer privilégio directo persistir, se a permissão EXECUTE da RPC mudar ou se a RPC real deixar de criar o perfil e a associação à categoria.
 
 A reversão está em `supabase/rollback/20261214_company_categories_privilegios_minimos_reversao.sql`. Não executar sem decisão e autorização explícitas.
