@@ -68,7 +68,7 @@ O repositório nunca é alterado pelo script. Tudo acontece em `$RUNNER_TEMP`.
 ## Estado actual
 
 - Não há baseline. O workflow `supabase-local.yml` está em `workflow_dispatch` e **não corre automaticamente**.
-- Estados: zero `divergente`. Pendentes: 6 (D9 e seguintes), nenhuma aplicada; a mais recente é `20261201_company_onboarding_categories_legalizacao.sql`, registada em 2026-12-04 e validada só em Postgres local descartável.
+- Estados: zero `divergente`. Pendentes: 5 (D9 e seguintes). A migração `20261201_company_onboarding_categories_legalizacao.sql` está marcada como `equivalente`: o SQL correspondente consta de `supabase_migrations.schema_migrations` em produção sob a versão remota `20261204142647`, e os objectos CHECK, RPC e tabela foram confirmados por leitura. A diferença entre o prefixo do ficheiro e a versão remota está documentada em `excecoes-prefixo.txt`.
 - Decisões e lacunas: [docs/FASE-8-BASELINE-ESTADO.md](../../docs/FASE-8-BASELINE-ESTADO.md).
 
 ## Modo só baseline e guardião de migrações
