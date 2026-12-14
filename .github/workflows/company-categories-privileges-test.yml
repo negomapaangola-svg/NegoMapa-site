@@ -56,7 +56,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 \
             -f supabase/tests/20261201_onboarding_empresa/00_esquema_minimo_simulado.sql \
             -f supabase/migrations/20261201_company_onboarding_categories_legalizacao.sql \
-            -c "GRANT ALL PRIVILEGES ON TABLE public.company_categories TO anon, authenticated" \
+            -c "GRANT ALL PRIVILEGES ON TABLE public.company_categories TO anon, authenticated; GRANT SELECT ON TABLE public.company_categories TO PUBLIC" \
             -f supabase/propostas/20261214_restringir_privilegios_company_categories.sql \
             -f supabase/tests/20261201_onboarding_empresa/10_testes_rpc_e_privilegios.sql \
             -f supabase/tests/20261214_company_categories_privilegios/20_testes_privilegios.sql \
