@@ -34,7 +34,7 @@ begin
   ) then
     raise exception 'anon não devia ter EXECUTE na RPC de cadastro';
   end if;
-end
+end;
 $test$;
 
 -- Exercita a RPC real da migração 20261201 com uma sessão authenticated.
@@ -70,7 +70,7 @@ begin
   ) <> 1 then
     raise exception 'A RPC não gravou a associação à categoria';
   end if;
-end
+end;
 $verify_rpc$;
 
 \echo 'PASSOU: privilégios directos removidos e RPC authenticated funcional.'
