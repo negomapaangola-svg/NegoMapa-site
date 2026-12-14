@@ -1,0 +1,1 @@
+alter table public.produtos alter column estado_aprovacao set default 'aprovado';
