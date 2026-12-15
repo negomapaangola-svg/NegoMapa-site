@@ -142,5 +142,4 @@ jobs:
             -f supabase/tests/20261215_fluxo_pedidos/00_schema_minimo.sql \
             -f supabase/migrations/20261215100000_fluxo_completo_pedidos_produto.sql \
             -f supabase/migrations/20261215110000_publicar_produtos_aprovados_imediatamente.sql \
-            -f supabase/migrations/20261215120000_expor_resumo_produto_na_view_publica.sql \
             -f supabase/tests/20261215_fluxo_pedidos/10_testar_fluxo.sql

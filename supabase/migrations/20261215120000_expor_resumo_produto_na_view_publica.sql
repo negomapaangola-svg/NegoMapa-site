@@ -3,6 +3,9 @@
 
 begin;
 
+-- O owner da view interna recebe apenas a nova coluna necessária.
+grant select (resumo) on table public.produtos to negomapa_public_view_owner;
+
 create or replace view negomapa_private.v_produtos_publicos
 with (security_barrier = true, security_invoker = false)
 as
