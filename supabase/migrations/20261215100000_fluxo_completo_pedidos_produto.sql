@@ -192,4 +192,18 @@ create trigger trg_proteger_pedido_produto
 before insert or update on public.pedidos_produto
 for each row execute function public.proteger_pedido_produto();
 
+-- Activar notificações em tempo real para o acompanhamento do cliente.
+do $
+begin
+  if not exists (
+    select 1 from pg_catalog.pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'pedidos_produto'
+  ) then
+    alter publication supabase_realtime add table public.pedidos_produto;
+  end if;
+end
+$;
+
 commit;
