@@ -5,6 +5,8 @@ import { getUserCompany } from '@/lib/actions/vagas'
 import { MainLayout } from '@/components/layout/MainLayout'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card'
 import { EliminarConteudoButton } from './_components/EliminarConteudoButton'
+import Link from 'next/link'
+import { Button } from '@/components/ui/Button'
 
 export const metadata: Metadata = {
   title: 'Serviços e produtos | Painel da Empresa | NegóMapa',
@@ -69,8 +71,9 @@ export default async function ConteudosEmpresaPage({ searchParams }: { searchPar
           </Card>
 
           <Card variant="liquid" padding="lg">
-            <CardHeader>
+            <CardHeader className="flex flex-row items-center justify-between gap-3">
               <CardTitle as="h2">Produtos</CardTitle>
+              {company.is_approved && company.estado === 'aprovado' && <Link href={'/empresa/painel/produtos/novo?empresa=' + encodeURIComponent(company.id)}><Button>Adicionar produto</Button></Link>}
             </CardHeader>
             <CardContent>
               {produtos.length === 0 ? (
