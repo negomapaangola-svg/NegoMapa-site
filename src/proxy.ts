@@ -22,6 +22,9 @@ export async function proxy(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return supabaseResponse
 
+  const path = request.nextUrl.pathname
+  const rotaMfa = path === '/auth/mfa/setup' || path === '/auth/mfa/verify'
+
   const { data: perfil, error: profileError } = await supabase
     .from('profiles')
     .select('account_type,is_active')
@@ -40,20 +43,61 @@ export async function proxy(request: NextRequest) {
 
   let accountType = perfil?.account_type ?? null
   if ((profileError?.code === '42703' || profileError?.code === 'PGRST204')) {
-    // Compatibilidade temporária com ambientes onde a migração ainda não foi aplicada.
     const { data: perfilLegado, error: legacyError } = await supabase
       .from('profiles')
       .select('account_type')
       .eq('id', user.id)
       .maybeSingle()
-    if (legacyError) return supabaseResponse
+    if (legacyError) return NextResponse.json({ error: 'Não foi possível validar a conta.' }, { status: 503 })
     accountType = perfilLegado?.account_type ?? null
   } else if (profileError) {
-    // Não alterar sessões por falhas transitórias de leitura.
-    return supabaseResponse
+    return NextResponse.json({ error: 'Não foi possível validar a conta.' }, { status: 503 })
   }
 
-  const path = request.nextUrl.pathname
+  // Estas rotas permitem configurar/verificar o segundo fator em AAL1.
+  // A autorização de qualquer operação administrativa continua protegida
+  // pela função SQL public.is_admin(), que exige AAL2.
+  if (rotaMfa) return supabaseResponse
+
+  const { data: admin, error: adminError } = await supabase.rpc('is_admin_role')
+  if (adminError) return NextResponse.json({ error: 'Não foi possível validar as permissões da conta.' }, { status: 503 })
+
+  if (admin === true) {
+    const { data: factors, error: factorsError } = await supabase.auth.mfa.listFactors()
+    if (factorsError) return NextResponse.json({ error: 'Não foi possível validar os fatores de autenticação.' }, { status: 503 })
+    const hasVerifiedTotp = factors?.totp?.some((factor) => factor.status === 'verified') ?? false
+
+    if (!hasVerifiedTotp) {
+      const destino = request.nextUrl.clone()
+      destino.pathname = '/auth/mfa/setup'
+      destino.search = ''
+      return NextResponse.redirect(destino)
+    }
+
+    const { data: assurance, error: assuranceError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+    if (assuranceError) return NextResponse.json({ error: 'Não foi possível validar o nível de autenticação.' }, { status: 503 })
+    if (assurance.currentLevel !== 'aal2') {
+      const destino = request.nextUrl.clone()
+      destino.pathname = '/auth/mfa/verify'
+      destino.search = ''
+      return NextResponse.redirect(destino)
+    }
+  } else {
+    const { data: factors, error: factorsError } = await supabase.auth.mfa.listFactors()
+    if (factorsError) return NextResponse.json({ error: 'Não foi possível validar os fatores de autenticação.' }, { status: 503 })
+    const hasVerifiedFactor = (factors?.totp ?? []).some((factor) => factor.status === 'verified')
+    if (hasVerifiedFactor) {
+      const { data: assurance, error: assuranceError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+      if (assuranceError) return NextResponse.json({ error: 'Não foi possível validar o nível de autenticação.' }, { status: 503 })
+      if (assurance.currentLevel !== 'aal2') {
+        const destino = request.nextUrl.clone()
+        destino.pathname = '/auth/mfa/verify'
+        destino.search = ''
+        return NextResponse.redirect(destino)
+      }
+    }
+  }
+
   if (path === '/escolher-tipo' || path.startsWith('/auth') || path.startsWith('/api') || path === '/logout') {
     return supabaseResponse
   }
