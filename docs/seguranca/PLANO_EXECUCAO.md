@@ -92,7 +92,7 @@ Não aplicar alterações diretamente em produção sem revisão, plano de rever
 
 ### Trabalho implementado
 - [x] Criar tabela privada PostgreSQL para janelas de pedidos, contadores e bloqueios temporários.
-- [x] Criar RPC transaccional com serialização por chave, limites configuráveis e hashes SHA-256 dos identificadores.
+- [x] Criar RPC transaccional com serialização por chave, limites configuráveis e HMAC-SHA-256 dos identificadores com segredo exclusivo do servidor.
 - [x] Restringir a RPC e a tabela à service role; anon e authenticated não podem executar nem consultar.
 - [x] Criar utilitário exclusivamente servidor, com respostas 429, cabeçalho Retry-After e falha fechada em caso de indisponibilidade.
 - [x] Limitar login por endereço de rede (10 tentativas/15 min) e por email normalizado (5 tentativas/15 min).
@@ -118,7 +118,7 @@ Não aplicar alterações diretamente em produção sem revisão, plano de rever
 
 ### Estado e limitações conhecidas
 - A migration 20261215130000_rate_limiting_servidor.sql está pendente; não foi aplicada no Supabase alojado.
-- A implementação depende de SUPABASE_SERVICE_ROLE_KEY no servidor. Se estiver ausente, os fluxos protegidos devolvem 503 em vez de ignorar o rate limit.
+- A implementação depende de SUPABASE_SERVICE_ROLE_KEY e RATE_LIMIT_HMAC_SECRET (mínimo de 32 caracteres aleatórios) no servidor. A rotação deste segredo reinicia as janelas activas de rate limit. Se estiver ausente, os fluxos protegidos devolvem 503 em vez de ignorar o rate limit.
 - O endereço de rede é obtido de x-real-ip e, como fallback, do primeiro elemento de x-forwarded-for; é necessário confirmar o comportamento do proxy real em produção.
 - O contador usa janelas temporais e bloqueio temporário. A limpeza de entradas antigas é oportunista (aproximadamente 1/256 de chaves); a retenção operacional tem de ser monitorizada.
 - A implementação cobre os quatro fluxos identificados; ainda não representa rate limiting global de todas as Server Actions.
