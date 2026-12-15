@@ -48,10 +48,10 @@ export async function proxy(request: NextRequest) {
       .select('account_type')
       .eq('id', user.id)
       .maybeSingle()
-    if (legacyError) return supabaseResponse
+    if (legacyError) return NextResponse.json({ error: 'Não foi possível validar a conta.' }, { status: 503 })
     accountType = perfilLegado?.account_type ?? null
   } else if (profileError) {
-    return supabaseResponse
+    return NextResponse.json({ error: 'Não foi possível validar a conta.' }, { status: 503 })
   }
 
   if (rotaMfa) return supabaseResponse
@@ -85,13 +85,13 @@ export async function proxy(request: NextRequest) {
     // Para qualquer utilizador que tenha optado por MFA, exigir AAL2
     // antes de permitir a navegação autenticada.
     const { data: factors, error: factorsError } = await supabase.auth.mfa.listFactors()
-    if (factorsError) return supabaseResponse
+    if (factorsError) return NextResponse.json({ error: 'Não foi possível validar os fatores de autenticação.' }, { status: 503 })
     const hasVerifiedFactor = [
       ...(factors?.totp ?? []),
     ].some((factor) => factor.status === 'verified')
     if (hasVerifiedFactor) {
       const { data: assurance, error: assuranceError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
-      if (assuranceError) return supabaseResponse
+      if (assuranceError) return NextResponse.json({ error: 'Não foi possível validar o nível de autenticação.' }, { status: 503 })
       if (assurance.currentLevel !== 'aal2') {
         const destino = request.nextUrl.clone()
         destino.pathname = '/auth/mfa/verify'
