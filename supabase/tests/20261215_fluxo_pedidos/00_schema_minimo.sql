@@ -1,0 +1,61 @@
+\set ON_ERROR_STOP on
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN CREATE ROLE anon NOLOGIN; END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN CREATE ROLE authenticated NOLOGIN; END IF;
+END $$;
+
+CREATE SCHEMA IF NOT EXISTS auth;
+CREATE OR REPLACE FUNCTION auth.uid()
+RETURNS uuid LANGUAGE sql STABLE
+AS $$ SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+
+CREATE TABLE public.profiles (
+  id uuid PRIMARY KEY,
+  account_type text NOT NULL,
+  is_active boolean NOT NULL DEFAULT true
+);
+CREATE TABLE public.companies (
+  id uuid PRIMARY KEY,
+  user_id uuid NOT NULL,
+  is_approved boolean NOT NULL DEFAULT true,
+  estado text NOT NULL DEFAULT 'aprovado'
+);
+CREATE TABLE public.produtos (
+  id uuid PRIMARY KEY,
+  company_id uuid NOT NULL REFERENCES public.companies(id),
+  preco numeric NOT NULL,
+  preco_promocional numeric,
+  quantidade_stock integer,
+  disponibilidade text NOT NULL DEFAULT 'disponivel_hoje',
+  faz_entrega boolean NOT NULL DEFAULT false,
+  custo_entrega numeric,
+  permite_levantamento boolean NOT NULL DEFAULT true,
+  estado_aprovacao text NOT NULL DEFAULT 'aprovado'
+);
+CREATE TABLE public.pedidos_produto (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  numero_pedido text NOT NULL UNIQUE DEFAULT 'NP-' || to_char(now(), 'YYMMDD') || '-' || upper(substr(md5(random()::text), 1, 6)),
+  produto_id uuid NOT NULL REFERENCES public.produtos(id),
+  empresa_id uuid NOT NULL REFERENCES public.companies(id),
+  cliente_id uuid REFERENCES public.profiles(id),
+  nome_cliente text NOT NULL,
+  telefone text NOT NULL,
+  quantidade integer NOT NULL CHECK (quantidade > 0),
+  modo_recebimento text NOT NULL CHECK (modo_recebimento IN ('levantamento','entrega')),
+  endereco text,
+  bairro text,
+  ponto_referencia text,
+  preferencia_pagamento text NOT NULL DEFAULT 'cash' CHECK (preferencia_pagamento IN ('multicaixa_express','tpa','cash','transferencia')),
+  observacoes text,
+  subtotal numeric NOT NULL DEFAULT 0 CHECK (subtotal >= 0),
+  taxa_entrega numeric NOT NULL DEFAULT 0 CHECK (taxa_entrega >= 0),
+  total numeric NOT NULL DEFAULT 0 CHECK (total >= 0),
+  estado text NOT NULL DEFAULT 'enviado' CHECK (estado IN ('enviado','aceite','a_preparar','a_caminho','pronto','entregue','recusado','cancelado')),
+  criado_em timestamptz NOT NULL DEFAULT now(),
+  actualizado_em timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.pedidos_produto ENABLE ROW LEVEL SECURITY;
+GRANT SELECT ON public.profiles, public.companies, public.produtos TO authenticated;
+GRANT SELECT, INSERT, UPDATE ON public.pedidos_produto TO authenticated;
+CREATE PUBLICATION supabase_realtime;

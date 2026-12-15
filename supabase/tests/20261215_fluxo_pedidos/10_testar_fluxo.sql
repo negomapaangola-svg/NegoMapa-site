@@ -1,0 +1,86 @@
+\set ON_ERROR_STOP on
+
+INSERT INTO public.profiles (id, account_type, is_active) VALUES
+  ('10000000-0000-0000-0000-000000000001','cliente',true),
+  ('20000000-0000-0000-0000-000000000002','empresa',true),
+  ('30000000-0000-0000-0000-000000000003','empresa',true);
+
+INSERT INTO public.companies (id,user_id,is_approved,estado) VALUES
+  ('40000000-0000-0000-0000-000000000004','20000000-0000-0000-0000-000000000002',true,'aprovado'),
+  ('50000000-0000-0000-0000-000000000005','30000000-0000-0000-0000-000000000003',true,'aprovado');
+
+INSERT INTO public.produtos (id,company_id,preco,preco_promocional,quantidade_stock,disponibilidade,faz_entrega,custo_entrega,permite_levantamento,estado_aprovacao)
+VALUES ('60000000-0000-0000-0000-000000000006','40000000-0000-0000-0000-000000000004',1500,1000,5,'disponivel_hoje',true,500,true,'aprovado');
+
+SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',false);
+SET ROLE authenticated;
+INSERT INTO public.pedidos_produto (
+  produto_id, empresa_id, cliente_id, nome_cliente, telefone, quantidade,
+  modo_recebimento, endereco, bairro, preferencia_pagamento,
+  subtotal, taxa_entrega, total, estado
+) VALUES (
+  '60000000-0000-0000-0000-000000000006',
+  '50000000-0000-0000-0000-000000000005',
+  '10000000-0000-0000-0000-000000000001',
+  'Cliente Teste','923000000',2,'entrega','Rua Teste','Maianga',
+  'cash',1,0,1,'entregue'
+);
+RESET ROLE;
+
+DO $$
+DECLARE r public.pedidos_produto%ROWTYPE;
+BEGIN
+  SELECT * INTO STRICT r FROM public.pedidos_produto
+  WHERE cliente_id = '10000000-0000-0000-0000-000000000001';
+  IF r.empresa_id <> '40000000-0000-0000-0000-000000000004'
+     OR r.subtotal <> 2000 OR r.taxa_entrega <> 500 OR r.total <> 2500
+     OR r.estado <> 'enviado' THEN
+    RAISE EXCEPTION 'O trigger não recalculou empresa, valores e estado inicial: %', row_to_json(r);
+  END IF;
+END $$;
+
+SELECT set_config('request.jwt.claim.sub','20000000-0000-0000-0000-000000000002',false);
+SET ROLE authenticated;
+UPDATE public.pedidos_produto SET estado = 'aceite'
+WHERE cliente_id = '10000000-0000-0000-0000-000000000001';
+DO $$
+BEGIN
+  BEGIN
+    UPDATE public.pedidos_produto SET total = 1
+    WHERE cliente_id = '10000000-0000-0000-0000-000000000001';
+    RAISE EXCEPTION 'A alteração do total devia ser bloqueada.';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    UPDATE public.pedidos_produto SET estado = 'entregue'
+    WHERE cliente_id = '10000000-0000-0000-0000-000000000001';
+    RAISE EXCEPTION 'A transição directa para entregue devia ser bloqueada.';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+END $$;
+RESET ROLE;
+
+DO $$
+DECLARE v_stock integer; v_estado text;
+BEGIN
+  SELECT quantidade_stock INTO v_stock FROM public.produtos
+  WHERE id = '60000000-0000-0000-0000-000000000006';
+  SELECT estado INTO v_estado FROM public.pedidos_produto
+  WHERE cliente_id = '10000000-0000-0000-0000-000000000001';
+  IF v_stock <> 3 OR v_estado <> 'aceite' THEN
+    RAISE EXCEPTION 'Aceitação não actualizou stock/estado correctamente: stock=%, estado=%',v_stock,v_estado;
+  END IF;
+END $$;
+
+SELECT set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000003',false);
+SET ROLE authenticated;
+DO $$
+DECLARE n integer;
+BEGIN
+  SELECT count(*) INTO n FROM public.pedidos_produto
+  WHERE cliente_id = '10000000-0000-0000-0000-000000000001';
+  IF n <> 0 THEN RAISE EXCEPTION 'Um terceiro utilizador conseguiu ler pedido alheio.'; END IF;
+END $$;
+RESET ROLE;
+
+SELECT 'PASS: totais autoritativos, empresa derivada, estado inicial, transições, stock e isolamento RLS' AS resultado;
