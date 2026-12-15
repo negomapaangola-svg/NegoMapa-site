@@ -69,6 +69,7 @@ CREATE TABLE public.pedidos_produto (
   actualizado_em timestamptz NOT NULL DEFAULT now()
 );
 ALTER TABLE public.pedidos_produto ENABLE ROW LEVEL SECURITY;
-GRANT SELECT ON public.profiles, public.companies, public.produtos TO authenticated;
+GRANT SELECT ON public.profiles, public.companies, public.produtos, public.produto_imagens TO authenticated;
+GRANT UPDATE ON public.produtos TO authenticated;
 GRANT SELECT, INSERT, UPDATE ON public.pedidos_produto TO authenticated;
 CREATE PUBLICATION supabase_realtime;

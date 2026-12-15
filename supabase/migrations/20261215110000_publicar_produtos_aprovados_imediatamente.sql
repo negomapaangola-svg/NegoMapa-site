@@ -92,9 +92,9 @@ create trigger trg_produtos_proteger_estado
 create or replace function public.publicar_produto_imediatamente(p_produto_id uuid)
 returns void
 language plpgsql
-security definer
+security invoker
 set search_path = ''
-as $$
+as $
 declare
   v_empresa_id uuid;
   v_dono uuid;
