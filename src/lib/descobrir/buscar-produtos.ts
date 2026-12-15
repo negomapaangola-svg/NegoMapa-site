@@ -26,6 +26,8 @@ export type ProdutoDescobrir = {
   empresa_nome?: string | null;
   empresa_bairro?: string | null;
   empresa_whatsapp?: string | null;
+  company_id?: string;
+  avaliacao?: { media: number; total: number } | null;
   distancia_km?: number | null;
 };
 
@@ -54,6 +56,7 @@ type LinhaProduto = {
   empresa_nome: string | null;
   empresa_bairro: string | null;
   empresa_whatsapp: string | null;
+  company_id: string;
 };
 
 export async function obterCategoriasProdutos(): Promise<CategoriaDescobrir[]> {
@@ -119,7 +122,7 @@ export async function buscarProdutosDescobrir(params: ParamsDescobrir, localizac
 
   let query = supabase
     .from('produtos_publicos')
-    .select('id, categoria_id, slug, titulo, descricao, preco, preco_promocional, preco_tipo, provincia, municipio, estado_produto, entrega, criado_em, quantidade_stock, disponibilidade, faz_entrega, empresa_nome, empresa_bairro, empresa_whatsapp', { count: 'exact' })
+    .select('id, categoria_id, slug, titulo, descricao, preco, preco_promocional, preco_tipo, provincia, municipio, estado_produto, entrega, criado_em, quantidade_stock, disponibilidade, faz_entrega, empresa_nome, empresa_bairro, empresa_whatsapp, company_id', { count: 'exact' })
     .order('criado_em', { ascending: false });
 
   if (termo) {
@@ -178,6 +181,18 @@ export async function buscarProdutosDescobrir(params: ParamsDescobrir, localizac
   const { data: imagens } = ids.length
     ? await supabase.from('produto_imagens_publicas').select('produto_id,url,ordem').in('produto_id', ids).order('ordem')
     : { data: [] };
+  const empresasIds = [...new Set(linhas.map((linha) => linha.company_id))];
+  const { data: avaliacoes } = empresasIds.length
+    ? await supabase.from('avaliacoes').select('company_id,nota').in('company_id', empresasIds)
+    : { data: [] };
+  const avaliacoesPorEmpresa = new Map<string, { soma: number; total: number }>();
+  for (const avaliacao of avaliacoes ?? []) {
+    const atual = avaliacoesPorEmpresa.get(avaliacao.company_id) ?? { soma: 0, total: 0 };
+    atual.soma += Number(avaliacao.nota);
+    atual.total += 1;
+    avaliacoesPorEmpresa.set(avaliacao.company_id, atual);
+  }
+
   const imagensPorProduto = new Map<string, { url: string; ordem: number }[]>();
   for (const imagem of imagens ?? []) {
     const lista = imagensPorProduto.get(imagem.produto_id) ?? [];
@@ -198,6 +213,8 @@ export async function buscarProdutosDescobrir(params: ParamsDescobrir, localizac
       empresa_nome: linha.empresa_nome,
       empresa_bairro: linha.empresa_bairro,
       empresa_whatsapp: linha.empresa_whatsapp,
+      company_id: linha.company_id,
+      avaliacao: avaliacoesPorEmpresa.has(linha.company_id) ? { media: avaliacoesPorEmpresa.get(linha.company_id)!.soma / avaliacoesPorEmpresa.get(linha.company_id)!.total, total: avaliacoesPorEmpresa.get(linha.company_id)!.total } : null,
       preco_tipo: linha.preco_tipo, provincia: linha.provincia, municipio: linha.municipio,
       estado_produto: linha.estado_produto, imagem, distancia_km: linha.distancia_km,
     });
