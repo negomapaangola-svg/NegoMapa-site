@@ -16,19 +16,15 @@ const rotulos: Record<string, string> = {
   enviado: 'Enviado', aceite: 'Aceite', a_preparar: 'A preparar', a_caminho: 'A caminho',
   pronto: 'Pronto para levantamento', entregue: 'Entregue', recusado: 'Recusado', cancelado: 'Cancelado',
 }
-const proximos: Record<string, string[]> = {
-  enviado: ['aceite', 'recusado'], aceite: ['a_preparar', 'recusado'],
-  a_preparar: ['pronto', 'a_caminho'], a_caminho: ['entregue'], pronto: ['entregue'],
-}
 
-export function PedidosProdutoEmpresa({ pedidos: iniciais }: { pedidos: Pedido[] }) {
+export function PedidosProdutoEmpresa({ pedidos: iniciais, empresaId }: { pedidos: Pedido[]; empresaId: string }) {
   const [pedidos, setPedidos] = React.useState(iniciais)
   const [pendingId, setPendingId] = React.useState<string | null>(null)
   const [erro, setErro] = React.useState<string | null>(null)
 
   async function alterar(id: string, estado: string) {
     setPendingId(id); setErro(null)
-    const result = await actualizarEstadoPedidoProduto(id, estado)
+    const result = await actualizarEstadoPedidoProduto(id, estado, empresaId)
     if (!result.success) setErro(result.error ?? 'Não foi possível actualizar o pedido.')
     else setPedidos(current => current.map(p => p.id === id ? { ...p, estado } : p))
     setPendingId(null)
@@ -40,6 +36,11 @@ export function PedidosProdutoEmpresa({ pedidos: iniciais }: { pedidos: Pedido[]
     {erro && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/30 dark:text-red-200">{erro}</p>}
     {pedidos.map(p => {
       const produto = Array.isArray(p.produto) ? p.produto[0] : p.produto
+      const proximos = p.estado === 'enviado' ? ['aceite', 'recusado']
+        : p.estado === 'aceite' ? ['a_preparar', 'recusado']
+        : p.estado === 'a_preparar' ? [p.modo_recebimento === 'entrega' ? 'a_caminho' : 'pronto']
+        : p.estado === 'a_caminho' && p.modo_recebimento === 'entrega' ? ['entregue']
+        : p.estado === 'pronto' && p.modo_recebimento === 'levantamento' ? ['entregue'] : []
       return <article key={p.id} className="space-y-3 rounded-xl border border-card-border bg-white/70 p-4 dark:bg-neutral-900/60">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div><p className="font-semibold text-ink dark:text-cream">{p.numero_pedido}</p><p className="text-sm text-neutral-600 dark:text-neutral-300">{produto?.titulo ?? 'Produto'} · {new Date(p.criado_em).toLocaleString('pt-PT')}</p></div>
@@ -53,7 +54,7 @@ export function PedidosProdutoEmpresa({ pedidos: iniciais }: { pedidos: Pedido[]
           <p><strong>Total estimado:</strong> {Number(p.total).toLocaleString('pt-PT')} Kz</p>
           {p.observacoes && <p className="sm:col-span-2"><strong>Observações:</strong> {p.observacoes}</p>}
         </div>
-        {(proximos[p.estado] ?? []).length > 0 && <div className="flex flex-wrap gap-2 border-t border-card-border pt-3">{(proximos[p.estado] ?? []).map(next => <Button key={next} size="sm" variant={next === 'recusado' ? 'outline' : 'primary'} disabled={pendingId === p.id} onClick={() => alterar(p.id, next)}>{pendingId === p.id ? 'A actualizar…' : rotulos[next]}</Button>)}</div>}
+        {proximos.length > 0 && <div className="flex flex-wrap gap-2 border-t border-card-border pt-3">{proximos.map(next => <Button key={next} size="sm" variant={next === 'recusado' ? 'outline' : 'primary'} disabled={pendingId === p.id} onClick={() => alterar(p.id, next)}>{pendingId === p.id ? 'A actualizar…' : rotulos[next]}</Button>)}</div>}
       </article>
     })}
   </div>

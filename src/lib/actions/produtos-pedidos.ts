@@ -211,18 +211,24 @@ const TRANSICOES: Record<string, string[]> = {
   pronto: ['entregue'],
 }
 
-export async function actualizarEstadoPedidoProduto(pedidoId: string, estado: string): Promise<ResultadoPedidoProduto> {
-  if (!UUID.test(pedidoId)) return { success: false, error: 'Pedido inválido.' }
-  const company = await getUserCompany()
+export async function actualizarEstadoPedidoProduto(pedidoId: string, estado: string, empresaId: string): Promise<ResultadoPedidoProduto> {
+  if (!UUID.test(pedidoId) || !UUID.test(empresaId)) return { success: false, error: 'Pedido ou empresa inválida.' }
+  const company = await getUserCompany(empresaId)
   if (!company) return { success: false, error: 'Empresa não encontrada ou sem permissão.' }
   const permitidos = ['aceite', 'a_preparar', 'a_caminho', 'pronto', 'entregue', 'recusado']
   if (!permitidos.includes(estado)) return { success: false, error: 'Estado inválido.' }
 
   const supabase = await createSupabaseServerClient()
   const { data: pedido, error: pedidoError } = await supabase.from('pedidos_produto')
-    .select('id,estado').eq('id', pedidoId).eq('empresa_id', company.id).maybeSingle()
+    .select('id,estado,modo_recebimento').eq('id', pedidoId).eq('empresa_id', company.id).maybeSingle()
   if (pedidoError || !pedido) return { success: false, error: 'Pedido não encontrado.' }
-  if (!(TRANSICOES[pedido.estado] ?? []).includes(estado)) return { success: false, error: 'Esta alteração de estado não é permitida.' }
+  const transicoesDisponiveis = (TRANSICOES[pedido.estado] ?? []).filter(proximo => {
+    if (pedido.estado === 'a_preparar') return pedido.modo_recebimento === 'entrega' ? proximo === 'a_caminho' : proximo === 'pronto'
+    if (pedido.estado === 'a_caminho') return pedido.modo_recebimento === 'entrega' && proximo === 'entregue'
+    if (pedido.estado === 'pronto') return pedido.modo_recebimento === 'levantamento' && proximo === 'entregue'
+    return true
+  })
+  if (!transicoesDisponiveis.includes(estado)) return { success: false, error: 'Esta alteração de estado não é permitida para o modo de recebimento escolhido.'
 
   const { error } = await supabase.from('pedidos_produto')
     .update({ estado, actualizado_em: new Date().toISOString() })

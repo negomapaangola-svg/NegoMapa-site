@@ -26,7 +26,7 @@ export default async function PedidosProdutoPage({ searchParams }: { searchParam
           <Card variant="liquid" padding="lg">
             <CardHeader><CardTitle as="h1" className="text-2xl">Pedidos recebidos</CardTitle><p className="text-sm text-neutral-600 dark:text-cream-text">{company.name}</p></CardHeader>
             <CardContent>
-              {error ? <p role="alert" className="text-sm text-red-700">Não foi possível carregar os pedidos.</p> : <PedidosProdutoEmpresa pedidos={(data ?? []) as never[]} />}
+              {error ? <p role="alert" className="text-sm text-red-700">Não foi possível carregar os pedidos.</p> : <PedidosProdutoEmpresa pedidos={(data ?? []) as never[]} empresaId={company.id} />}
             </CardContent>
           </Card>
         </div>
