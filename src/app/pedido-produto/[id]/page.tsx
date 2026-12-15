@@ -20,9 +20,17 @@ export default async function PedidoProdutoConfirmadoPage({ params }: { params: 
   const produto = Array.isArray(p.produto)?p.produto[0]:p.produto
   const { data: empresa } = await supabase.from('produtos_publicos').select('empresa_nome,empresa_whatsapp,empresa_bairro,provincia,municipio').eq('id',p.produto_id).maybeSingle()
   const podeVerLevantamento = p.modo_recebimento === 'levantamento' && ['aceite','a_preparar','pronto','entregue'].includes(p.estado)
-  const { data: localizacao } = podeVerLevantamento
-    ? await supabase.rpc('obter_localizacao_levantamento_pedido', { p_pedido_id: p.id }).maybeSingle()
-    : { data: null }
+  const localizacao = podeVerLevantamento
+    ? (await supabase.rpc('obter_localizacao_levantamento_pedido', { p_pedido_id: p.id }).maybeSingle()).data as {
+        empresa_nome: string | null
+        rua: string | null
+        bairro: string | null
+        municipio: string | null
+        provincia: string | null
+        referencia: string | null
+        horario_atendimento: string | null
+      } | null
+    : null
   const mapa = localizacao
     ? [localizacao.rua, localizacao.bairro, localizacao.municipio, localizacao.provincia, localizacao.referencia].filter(Boolean).join(', ')
     : [empresa?.empresa_bairro, empresa?.municipio, empresa?.provincia].filter(Boolean).join(', ')
