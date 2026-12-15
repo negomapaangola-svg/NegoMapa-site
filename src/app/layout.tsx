@@ -5,6 +5,7 @@ import { AdminBottomBar } from '@/components/layout/AdminBottomBar';
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics';
 import { OG_IMAGE_PATH, OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT } from '@/lib/og';
 import { TEMA_SCRIPT } from '@/lib/tema';
+import { ToastProvider } from '@/components/ui/ToastProvider';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -139,12 +140,14 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: TEMA_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col antialiased">
-        <a href="#main-content" className="skip-link">
-          Ir para o conteúdo principal
-        </a>
-        {children}
-        <GoogleAnalytics />
-        <AdminBottomBar />
+        <ToastProvider>
+          <a href="#main-content" className="skip-link">
+            Ir para o conteúdo principal
+          </a>
+          {children}
+          <GoogleAnalytics />
+          <AdminBottomBar />
+        </ToastProvider>
       </body>
     </html>
   );
