@@ -206,7 +206,7 @@ jobs:
           set -euo pipefail
           psql -v ON_ERROR_STOP=1 -f supabase/tests/fase2_rate_limit_setup.sql -f supabase/migrations/20261215130000_rate_limiting_servidor.sql -f supabase/tests/fase2_rate_limit.sql
           seq 1 20 | xargs -P 10 -I{} psql -v ON_ERROR_STOP=1 -Atqc "SELECT allowed FROM public.consumir_limite_pedido('concorrencia', 'mesma-chave', 'test-hmac-secret-32-bytes-minimum', 5, 60, 30)" > /tmp/rate-limit-concurrency.txt
-          allowed_count="$(grep -c '^t
+          allowed_count="$(grep -c '^t' /tmp/rate-limit-concurrency.txt || true)"
  /tmp/rate-limit-concurrency.txt || true)"
           test "$allowed_count" -eq 5
 
