@@ -122,6 +122,15 @@ export async function publicarProduto(form: FormData): Promise<void> {
     throw new Error('Não foi possível associar a foto ao produto.')
   }
 
+  const { error: publishError } = await supabase.rpc('publicar_produto_imediatamente', { p_produto_id: produto.id })
+  if (publishError) {
+    await supabase.from('produto_imagens').delete().eq('produto_id', produto.id)
+    await supabase.storage.from('produtos').remove([path])
+    await supabase.from('produtos').delete().eq('id', produto.id).eq('company_id', company.id)
+    console.error('Erro ao publicar produto. Código:', publishError.code)
+    throw new Error('Não foi possível publicar o produto imediatamente. A empresa deve estar aprovada e a imagem válida.')
+  }
+
   revalidatePath('/descobrir')
   revalidatePath('/empresa/painel/conteudos')
   revalidatePath('/empresa/painel/produtos')
