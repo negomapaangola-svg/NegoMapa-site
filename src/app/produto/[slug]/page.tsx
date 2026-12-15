@@ -84,7 +84,7 @@ export default async function ProdutoPage({ params }: { params: Promise<{ slug: 
   const localizacao = [produto.provincia, produto.municipio].filter(Boolean).join(', ') || 'Angola';
   const precoActual = produto.preco_promocional ?? produto.preco;
   const precoTexto = produto.preco_tipo === 'sob_consulta' ? 'Sob consulta' : `${formatCurrency(precoActual ?? 0)} Kz`;
-  const whatsapp = produto.empresa_whatsapp?.replace(/\\D/g, '') ?? '';
+  const whatsapp = produto.empresa_whatsapp?.replace(/\D/g, '') ?? '';
   const localizacaoLoja = [produto.empresa_bairro, produto.municipio, produto.provincia].filter(Boolean).join(', ');
 
   return (
