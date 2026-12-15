@@ -32,6 +32,7 @@ CREATE TABLE public.produtos (
   disponibilidade text NOT NULL DEFAULT 'disponivel_hoje',
   faz_entrega boolean NOT NULL DEFAULT false,
   custo_entrega numeric,
+  bairros_entrega text[] DEFAULT '{}',
   permite_levantamento boolean NOT NULL DEFAULT true,
   estado_aprovacao text NOT NULL DEFAULT 'aprovado',
   criado_por uuid,

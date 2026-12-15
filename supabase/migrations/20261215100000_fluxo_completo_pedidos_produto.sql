@@ -86,7 +86,7 @@ begin
     end if;
 
     select p.id, p.company_id, p.preco, p.preco_promocional, p.quantidade_stock,
-           p.disponibilidade, p.faz_entrega, p.custo_entrega, p.permite_levantamento,
+           p.disponibilidade, p.faz_entrega, p.custo_entrega, p.bairros_entrega, p.permite_levantamento,
            p.estado_aprovacao, c.is_approved, c.estado
       into v_produto
     from public.produtos p
@@ -111,8 +111,18 @@ begin
         raise exception 'Este produto não tem entrega disponível.' using errcode = '23514';
       end if;
       v_taxa := coalesce(v_produto.custo_entrega, 0);
+      if v_taxa < 0 then
+        raise exception 'A taxa de entrega da loja está inválida.' using errcode = '23514';
+      end if;
       if coalesce(btrim(new.endereco), '') = '' or coalesce(btrim(new.bairro), '') = '' then
         raise exception 'Indique o endereço e o bairro para a entrega.' using errcode = '23514';
+      end if;
+      if coalesce(cardinality(v_produto.bairros_entrega), 0) > 0
+         and not exists (
+           select 1 from unnest(v_produto.bairros_entrega) b
+           where lower(btrim(b)) = lower(btrim(new.bairro))
+         ) then
+        raise exception 'A loja não faz entregas no bairro indicado.' using errcode = '23514';
       end if;
     elsif new.modo_recebimento = 'levantamento' then
       if v_produto.permite_levantamento is not true then
@@ -123,7 +133,9 @@ begin
     end if;
 
     v_preco := coalesce(v_produto.preco_promocional, v_produto.preco);
-    if v_preco is null or v_preco < 0 then
+    if v_preco is null or v_preco <= 0
+       or (v_produto.preco_promocional is not null and v_produto.preco is not null
+           and v_produto.preco_promocional >= v_produto.preco) then
       raise exception 'O preço deste produto não está configurado.' using errcode = '23514';
     end if;
 

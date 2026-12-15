@@ -9,8 +9,8 @@ INSERT INTO public.companies (id,user_id,is_approved,estado) VALUES
   ('40000000-0000-0000-0000-000000000004','20000000-0000-0000-0000-000000000002',true,'aprovado'),
   ('50000000-0000-0000-0000-000000000005','30000000-0000-0000-0000-000000000003',true,'aprovado');
 
-INSERT INTO public.produtos (id,company_id,preco,preco_promocional,quantidade_stock,disponibilidade,faz_entrega,custo_entrega,permite_levantamento,estado_aprovacao)
-VALUES ('60000000-0000-0000-0000-000000000006','40000000-0000-0000-0000-000000000004',1500,1000,5,'disponivel_hoje',true,500,true,'aprovado');
+INSERT INTO public.produtos (id,company_id,preco,preco_promocional,quantidade_stock,disponibilidade,faz_entrega,custo_entrega,bairros_entrega,permite_levantamento,estado_aprovacao)
+VALUES ('60000000-0000-0000-0000-000000000006','40000000-0000-0000-0000-000000000004',1500,1000,5,'disponivel_hoje',true,500,ARRAY['Maianga','Ingombota'],true,'aprovado');
 INSERT INTO public.produto_imagens (produto_id,url)
 VALUES ('60000000-0000-0000-0000-000000000006','40000000-0000-0000-0000-000000000004/60000000-0000-0000-0000-000000000006/teste.jpg');
 
