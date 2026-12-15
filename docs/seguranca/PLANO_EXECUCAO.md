@@ -93,7 +93,7 @@ Não aplicar alterações diretamente em produção sem revisão, plano de rever
 ### Trabalho implementado
 - [x] Criar tabela privada PostgreSQL para janelas de pedidos, contadores e bloqueios temporários.
 - [x] Criar RPC transaccional com serialização por chave, limites configuráveis e HMAC-SHA-256 dos identificadores com segredo exclusivo do servidor.
-- [x] Restringir a RPC e a tabela à service role; anon e authenticated não podem executar nem consultar.
+- [x] Restringir a execução da RPC à service role; a tabela fica no schema privado sem grants para anon, authenticated ou service_role, sendo acedida apenas pela função SECURITY DEFINER.
 - [x] Criar utilitário exclusivamente servidor, com respostas 429, cabeçalho Retry-After e falha fechada em caso de indisponibilidade.
 - [x] Limitar login por endereço de rede (10 tentativas/15 min) e por email normalizado (5 tentativas/15 min).
 - [x] Limitar pesquisa pública a 60 pedidos/minuto por endereço de rede.
