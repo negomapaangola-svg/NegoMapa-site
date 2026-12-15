@@ -97,7 +97,7 @@ BEGIN
   IF v_stock <> 3 OR v_estado <> 'aceite' THEN
     RAISE EXCEPTION 'Aceitação não actualizou stock/estado correctamente: stock=%, estado=%',v_stock,v_estado;
   END IF;
-END $;
+END $$;
 
 -- Cancelar um pedido aceite repõe o stock reservado.
 SELECT set_config('request.jwt.claim.sub','20000000-0000-0000-0000-000000000002',false);
