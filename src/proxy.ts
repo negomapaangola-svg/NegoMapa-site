@@ -58,11 +58,11 @@ export async function proxy(request: NextRequest) {
   // A deteção de papel é feita separadamente do AAL: precisamos reconhecer
   // administradores ainda em AAL1 para os encaminhar para inscrição/desafio.
   const { data: admin, error: adminError } = await supabase.rpc('is_admin')
-  if (adminError) return supabaseResponse
+  if (adminError) return NextResponse.json({ error: 'Não foi possível validar as permissões da conta.' }, { status: 503 })
 
   if (admin === true) {
     const { data: factors, error: factorsError } = await supabase.auth.mfa.listFactors()
-    if (factorsError) return supabaseResponse
+    if (factorsError) return NextResponse.json({ error: 'Não foi possível validar os fatores de autenticação.' }, { status: 503 })
     const hasVerifiedTotp = factors?.totp?.some((factor) => factor.status === 'verified') ?? false
 
     if (!hasVerifiedTotp) {
@@ -73,7 +73,7 @@ export async function proxy(request: NextRequest) {
     }
 
     const { data: assurance, error: assuranceError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
-    if (assuranceError) return supabaseResponse
+    if (assuranceError) return NextResponse.json({ error: 'Não foi possível validar o nível de autenticação.' }, { status: 503 })
     if (assurance.currentLevel !== 'aal2') {
       const destino = request.nextUrl.clone()
       destino.pathname = '/auth/mfa/verify'
