@@ -131,7 +131,7 @@ Não aplicar alterações diretamente em produção sem revisão, plano de rever
 
 ## Continuidade para a próxima sessão
 1. Ler este documento.
-2. Verificar estado da branch `security/fase-1-mfa` e PR associada.
-3. Retomar os itens não concluídos da Fase 1.
-4. Concluir os bloqueios listados na Fase 1, obter evidência no Supabase de teste/produção conforme apropriado e actualizar este documento.
-5. Não iniciar Fase 2 antes de a Fase 1 estar validada e aceite.
+2. Manter a Fase 1 como Pendente e a PR #81 em draft; não fazer merge nem deploy.
+3. Retomar a branch `security/fase-2-rate-limit` e validar CI, migration, variáveis de ambiente e limites HTTP.
+4. Completar o inventário dos restantes endpoints/Server Actions e a monitorização operacional.
+5. Só marcar a Fase 2 como concluída depois de existir evidência no ambiente relevante.
