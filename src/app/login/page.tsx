@@ -72,6 +72,7 @@ function LoginForm() {
   const [error, setError] = React.useState<string | null>(null)
   const [isLoading, setIsLoading] = React.useState(false)
   const [isGoogleLoading, setIsGoogleLoading] = React.useState(false)
+  const searchParams = useSearchParams()
   const { toast } = useToast()
 
   React.useEffect(() => {
@@ -87,7 +88,6 @@ function LoginForm() {
       toast({ type: 'success', title: 'Palavra-passe actualizada', description: 'Entre com a nova palavra-passe.' })
     }
   }, [searchParams, toast])
-  const searchParams = useSearchParams()
   const rawRedirectTo = searchParams.get("redirectTo")
   const redirectTo = redirectSeguro(rawRedirectTo)
   const criarContaHref = rawRedirectTo

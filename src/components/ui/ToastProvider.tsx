@@ -58,7 +58,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const toast = React.useCallback((input: ToastInput) => {
     const id = ++nextId.current
     const item: ToastItem = { ...input, id, type: input.type ?? 'info' }
-    setItems((current) => [...current.slice(-3), item])
+    setItems((current) => [...current.slice(-2), item])
     const duration = input.duration ?? 5000
     if (duration > 0) {
       const timer = setTimeout(() => dismiss(id), duration)
