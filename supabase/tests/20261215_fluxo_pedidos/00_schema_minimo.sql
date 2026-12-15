@@ -40,6 +40,8 @@ CREATE TABLE public.produtos (
   faz_entrega boolean NOT NULL DEFAULT false,
   custo_entrega numeric,
   bairros_entrega text[] DEFAULT '{}',
+  municipio text DEFAULT 'Luanda',
+  provincia text DEFAULT 'Luanda',
   permite_levantamento boolean NOT NULL DEFAULT true,
   estado_aprovacao text NOT NULL DEFAULT 'aprovado',
   criado_por uuid,
