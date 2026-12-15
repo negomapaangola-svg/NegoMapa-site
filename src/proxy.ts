@@ -24,7 +24,6 @@ export async function proxy(request: NextRequest) {
 
   const path = request.nextUrl.pathname
   const rotaMfa = path === '/auth/mfa/setup' || path === '/auth/mfa/verify'
-  if (rotaMfa) return supabaseResponse
 
   const { data: perfil, error: profileError } = await supabase
     .from('profiles')
@@ -54,6 +53,8 @@ export async function proxy(request: NextRequest) {
   } else if (profileError) {
     return supabaseResponse
   }
+
+  if (rotaMfa) return supabaseResponse
 
   // A deteção de papel é feita separadamente do AAL: precisamos reconhecer
   // administradores ainda em AAL1 para os encaminhar para inscrição/desafio.
@@ -87,7 +88,6 @@ export async function proxy(request: NextRequest) {
     if (factorsError) return supabaseResponse
     const hasVerifiedFactor = [
       ...(factors?.totp ?? []),
-      ...(factors?.phone ?? []),
     ].some((factor) => factor.status === 'verified')
     if (hasVerifiedFactor) {
       const { data: assurance, error: assuranceError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
