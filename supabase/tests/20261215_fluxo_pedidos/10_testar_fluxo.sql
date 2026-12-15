@@ -111,12 +111,12 @@ WHERE cliente_id = '10000000-0000-0000-0000-000000000001'
   AND estado = 'enviado';
 RESET ROLE;
 
-DO $
+DO $made_to_order$
 BEGIN
   IF (SELECT quantidade_stock FROM public.produtos WHERE id='60000000-0000-0000-0000-000000000006') <> 0 THEN
     RAISE EXCEPTION 'Pedido por encomenda não devia alterar o stock imediato.';
   END IF;
-END $;
+END $made_to_order$;
 
 SELECT set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000003',false);
 SET ROLE authenticated;
