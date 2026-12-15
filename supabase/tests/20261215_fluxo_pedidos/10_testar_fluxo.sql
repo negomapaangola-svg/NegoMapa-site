@@ -165,6 +165,70 @@ BEGIN
   END IF;
 END $made_to_order$;
 
+-- A morada exacta só é devolvida ao cliente depois de a loja aceitar levantamento.
+SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',false);
+SET ROLE authenticated;
+INSERT INTO public.pedidos_produto (
+  produto_id, empresa_id, cliente_id, nome_cliente, telefone, quantidade,
+  modo_recebimento, preferencia_pagamento
+) VALUES (
+  '60000000-0000-0000-0000-000000000006',
+  '50000000-0000-0000-0000-000000000005',
+  '10000000-0000-0000-0000-000000000001',
+  'Cliente Levantamento','923000000',1,'levantamento','cash'
+);
+
+DO $hidden_address$
+BEGIN
+  BEGIN
+    PERFORM * FROM public.obter_localizacao_levantamento_pedido(
+      (SELECT id FROM public.pedidos_produto WHERE cliente_id='10000000-0000-0000-0000-000000000001' AND modo_recebimento='levantamento' ORDER BY criado_em DESC LIMIT 1)
+    );
+    RAISE EXCEPTION 'A morada foi exposta antes da aceitação.';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+END $hidden_address$;
+RESET ROLE;
+
+SELECT set_config('request.jwt.claim.sub','20000000-0000-0000-0000-000000000002',false);
+SET ROLE authenticated;
+UPDATE public.pedidos_produto SET estado = 'aceite'
+WHERE cliente_id='10000000-0000-0000-0000-000000000001' AND modo_recebimento='levantamento';
+UPDATE public.pedidos_produto SET estado = 'a_preparar'
+WHERE cliente_id='10000000-0000-0000-0000-000000000001' AND modo_recebimento='levantamento';
+UPDATE public.pedidos_produto SET estado = 'pronto'
+WHERE cliente_id='10000000-0000-0000-0000-000000000001' AND modo_recebimento='levantamento';
+RESET ROLE;
+
+SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',false);
+SET ROLE authenticated;
+DO $visible_address$
+DECLARE v_rua text; v_ref text;
+BEGIN
+  SELECT rua, referencia INTO v_rua, v_ref
+  FROM public.obter_localizacao_levantamento_pedido(
+    (SELECT id FROM public.pedidos_produto WHERE cliente_id='10000000-0000-0000-0000-000000000001' AND modo_recebimento='levantamento' ORDER BY criado_em DESC LIMIT 1)
+  );
+  IF v_rua <> 'Rua da Loja' OR v_ref <> 'Próximo ao mercado' THEN
+    RAISE EXCEPTION 'A morada não foi devolvida correctamente após a aceitação.';
+  END IF;
+END $visible_address$;
+RESET ROLE;
+
+SELECT set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000003',false);
+SET ROLE authenticated;
+DO $private_address$
+BEGIN
+  BEGIN
+    PERFORM * FROM public.obter_localizacao_levantamento_pedido(
+      (SELECT id FROM public.pedidos_produto WHERE cliente_id='10000000-0000-0000-0000-000000000001' AND modo_recebimento='levantamento' ORDER BY criado_em DESC LIMIT 1)
+    );
+    RAISE EXCEPTION 'Um terceiro utilizador obteve a morada privada.';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+END $private_address$;
+RESET ROLE;
+
 SELECT set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000003',false);
 SET ROLE authenticated;
 DO $$
