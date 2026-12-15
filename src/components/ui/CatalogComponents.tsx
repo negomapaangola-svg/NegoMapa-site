@@ -129,7 +129,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
       {product.location && <p className="text-sm text-neutral-600 dark:text-cream-text">⌖ {product.location}</p>}
       {product.fulfilment && <InfoChip>{product.fulfilment}</InfoChip>}
       <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-card-border pt-3">
-        {product.companyName && product.companyHref ? <Link href={product.companyHref} className="min-h-11 inline-flex items-center text-sm font-semibold text-ink hover:text-orange-600 dark:text-cream">{product.companyName}</Link> : <span />}
+        {product.companyName ? (product.companyHref ? <Link href={product.companyHref} className="min-h-11 inline-flex items-center text-sm font-semibold text-ink hover:text-orange-600 dark:text-cream">{product.companyName}</Link> : <span className="text-sm font-semibold text-ink dark:text-cream">{product.companyName}</span>) : <span />}
         <ContactCTA whatsapp={product.whatsapp} message={`Olá! Tenho interesse em ${product.name}.`} />
       </div>
     </div>

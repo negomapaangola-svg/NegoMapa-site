@@ -28,21 +28,18 @@ interface ProdutoRaw {
   tempo_entrega: string | null;
   bairros_entrega: string[] | null;
   permite_levantamento: boolean;
-  ponto_referencia: string | null;
   company_id: string;
   empresa_nome: string;
   empresa_bairro: string | null;
   empresa_whatsapp: string | null;
   horario_atendimento: string | null;
-  rua: string | null;
-  referencia_localizacao: string | null;
 }
 
 async function obterProduto(slug: string) {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from('produtos_publicos')
-    .select('id, categoria_id, slug, titulo, descricao, preco, preco_promocional, preco_tipo, estado_produto, entrega, provincia, municipio, quantidade_stock, disponibilidade, faz_entrega, custo_entrega, tempo_entrega, bairros_entrega, permite_levantamento, ponto_referencia, company_id, empresa_nome, empresa_bairro, empresa_whatsapp, horario_atendimento, rua, referencia_localizacao')
+    .select('id, categoria_id, slug, titulo, descricao, preco, preco_promocional, preco_tipo, estado_produto, entrega, provincia, municipio, quantidade_stock, disponibilidade, faz_entrega, custo_entrega, tempo_entrega, bairros_entrega, permite_levantamento, company_id, empresa_nome, empresa_bairro, empresa_whatsapp, horario_atendimento')
     .eq('slug', slug)
     .maybeSingle();
 
@@ -88,7 +85,7 @@ export default async function ProdutoPage({ params }: { params: Promise<{ slug: 
   const precoActual = produto.preco_promocional ?? produto.preco;
   const precoTexto = produto.preco_tipo === 'sob_consulta' ? 'Sob consulta' : `${formatCurrency(precoActual ?? 0)} Kz`;
   const whatsapp = produto.empresa_whatsapp?.replace(/\\D/g, '') ?? '';
-  const localizacaoLoja = [produto.rua, produto.empresa_bairro, produto.municipio, produto.provincia].filter(Boolean).join(', ');
+  const localizacaoLoja = [produto.empresa_bairro, produto.municipio, produto.provincia].filter(Boolean).join(', ');
 
   return (
     <MainLayout>
@@ -129,7 +126,7 @@ export default async function ProdutoPage({ params }: { params: Promise<{ slug: 
                   <div><dt className="font-semibold text-ink dark:text-cream">Estado</dt><dd className="text-neutral-600 dark:text-cream-text">{produto.estado_produto === 'novo' ? 'Novo' : 'Usado'}</dd></div>
                   <div><dt className="font-semibold text-ink dark:text-cream">Entrega</dt><dd className="text-neutral-600 dark:text-cream-text">{produto.faz_entrega ? `${rotulosEntrega[produto.entrega] ?? 'Disponível'}${produto.custo_entrega !== null ? ` · ${formatCurrency(produto.custo_entrega)} Kz` : ''}` : 'Não disponível'}</dd></div>
                   <div><dt className="font-semibold text-ink dark:text-cream">Tempo de entrega</dt><dd className="text-neutral-600 dark:text-cream-text">{produto.tempo_entrega ?? 'A combinar com a loja'}</dd></div>
-                  <div><dt className="font-semibold text-ink dark:text-cream">Levantamento</dt><dd className="text-neutral-600 dark:text-cream-text">{produto.permite_levantamento ? [produto.rua, produto.empresa_bairro, produto.ponto_referencia ?? produto.referencia_localizacao].filter(Boolean).join(' · ') || 'Confirmar endereço com a loja' : 'Não disponível'}</dd></div>
+                  <div><dt className="font-semibold text-ink dark:text-cream">Levantamento</dt><dd className="text-neutral-600 dark:text-cream-text">{produto.permite_levantamento ? [produto.empresa_bairro, produto.municipio, produto.provincia].filter(Boolean).join(' · ') || 'Confirmar endereço com a loja' : 'Não disponível'}</dd></div>
                   {produto.horario_atendimento && <div><dt className="font-semibold text-ink dark:text-cream">Horário da loja</dt><dd className="text-neutral-600 dark:text-cream-text">{produto.horario_atendimento}</dd></div>}
                   {localizacaoLoja && <div><dt className="font-semibold text-ink dark:text-cream">Localização</dt><dd className="text-neutral-600 dark:text-cream-text">{localizacaoLoja}</dd><dd><a className="font-semibold text-orange-600 underline" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(localizacaoLoja)}`} target="_blank" rel="noreferrer">Como chegar</a></dd></div>}
                 </dl>

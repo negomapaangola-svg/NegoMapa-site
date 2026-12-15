@@ -59,9 +59,9 @@ export function DescobrirPage({ params, categorias, municipios, totalPaginas, se
           <ul className="grid grid-cols-1 gap-5 md:grid-cols-3 xl:grid-cols-4" aria-label={ehProdutos ? 'Resultados de produtos' : 'Resultados de serviços'}>
             {ehProdutos ? (produtos?.produtos ?? []).map((item) => (
               <li key={item.id}>
-                <ProductCard product={{ name: item.titulo, description: item.descricao, href: `/produto/${item.slug}`, price: item.preco,
-                  priceType: item.preco_tipo, fulfilment: item.entrega ? (item.entrega === 'entrega' ? 'Entrega disponível' : item.entrega) : undefined, location: [item.municipio, item.provincia].filter(Boolean).join(', ') || 'Angola',
-                  image: item.imagem }} />
+                <ProductCard product={{ name: item.titulo, description: item.descricao ? (item.empresa_nome ? item.descricao + ' · Loja: ' + item.empresa_nome : item.descricao) : item.empresa_nome ? 'Loja: ' + item.empresa_nome : undefined, href: `/produto/${item.slug}`, price: item.preco_promocional ?? item.preco,
+                  priceType: item.preco_tipo, fulfilment: [item.disponibilidade === 'esgotado' ? 'Esgotado' : item.disponibilidade === 'por_encomenda' ? 'Só por encomenda' : 'Disponível hoje', item.faz_entrega ? 'Com entrega' : 'Sem entrega'].join(' · '), location: [item.empresa_bairro, item.municipio, item.provincia].filter(Boolean).join(', ') || 'Angola',
+                  image: item.imagem, whatsapp: item.empresa_whatsapp }} />
               </li>
             )) : (servicos?.servicos ?? []).map((item) => (
               <li key={item.id}>

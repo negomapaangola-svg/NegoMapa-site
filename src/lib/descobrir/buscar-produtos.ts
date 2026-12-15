@@ -19,6 +19,13 @@ export type ProdutoDescobrir = {
   municipio: string | null;
   estado_produto: string;
   imagem: string | null;
+  preco_promocional?: number | null;
+  quantidade_stock?: number | null;
+  disponibilidade?: string | null;
+  faz_entrega?: boolean;
+  empresa_nome?: string | null;
+  empresa_bairro?: string | null;
+  empresa_whatsapp?: string | null;
   distancia_km?: number | null;
 };
 
@@ -40,6 +47,13 @@ type LinhaProduto = {
   estado_produto: string;
   entrega: string;
   criado_em: string;
+  preco_promocional: number | null;
+  quantidade_stock: number | null;
+  disponibilidade: string;
+  faz_entrega: boolean;
+  empresa_nome: string | null;
+  empresa_bairro: string | null;
+  empresa_whatsapp: string | null;
 };
 
 export async function obterCategoriasProdutos(): Promise<CategoriaDescobrir[]> {
@@ -105,7 +119,7 @@ export async function buscarProdutosDescobrir(params: ParamsDescobrir, localizac
 
   let query = supabase
     .from('produtos_publicos')
-    .select('id, categoria_id, slug, titulo, descricao, preco, preco_tipo, provincia, municipio, estado_produto, entrega, criado_em', { count: 'exact' })
+    .select('id, categoria_id, slug, titulo, descricao, preco, preco_promocional, preco_tipo, provincia, municipio, estado_produto, entrega, criado_em, quantidade_stock, disponibilidade, faz_entrega, empresa_nome, empresa_bairro, empresa_whatsapp', { count: 'exact' })
     .order('criado_em', { ascending: false });
 
   if (termo) {
@@ -176,6 +190,13 @@ export async function buscarProdutosDescobrir(params: ParamsDescobrir, localizac
     const imagem = primeira ? await criarUrlImagemProduto(primeira.url) : null;
     produtos.push({
       id: linha.id, slug: linha.slug, titulo: linha.titulo, descricao: linha.descricao, entrega: linha.entrega, preco: linha.preco,
+      preco_promocional: linha.preco_promocional,
+      quantidade_stock: linha.quantidade_stock,
+      disponibilidade: linha.disponibilidade,
+      faz_entrega: linha.faz_entrega,
+      empresa_nome: linha.empresa_nome,
+      empresa_bairro: linha.empresa_bairro,
+      empresa_whatsapp: linha.empresa_whatsapp,
       preco_tipo: linha.preco_tipo, provincia: linha.provincia, municipio: linha.municipio,
       estado_produto: linha.estado_produto, imagem, distancia_km: linha.distancia_km,
     });
