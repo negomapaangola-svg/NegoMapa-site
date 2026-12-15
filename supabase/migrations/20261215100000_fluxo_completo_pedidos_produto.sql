@@ -236,6 +236,50 @@ for each row execute function public.proteger_pedido_produto();
 
 revoke all on function public.proteger_pedido_produto() from public, anon, authenticated;
 
+-- A morada exacta da loja só é revelada ao cliente do pedido (ou à empresa)
+-- depois de um pedido de levantamento ser aceite.
+create or replace function public.obter_localizacao_levantamento_pedido(p_pedido_id uuid)
+returns table (
+  empresa_nome text,
+  rua text,
+  bairro text,
+  municipio text,
+  provincia text,
+  referencia text,
+  horario_atendimento text
+)
+language plpgsql
+security definer
+set search_path = ''
+as $location$
+begin
+  if auth.uid() is null then
+    raise exception 'É necessário iniciar sessão.' using errcode = '42501';
+  end if;
+
+  return query
+  select c.name, c.rua, c.bairro, p.municipio, p.provincia,
+         c.referencia_localizacao, c.horario_atendimento
+  from public.pedidos_produto o
+  join public.produtos p on p.id = o.produto_id
+  join public.companies c on c.id = o.empresa_id
+  where o.id = p_pedido_id
+    and o.modo_recebimento = 'levantamento'
+    and o.estado in ('aceite', 'a_preparar', 'pronto', 'entregue')
+    and (o.cliente_id = auth.uid() or c.user_id = auth.uid())
+    and p.estado_aprovacao = 'aprovado'
+    and c.is_approved is true
+    and c.estado = 'aprovado';
+
+  if not found then
+    raise exception 'A localização exacta só fica disponível após a aceitação de um pedido de levantamento.' using errcode = '42501';
+  end if;
+end;
+$location$;
+
+revoke all on function public.obter_localizacao_levantamento_pedido(uuid) from public, anon;
+grant execute on function public.obter_localizacao_levantamento_pedido(uuid) to authenticated;
+
 -- Activar notificações em tempo real para o acompanhamento do cliente.
 do $body$
 begin

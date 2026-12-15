@@ -1,4 +1,3 @@
-\\set ON_ERROR_STOP on
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN CREATE ROLE anon NOLOGIN; END IF;
@@ -24,7 +23,12 @@ CREATE TABLE public.companies (
   id uuid PRIMARY KEY,
   user_id uuid NOT NULL,
   is_approved boolean NOT NULL DEFAULT true,
-  estado text NOT NULL DEFAULT 'aprovado'
+  estado text NOT NULL DEFAULT 'aprovado',
+  name text NOT NULL DEFAULT 'Loja Teste',
+  rua text NOT NULL DEFAULT 'Rua da Loja',
+  bairro text NOT NULL DEFAULT 'Maianga',
+  referencia_localizacao text NOT NULL DEFAULT 'Próximo ao mercado',
+  horario_atendimento text NOT NULL DEFAULT '08:00–17:00'
 );
 CREATE TABLE public.produtos (
   id uuid PRIMARY KEY,
