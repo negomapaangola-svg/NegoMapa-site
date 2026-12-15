@@ -49,16 +49,18 @@ async function obterProduto(slug: string) {
   }
 
   const produto = data as ProdutoRaw;
-  const [{ data: categoria }, { data: imagens }] = await Promise.all([
+  const [{ data: categoria }, { data: imagens }, { data: avaliacoes }, { data: outros }] = await Promise.all([
     supabase.from('categorias').select('id,nome,slug').eq('id', produto.categoria_id).maybeSingle(),
     supabase.from('produto_imagens_publicas').select('url,ordem').eq('produto_id', produto.id).order('ordem'),
+    supabase.from('avaliacoes').select('nota,comentario,created_at').eq('company_id', produto.company_id).order('created_at', { ascending: false }).limit(5),
+    supabase.from('produtos_publicos').select('id,slug,titulo,preco,preco_promocional').eq('company_id', produto.company_id).neq('id', produto.id).limit(4),
   ]);
   const urls: string[] = [];
   for (const imagem of imagens ?? []) {
     const { data: assinada } = await supabase.storage.from('produtos').createSignedUrl(imagem.url, 60 * 60);
     if (assinada?.signedUrl) urls.push(assinada.signedUrl);
   }
-  return { ...produto, categoria, imagens: urls };
+  return { ...produto, categoria, imagens: urls, avaliacoes: avaliacoes ?? [], outrosProdutos: outros ?? [] };
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -126,12 +128,15 @@ export default async function ProdutoPage({ params }: { params: Promise<{ slug: 
                   <div><dt className="font-semibold text-ink dark:text-cream">Estado</dt><dd className="text-neutral-600 dark:text-cream-text">{produto.estado_produto === 'novo' ? 'Novo' : 'Usado'}</dd></div>
                   <div><dt className="font-semibold text-ink dark:text-cream">Entrega</dt><dd className="text-neutral-600 dark:text-cream-text">{produto.faz_entrega ? `${rotulosEntrega[produto.entrega] ?? 'Disponível'}${produto.custo_entrega !== null ? ` · ${formatCurrency(produto.custo_entrega)} Kz` : ''}` : 'Não disponível'}</dd></div>
                   <div><dt className="font-semibold text-ink dark:text-cream">Tempo de entrega</dt><dd className="text-neutral-600 dark:text-cream-text">{produto.tempo_entrega ?? 'A combinar com a loja'}</dd></div>
+                  {produto.bairros_entrega?.length ? <div><dt className="font-semibold text-ink dark:text-cream">Bairros de entrega</dt><dd className="text-neutral-600 dark:text-cream-text">{produto.bairros_entrega.join(', ')}</dd></div> : null}
+                  <div><dt className="font-semibold text-ink dark:text-cream">Formas de pagamento</dt><dd className="text-neutral-600 dark:text-cream-text">Multicaixa Express · TPA · Cash · Transferência</dd></div>
                   <div><dt className="font-semibold text-ink dark:text-cream">Levantamento</dt><dd className="text-neutral-600 dark:text-cream-text">{produto.permite_levantamento ? [produto.empresa_bairro, produto.municipio, produto.provincia].filter(Boolean).join(' · ') || 'Confirmar endereço com a loja' : 'Não disponível'}</dd></div>
                   {produto.horario_atendimento && <div><dt className="font-semibold text-ink dark:text-cream">Horário da loja</dt><dd className="text-neutral-600 dark:text-cream-text">{produto.horario_atendimento}</dd></div>}
                   {localizacaoLoja && <div><dt className="font-semibold text-ink dark:text-cream">Localização</dt><dd className="text-neutral-600 dark:text-cream-text">{localizacaoLoja}</dd><dd><a className="font-semibold text-orange-600 underline" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(localizacaoLoja)}`} target="_blank" rel="noreferrer">Como chegar</a></dd></div>}
                 </dl>
-                {produto.descricao && <div className="mt-6"><h2 className="text-lg font-semibold text-ink dark:text-cream">Descrição</h2><p className="mt-2 whitespace-pre-wrap text-neutral-700 dark:text-neutral-300">{produto.descricao}</p></div>}
-
+                {produto.descricao && <div className="mt-6"><h2 className="text-lg font-semibold text-ink dark:text-cream">Descrição completa</h2><p className="mt-2 whitespace-pre-wrap text-neutral-700 dark:text-neutral-300">{produto.descricao}</p></div>}
+                <section className="mt-7" aria-labelledby="avaliacoes-produto"><h2 id="avaliacoes-produto" className="text-lg font-semibold text-ink dark:text-cream">Avaliações da loja</h2>{produto.avaliacoes.length ? <ul className="mt-3 space-y-3">{produto.avaliacoes.map((a: { nota:number; comentario:string|null; created_at:string }, i:number) => <li key={i} className="rounded-xl border border-card-border bg-white p-3 dark:bg-neutral-800"><p className="font-semibold text-orange-600">{'★'.repeat(a.nota)}{'☆'.repeat(5-a.nota)}</p>{a.comentario && <p className="mt-1 text-sm text-neutral-700 dark:text-cream-text">{a.comentario}</p>}<time className="mt-1 block text-xs text-neutral-500">{new Date(a.created_at).toLocaleDateString('pt-AO')}</time></li>)}</ul> : <p className="mt-2 text-sm text-neutral-500">Ainda não existem avaliações públicas desta loja.</p>}</section>
+                {produto.outrosProdutos.length > 0 && <section className="mt-7" aria-labelledby="outros-produtos"><h2 id="outros-produtos" className="text-lg font-semibold text-ink dark:text-cream">Outros produtos da mesma loja</h2><ul className="mt-3 grid grid-cols-2 gap-3">{produto.outrosProdutos.map((item: {id:string;slug:string;titulo:string;preco:number|null;preco_promocional:number|null}) => <li key={item.id} className="rounded-xl border border-card-border bg-white p-3 dark:bg-neutral-800"><Link href={'/produto/'+item.slug} className="font-semibold text-ink hover:text-orange-600 dark:text-cream">{item.titulo}</Link><p className="mt-1 text-sm font-bold text-orange-600">{formatCurrency(item.preco_promocional ?? item.preco ?? 0)} Kz</p></li>)}</ul></section>}
               </div>
             </div>
           </Card>
