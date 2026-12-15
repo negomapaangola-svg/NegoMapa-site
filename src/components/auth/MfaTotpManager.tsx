@@ -29,9 +29,7 @@ export function MfaTotpManager({ redirectAfter = '/configuracoes/conta-seguranca
       const pending = factors?.totp?.find((item) => item.status === 'unverified')
       if (pending) {
         setFactor(pending)
-        const { data, error: challengeError } = await supabase.auth.mfa.challenge({ factorId: pending.id })
-        if (challengeError) throw challengeError
-        setMessage('Conclua a verificação do código apresentado pela aplicação autenticadora.')
+        setMessage('Se já leu o QR code anteriormente, introduza o código da aplicação autenticadora para concluir a configuração.')
         return
       }
       const { data, error: enrollError } = await supabase.auth.mfa.enroll({
