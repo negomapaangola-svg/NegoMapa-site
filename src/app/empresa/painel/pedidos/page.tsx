@@ -1,0 +1,25 @@
+import Link from 'next/link'
+import { redirect } from 'next/navigation'
+import { createSupabaseServerClient } from '@/lib/supabase-server'
+import { getUserCompany } from '@/lib/actions/vagas'
+import { MainLayout } from '@/components/layout/MainLayout'
+
+const rotulos: Record<string,string> = { enviado:'Novo', aceite:'Aceite', a_preparar:'A preparar', a_caminho:'A caminho', pronto:'Pronto para levantar', entregue:'Entregue', recusado:'Recusado', cancelado:'Cancelado' }
+
+export default async function PedidosEmpresaPage({ searchParams }: { searchParams: Promise<{ empresa?: string; estado?: string }> }) {
+  const { empresa, estado } = await searchParams
+  const company = await getUserCompany(empresa)
+  if (!company) redirect('/login?redirectTo=/empresa/painel/pedidos')
+  const supabase = await createSupabaseServerClient()
+  let query = supabase.from('pedidos_produto').select('id,numero_pedido,nome_cliente,telefone,quantidade,modo_recebimento,total,estado,criado_em,produto:produtos(titulo)').eq('empresa_id', company.id).order('criado_em', { ascending:false })
+  if (estado && Object.keys(rotulos).includes(estado)) query = query.eq('estado', estado)
+  const { data: pedidos, error } = await query
+  const hoje = new Date().toISOString().slice(0,10)
+  const totalHoje = (pedidos ?? []).filter(p => p.criado_em.slice(0,10) === hoje).reduce((s,p) => s + Number(p.total), 0)
+  return <MainLayout><section className="min-h-screen bg-cream px-4 py-8 dark:bg-navy-dark"><div className="mx-auto max-w-4xl">
+    <h1 className="text-3xl font-bold text-ink dark:text-cream">Pedidos · {company.name}</h1>
+    <p className="mt-2 text-sm text-neutral-600 dark:text-cream-text">Hoje: {(pedidos ?? []).filter(p => p.criado_em.slice(0,10) === hoje).length} pedidos · {new Intl.NumberFormat('pt-AO').format(totalHoje)} Kz</p>
+    <nav className="my-6 flex gap-2 overflow-x-auto" aria-label="Filtrar pedidos">{[['','Todos'],['enviado','Novos'],['aceite','Aceites'],['a_preparar','A preparar'],['entregue','Entregues']].map(([v,l]) => <Link key={v} href={v ? '/empresa/painel/pedidos?estado='+v : '/empresa/painel/pedidos'} className={'shrink-0 rounded-full border px-4 py-2 text-sm font-semibold '+((estado ?? '')===v?'border-orange-500 bg-orange-100 text-orange-800':'border-card-border bg-white text-ink dark:bg-neutral-800 dark:text-cream')}>{l}</Link>)}</nav>
+    {error ? <p role="alert">Não foi possível carregar os pedidos.</p> : (pedidos ?? []).length === 0 ? <p className="rounded-xl bg-white p-6 dark:bg-neutral-800">Ainda não recebeu pedidos.</p> : <ul className="space-y-3">{(pedidos ?? []).map(p => { const produto = Array.isArray(p.produto) ? p.produto[0] : p.produto; return <li key={p.id} className="rounded-2xl border border-card-border bg-white p-4 dark:bg-neutral-800"><div className="flex justify-between gap-3"><strong>{p.numero_pedido}</strong><span className="rounded-full bg-orange-100 px-3 py-1 text-xs font-semibold text-orange-800">{rotulos[p.estado] ?? p.estado}</span></div><p className="mt-2 font-semibold">{p.nome_cliente}</p><p className="text-sm">{produto?.titulo ?? 'Produto'} · {p.quantidade} unidade(s)</p><p className="mt-1 text-sm">{p.modo_recebimento === 'entrega' ? 'Entrega' : 'Levantamento'} · {new Intl.NumberFormat('pt-AO').format(Number(p.total))} Kz</p><Link className="mt-3 inline-flex rounded-lg bg-orange-500 px-4 py-2 text-sm font-bold text-ink" href={'/empresa/painel/pedidos/'+p.id}>Ver detalhe</Link></li> })}</ul>}
+  </div></section></MainLayout>
+}
