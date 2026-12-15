@@ -50,7 +50,7 @@ Não aplicar alterações diretamente em produção sem revisão, plano de rever
 - [ ] Verificar e reforçar autorização AAL2 nas Server Actions e nas políticas RLS/RPCs administrativas.
 - [ ] Verificar configuração MFA no projeto Supabase de produção.
 - [ ] Testar login por palavra-passe e Google, inscrição, desafio, sessão AAL2, logout, fator removido, conta sem MFA e chamadas diretas a APIs.
-- [ ] Executar lint, TypeScript, testes e build.
+- [ ] Executar lint, TypeScript, testes e build. A verificação Vercel associada à PR falhou por limite de builds da conta (`build-rate-limit`), não por erro de compilação; GitHub Actions ainda não devolveu execução para este commit.
 - [x] Abrir PR em draft com limitações e validações pendentes: https://github.com/negomapaangola-svg/NegoMapa-site/pull/81
 
 ### Critérios de aceitação
