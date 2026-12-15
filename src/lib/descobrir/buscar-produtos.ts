@@ -157,9 +157,10 @@ export async function buscarProdutosDescobrir(params: ParamsDescobrir, localizac
     query = query.eq('estado_produto', params.estado_produto);
   }
 
-  if (params.entrega) {
-    query = query.eq('entrega', params.entrega);
-  }
+  if (params.entrega) query = query.eq('entrega', params.entrega);
+  if (params.disponibilidade) query = query.eq('disponibilidade', params.disponibilidade);
+  if (params.bairro) query = query.ilike('empresa_bairro', '%' + params.bairro.replace(/[%_*]/g, '') + '%');
+  if (params.faz_entrega) query = query.eq('faz_entrega', params.faz_entrega === 'sim');
 
   const inicio = (params.pagina - 1) * RESULTADOS_POR_PAGINA;
   const { data, error, count } = await query.limit(1000);

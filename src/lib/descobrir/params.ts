@@ -12,6 +12,9 @@ export type ParamsDescobrir = {
   avaliacao: string;
   estado_produto: string;
   entrega: string;
+  disponibilidade: string;
+  bairro: string;
+  faz_entrega: string;
   pagina: number;
 };
 
@@ -42,6 +45,19 @@ export const OPCOES_ENTREGA = [
   { valor: 'gratuita', rotulo: 'Entrega gratuita' },
   { valor: 'paga', rotulo: 'Entrega paga' },
   { valor: 'a_combinar', rotulo: 'A combinar' },
+] as const;
+
+export const OPCOES_DISPONIBILIDADE = [
+  { valor: '', rotulo: 'Qualquer disponibilidade' },
+  { valor: 'disponivel_hoje', rotulo: 'Disponível hoje' },
+  { valor: 'por_encomenda', rotulo: 'Só por encomenda' },
+  { valor: 'esgotado', rotulo: 'Esgotado' },
+] as const;
+
+export const OPCOES_FAZ_ENTREGA = [
+  { valor: '', rotulo: 'Com ou sem entrega' },
+  { valor: 'sim', rotulo: 'Com entrega' },
+  { valor: 'nao', rotulo: 'Sem entrega' },
 ] as const;
 
 export const EXEMPLOS_PESQUISA = [
@@ -87,6 +103,9 @@ export function lerParametros(raw: SearchParamsRaw): ParamsDescobrir {
     avaliacao: opcaoValida(valorUnico(raw.avaliacao), OPCOES_AVALIACAO),
     estado_produto: opcaoValida(valorUnico(raw.estado_produto), OPCOES_ESTADO_PRODUTO),
     entrega: opcaoValida(valorUnico(raw.entrega), OPCOES_ENTREGA),
+    disponibilidade: opcaoValida(valorUnico(raw.disponibilidade), OPCOES_DISPONIBILIDADE),
+    bairro: valorUnico(raw.bairro).trim().slice(0, 80),
+    faz_entrega: opcaoValida(valorUnico(raw.faz_entrega), OPCOES_FAZ_ENTREGA),
     pagina,
   };
 }
@@ -103,6 +122,9 @@ export function hrefDescobrir(atual: ParamsDescobrir, alteracoes: Partial<Params
   if (p.tipo === 'servicos' && p.avaliacao) qs.set('avaliacao', p.avaliacao);
   if (p.tipo === 'produtos' && p.estado_produto) qs.set('estado_produto', p.estado_produto);
   if (p.tipo === 'produtos' && p.entrega) qs.set('entrega', p.entrega);
+  if (p.tipo === 'produtos' && p.disponibilidade) qs.set('disponibilidade', p.disponibilidade);
+  if (p.tipo === 'produtos' && p.bairro) qs.set('bairro', p.bairro);
+  if (p.tipo === 'produtos' && p.faz_entrega) qs.set('faz_entrega', p.faz_entrega);
   if (p.pagina > 1) qs.set('pagina', String(p.pagina));
   return `/descobrir?${qs.toString()}`;
 }
