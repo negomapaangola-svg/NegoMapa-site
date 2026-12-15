@@ -10,6 +10,8 @@ CREATE OR REPLACE FUNCTION auth.uid()
 RETURNS uuid LANGUAGE sql STABLE
 AS $$ SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 
+CREATE OR REPLACE FUNCTION public.is_admin() RETURNS boolean LANGUAGE sql STABLE AS $ SELECT false $;
+
 CREATE TABLE public.profiles (
   id uuid PRIMARY KEY,
   account_type text NOT NULL,
@@ -31,8 +33,19 @@ CREATE TABLE public.produtos (
   faz_entrega boolean NOT NULL DEFAULT false,
   custo_entrega numeric,
   permite_levantamento boolean NOT NULL DEFAULT true,
-  estado_aprovacao text NOT NULL DEFAULT 'aprovado'
+  estado_aprovacao text NOT NULL DEFAULT 'aprovado',
+  criado_por uuid,
+  motivo_rejeicao text,
+  avaliado_em timestamptz,
+  avaliado_por uuid
 );
+CREATE TABLE public.produto_imagens (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  produto_id uuid NOT NULL REFERENCES public.produtos(id) ON DELETE CASCADE,
+  url text NOT NULL,
+  ordem integer NOT NULL DEFAULT 0
+);
+
 CREATE TABLE public.pedidos_produto (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   numero_pedido text NOT NULL UNIQUE DEFAULT 'NP-' || to_char(now(), 'YYMMDD') || '-' || upper(substr(md5(random()::text), 1, 6)),

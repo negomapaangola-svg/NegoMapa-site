@@ -11,6 +11,20 @@ INSERT INTO public.companies (id,user_id,is_approved,estado) VALUES
 
 INSERT INTO public.produtos (id,company_id,preco,preco_promocional,quantidade_stock,disponibilidade,faz_entrega,custo_entrega,permite_levantamento,estado_aprovacao)
 VALUES ('60000000-0000-0000-0000-000000000006','40000000-0000-0000-0000-000000000004',1500,1000,5,'disponivel_hoje',true,500,true,'aprovado');
+INSERT INTO public.produto_imagens (produto_id,url)
+VALUES ('60000000-0000-0000-0000-000000000006','40000000-0000-0000-0000-000000000004/60000000-0000-0000-0000-000000000006/teste.jpg');
+
+SELECT set_config('request.jwt.claim.sub','20000000-0000-0000-0000-000000000002',false);
+SET ROLE authenticated;
+SELECT public.publicar_produto_imediatamente('60000000-0000-0000-0000-000000000006');
+RESET ROLE;
+
+DO $
+BEGIN
+  IF (SELECT estado_aprovacao FROM public.produtos WHERE id='60000000-0000-0000-0000-000000000006') <> 'aprovado' THEN
+    RAISE EXCEPTION 'Empresa aprovada não conseguiu publicar produto com imagem.';
+  END IF;
+END $;
 
 SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',false);
 SET ROLE authenticated;
