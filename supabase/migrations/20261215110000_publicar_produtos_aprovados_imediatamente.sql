@@ -84,6 +84,11 @@ begin
 end;
 $$;
 
+drop trigger if exists trg_produtos_proteger_estado on public.produtos;
+create trigger trg_produtos_proteger_estado
+  before insert or update on public.produtos
+  for each row execute function public.produtos_proteger_estado();
+
 create or replace function public.publicar_produto_imediatamente(p_produto_id uuid)
 returns void
 language plpgsql
