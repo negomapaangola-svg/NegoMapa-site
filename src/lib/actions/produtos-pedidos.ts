@@ -245,3 +245,28 @@ export async function actualizarEstadoPedidoProduto(pedidoId: string, estado: st
   revalidatePath('/pedidos')
   return { success: true }
 }
+
+
+export async function avaliarProdutoAdmin(produtoId: string, decisao: 'aprovado' | 'rejeitado', motivo?: string): Promise<ResultadoProduto> {
+  if (!UUID.test(produtoId)) return { success: false, error: 'Produto inválido.' }
+  if (!(await isAdmin())) return { success: false, error: 'Acesso reservado à administração.' }
+  const motivoLimpo = (motivo ?? '').trim()
+  if (decisao === 'rejeitado' && (motivoLimpo.length < 10 || motivoLimpo.length > 1000)) {
+    return { success: false, error: 'O motivo da rejeição deve ter entre 10 e 1.000 caracteres.' }
+  }
+
+  const supabase = await createSupabaseServerClient()
+  const { error } = await supabase.rpc('admin_avaliar_produto', {
+    p_produto_id: produtoId,
+    p_decisao: decisao,
+    p_motivo: decisao === 'rejeitado' ? motivoLimpo : null,
+  })
+  if (error) {
+    console.error('Erro ao avaliar produto. Código:', error.code)
+    return { success: false, error: 'Não foi possível actualizar a decisão do produto.' }
+  }
+
+  revalidatePath('/admin/conteudos')
+  revalidatePath('/descobrir')
+  return { success: true }
+}

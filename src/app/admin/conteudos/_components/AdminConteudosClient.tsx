@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { AdminProdutoDeleteButton } from './AdminProdutoDeleteButton'
+import { AdminProdutoModerationActions } from './AdminProdutoModerationActions'
 
 type Row = { id: string; title: string; status: string; createdAt: string; detail: string }
 
@@ -20,6 +21,10 @@ export function AdminConteudosClient({
     setRows((prev) => prev.filter((row) => row.id !== id))
   }
 
+  const handleEstadoAlterado = (id: string, status: 'aprovado' | 'rejeitado') => {
+    setRows((prev) => prev.map((row) => row.id === id ? { ...row, status } : row))
+  }
+
   if (rows.length === 0) {
     return <p className="rounded-lg bg-neutral-50 px-4 py-8 text-center text-sm text-neutral-600 dark:bg-neutral-900 dark:text-neutral-300">Não foram encontrados registos.</p>
   }
@@ -34,6 +39,7 @@ export function AdminConteudosClient({
           </div>
           <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">Criado em {new Date(row.createdAt).toLocaleDateString('pt-PT')}</p>
           <p className="mt-2 break-words text-xs text-slate-500 dark:text-slate-400">{row.detail}</p>
+          {tipo === 'produtos' && row.status === 'pendente' && <AdminProdutoModerationActions produtoId={row.id} onEstadoAlterado={handleEstadoAlterado} />}
           {tipo === 'produtos' && <AdminProdutoDeleteButton produtoId={row.id} onEliminado={handleEliminado} />}
         </article>
       ))}
