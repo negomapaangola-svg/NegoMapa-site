@@ -12,6 +12,7 @@ on:
     branches:
       - feat/fluxo-contas-fase1
       - feat/pedidos-mudanca-tipo-conta-fase4
+      - security/fase-2-rate-limit
 
 permissions:
   contents: read
@@ -168,7 +169,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/tests/fase1_admin_aal2_setup.sql -f supabase/migrations/20261215120000_exigir_aal2_autorizacao_admin.sql -f supabase/tests/fase1_admin_aal2.sql
 
   server-rate-limit-test:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.ref == 'security/fase-2-rate-limit'
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.ref == 'security/fase-2-rate-limit' }}
     name: PostgreSQL descartável — rate limiting
     runs-on: ubuntu-latest
     timeout-minutes: 10
