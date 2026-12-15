@@ -100,7 +100,7 @@ Não aplicar alterações diretamente em produção sem revisão, plano de rever
 - [x] Limitar acesso a documentos de BI a 20 pedidos/minuto por conta, com bloqueio de 5 minutos.
 - [x] Limitar proxy de imagens a 120 pedidos/minuto por endereço de rede.
 - [x] Criar testes PostgreSQL descartáveis para limiar, bloqueio, isolamento de chaves, hashes e privilégios.
-- [x] Integrar teste PostgreSQL no workflow Validate.
+- [x] Integrar teste PostgreSQL no workflow Validate, incluindo 20 pedidos concorrentes e confirmação de que só 5 são aceites no limite configurado.
 - [ ] Validar lint, TypeScript, testes e build no CI.
 - [ ] Confirmar em ambiente Supabase de teste que a migration é aplicada sem conflitos e que a service role está configurada no runtime.
 - [ ] Testar os limites através de pedidos HTTP reais, incluindo concorrência e cabeçalhos de proxy do ambiente de alojamento.
