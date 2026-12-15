@@ -208,7 +208,7 @@ for each row execute function public.proteger_pedido_produto();
 revoke all on function public.proteger_pedido_produto() from public, anon, authenticated;
 
 -- Activar notificações em tempo real para o acompanhamento do cliente.
-do $
+do $body$
 begin
   if not exists (
     select 1 from pg_catalog.pg_publication_tables
@@ -219,6 +219,6 @@ begin
     alter publication supabase_realtime add table public.pedidos_produto;
   end if;
 end
-$;
+$body$;
 
 commit;
