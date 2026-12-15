@@ -10,7 +10,7 @@ export default async function MfaSetupPage() {
   if (!user) redirect('/login?redirectTo=/auth/mfa/setup')
   if (!(await isAdmin())) redirect('/configuracoes/conta-seguranca')
   return <MainLayout><main className="mx-auto min-h-[60vh] max-w-2xl space-y-5 px-4 py-10">
-    <header><p className="text-xs font-bold uppercase tracking-wider text-orange-700 dark:text-orange-300">Segurança obrigatória</p><h1 className="mt-2 text-3xl font-bold text-ink dark:text-cream">Ative a autenticação multifator</h1><p className="mt-2 text-sm text-neutral-600 dark:text-cream-text">Para proteger as operações administrativas, esta conta tem de configurar uma aplicação autenticadora antes de continuar.</p></header>
+    <header><p className="text-xs font-bold uppercase tracking-wider text-orange-700 dark:text-orange-300">Segurança obrigatória</p><h1 className="mt-2 text-3xl font-bold text-ink dark:text-cream">Gerir autenticação multifator</h1><p className="mt-2 text-sm text-neutral-600 dark:text-cream-text">A conta administrativa tem de manter pelo menos um autenticador verificado. Recomendamos registar um segundo autenticador num dispositivo alternativo para reduzir o risco de perda de acesso.</p></header>
     <MfaTotpManager redirectAfter="/admin" />
   </main></MainLayout>
 }
