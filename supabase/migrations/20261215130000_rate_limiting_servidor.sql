@@ -1,5 +1,5 @@
 -- Fase 2: rate limiting atomico para pedidos originados no servidor.
--- As chaves dos identificadores são guardadas como SHA-256; IP/email em claro não são persistidos.
+-- As chaves dos identificadores são guardadas como HMAC-SHA-256 com segredo exclusivo do servidor.
 CREATE SCHEMA IF NOT EXISTS private;
 CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;
 
@@ -115,7 +115,7 @@ END;
 $function$;
 
 REVOKE ALL ON FUNCTION public.consumir_limite_pedido(text, text, text, integer, integer, integer) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.consumir_limite_pedido(text, text, integer, integer, integer) TO service_role;
+GRANT EXECUTE ON FUNCTION public.consumir_limite_pedido(text, text, text, integer, integer, integer) TO service_role;
 
 COMMENT ON TABLE private.rate_limit_buckets IS
-  'Contadores temporários de rate limiting; identificadores guardados apenas como SHA-256.';
+  'Contadores temporários de rate limiting; identificadores guardados como HMAC-SHA-256.';
