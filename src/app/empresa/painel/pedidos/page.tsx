@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { getUserCompany } from '@/lib/actions/vagas'
 import { MainLayout } from '@/components/layout/MainLayout'
+import { OrdersRealtimeRefresh } from './OrdersRealtimeRefresh'
 import { actualizarEstadoPedidoProduto } from '@/lib/actions/pedidos-produtos'
 
 const rotulos: Record<string,string> = { enviado:'Novo', aceite:'Aceite', a_preparar:'A preparar', a_caminho:'A caminho', pronto:'Pronto para levantar', entregue:'Entregue', recusado:'Recusado', cancelado:'Cancelado' }
@@ -19,7 +20,7 @@ export default async function PedidosEmpresaPage({ searchParams }: { searchParam
     supabase.from('pedidos_produto').select('total,criado_em').eq('empresa_id', company.id).gte('criado_em', new Date(new Date().setHours(0,0,0,0)).toISOString())
   ])
   const totalHoje = (todosHoje ?? []).reduce((s,p) => s + Number(p.total), 0)
-  return <MainLayout><section className="min-h-screen bg-cream px-4 py-8 dark:bg-navy-dark"><div className="mx-auto max-w-4xl">
+  return <MainLayout><section className="min-h-screen bg-cream px-4 py-8 dark:bg-navy-dark"><div className="mx-auto max-w-4xl"><OrdersRealtimeRefresh empresaId={company.id}/>
     <h1 className="text-3xl font-bold text-ink dark:text-cream">Pedidos · {company.name}</h1>
     <p className="mt-2 text-sm text-neutral-600 dark:text-cream-text">Hoje: {(todosHoje ?? []).length} pedidos · {new Intl.NumberFormat('pt-AO').format(totalHoje)} Kz</p>
     <nav className="my-6 flex gap-2 overflow-x-auto" aria-label="Filtrar pedidos">{[['','Todos'],['enviado','Novos'],['aceite','Aceites'],['a_preparar','A preparar'],['entregue','Entregues']].map(([v,l]) => <Link key={v} href={v ? '/empresa/painel/pedidos?estado='+v : '/empresa/painel/pedidos'} className={'shrink-0 rounded-full border px-4 py-2 text-sm font-semibold '+((estado ?? '')===v?'border-orange-500 bg-orange-100 text-orange-800':'border-card-border bg-white text-ink dark:bg-neutral-800 dark:text-cream')}>{l}</Link>)}</nav>

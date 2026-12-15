@@ -11,14 +11,14 @@ export default async function FazerPedidoProdutoPage({ params }: { params: Promi
   const user = await getUser()
   if (!user) redirect('/login?redirectTo=/produto/' + encodeURIComponent(slug) + '/pedido')
   const supabase = await createSupabaseServerClient()
-  const { data: produto } = await supabase.from('produtos_publicos').select('id,titulo,preco,preco_promocional,quantidade_stock,disponibilidade,faz_entrega,custo_entrega,permite_levantamento,empresa_nome').eq('slug',slug).maybeSingle()
+  const { data: produto } = await supabase.from('produtos_publicos').select('id,titulo,preco,preco_promocional,quantidade_stock,disponibilidade,faz_entrega,custo_entrega,permite_levantamento,empresa_nome,empresa_bairro,provincia,municipio,horario_atendimento').eq('slug',slug).maybeSingle()
   if (!produto) notFound()
   const { data: profile } = await supabase.from('profiles').select('nome,telefone,account_type,is_active').eq('id',user.id).maybeSingle()
   if (profile?.account_type !== 'cliente' || profile.is_active !== true) redirect('/conta')
   const preco = Number(produto.preco_promocional ?? produto.preco ?? 0)
   return <MainLayout><section className="min-h-screen bg-cream px-4 py-8 pb-28 dark:bg-navy-dark"><div className="mx-auto max-w-xl">
     <Link href={'/produto/'+slug} className="text-sm font-semibold text-orange-600">← Voltar</Link><h1 className="mt-4 text-3xl font-bold text-ink dark:text-cream">Confirmar pedido</h1>
-    <div className="mt-5 rounded-2xl bg-white p-4 dark:bg-neutral-800"><p className="font-bold">{produto.titulo}</p><p className="text-sm text-neutral-500">{produto.empresa_nome}</p><p className="mt-2 text-xl font-bold text-orange-600">{new Intl.NumberFormat('pt-AO').format(preco)} Kz</p></div>
+    <div className="mt-5 rounded-2xl bg-white p-4 dark:bg-neutral-800"><p className="font-bold">{produto.titulo}</p><p className="text-sm text-neutral-500">{produto.empresa_nome}</p>{produto.permite_levantamento && <div className="mt-2 rounded-lg bg-neutral-50 p-3 text-sm dark:bg-neutral-900"><strong>Levantamento na loja</strong><p>{[produto.empresa_bairro,produto.municipio,produto.provincia].filter(Boolean).join(" · ") || "Endereço a confirmar com a loja"}</p><p>{produto.horario_atendimento || "Horário a confirmar com a loja"}</p></div>}<p className="mt-2 text-xl font-bold text-orange-600">{new Intl.NumberFormat('pt-AO').format(preco)} Kz</p></div>
     <form action={criarPedidoProduto} className="mt-5 space-y-4">
       <input type="hidden" name="produto_id" value={produto.id}/>
       <PedidoFormFields allowPickup={produto.permite_levantamento} allowDelivery={produto.faz_entrega} price={preco} deliveryFee={Number(produto.custo_entrega ?? 0)} />

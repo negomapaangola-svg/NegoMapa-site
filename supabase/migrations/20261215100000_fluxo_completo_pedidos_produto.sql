@@ -75,6 +75,16 @@ begin
       raise exception 'Apenas contas de cliente activas podem fazer pedidos.' using errcode = '42501';
     end if;
 
+    if char_length(btrim(coalesce(new.nome_cliente, ''))) not between 1 and 120
+       or char_length(btrim(coalesce(new.telefone, ''))) not between 9 and 30
+       or new.quantidade not between 1 and 99
+       or char_length(coalesce(new.observacoes, '')) > 1000
+       or char_length(coalesce(new.endereco, '')) > 250
+       or char_length(coalesce(new.bairro, '')) > 100
+       or char_length(coalesce(new.ponto_referencia, '')) > 250 then
+      raise exception 'Os dados do pedido excedem os limites permitidos.' using errcode = '22023';
+    end if;
+
     select p.id, p.company_id, p.preco, p.preco_promocional, p.quantidade_stock,
            p.disponibilidade, p.faz_entrega, p.custo_entrega, p.permite_levantamento,
            p.estado_aprovacao, c.is_approved, c.estado

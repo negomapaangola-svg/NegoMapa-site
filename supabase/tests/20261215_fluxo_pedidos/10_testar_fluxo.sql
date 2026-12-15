@@ -26,6 +26,19 @@ BEGIN
   END IF;
 END $publish$;
 
+-- Uma segunda empresa não pode publicar produto que não lhe pertence.
+SELECT set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000003',false);
+SET ROLE authenticated;
+DO $unauthorized_publish$
+BEGIN
+  BEGIN
+    PERFORM public.publicar_produto_imediatamente('60000000-0000-0000-0000-000000000006');
+    RAISE EXCEPTION 'Uma empresa diferente conseguiu publicar o produto alheio.';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+END $unauthorized_publish$;
+RESET ROLE;
+
 SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',false);
 SET ROLE authenticated;
 INSERT INTO public.pedidos_produto (
