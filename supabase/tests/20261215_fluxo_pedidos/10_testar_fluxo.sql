@@ -137,6 +137,25 @@ SET ROLE authenticated;
 UPDATE public.pedidos_produto SET estado = 'aceite'
 WHERE cliente_id = '10000000-0000-0000-0000-000000000001'
   AND estado = 'enviado';
+UPDATE public.pedidos_produto SET estado = 'a_preparar'
+WHERE cliente_id = '10000000-0000-0000-0000-000000000001'
+  AND estado = 'aceite';
+DO $delivery_only$
+BEGIN
+  BEGIN
+    UPDATE public.pedidos_produto SET estado = 'pronto'
+    WHERE cliente_id = '10000000-0000-0000-0000-000000000001'
+      AND estado = 'a_preparar';
+    RAISE EXCEPTION 'Pedido com entrega não devia passar para pronto para levantamento.';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+END $delivery_only$;
+UPDATE public.pedidos_produto SET estado = 'a_caminho'
+WHERE cliente_id = '10000000-0000-0000-0000-000000000001'
+  AND estado = 'a_preparar';
+UPDATE public.pedidos_produto SET estado = 'entregue'
+WHERE cliente_id = '10000000-0000-0000-0000-000000000001'
+  AND estado = 'a_caminho';
 RESET ROLE;
 
 DO $made_to_order$
