@@ -94,7 +94,7 @@ returns void
 language plpgsql
 security invoker
 set search_path = ''
-as $
+as $$
 declare
   v_empresa_id uuid;
   v_dono uuid;
