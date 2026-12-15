@@ -54,11 +54,12 @@ export async function proxy(request: NextRequest) {
     return NextResponse.json({ error: 'Não foi possível validar a conta.' }, { status: 503 })
   }
 
+  // Estas rotas permitem configurar/verificar o segundo fator em AAL1.
+  // A autorização de qualquer operação administrativa continua protegida
+  // pela função SQL public.is_admin(), que exige AAL2.
   if (rotaMfa) return supabaseResponse
 
-  // A deteção de papel é feita separadamente do AAL: precisamos reconhecer
-  // administradores ainda em AAL1 para os encaminhar para inscrição/desafio.
-  const { data: admin, error: adminError } = await supabase.rpc('is_admin')
+  const { data: admin, error: adminError } = await supabase.rpc('is_admin_role')
   if (adminError) return NextResponse.json({ error: 'Não foi possível validar as permissões da conta.' }, { status: 503 })
 
   if (admin === true) {
@@ -82,13 +83,9 @@ export async function proxy(request: NextRequest) {
       return NextResponse.redirect(destino)
     }
   } else {
-    // Para qualquer utilizador que tenha optado por MFA, exigir AAL2
-    // antes de permitir a navegação autenticada.
     const { data: factors, error: factorsError } = await supabase.auth.mfa.listFactors()
     if (factorsError) return NextResponse.json({ error: 'Não foi possível validar os fatores de autenticação.' }, { status: 503 })
-    const hasVerifiedFactor = [
-      ...(factors?.totp ?? []),
-    ].some((factor) => factor.status === 'verified')
+    const hasVerifiedFactor = (factors?.totp ?? []).some((factor) => factor.status === 'verified')
     if (hasVerifiedFactor) {
       const { data: assurance, error: assuranceError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
       if (assuranceError) return NextResponse.json({ error: 'Não foi possível validar o nível de autenticação.' }, { status: 503 })
