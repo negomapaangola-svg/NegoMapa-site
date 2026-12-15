@@ -5,7 +5,7 @@ import { getUserCompany } from '@/lib/actions/vagas'
 import { actualizarEstadoPedidoProduto } from '@/lib/actions/pedidos-produtos'
 import { MainLayout } from '@/components/layout/MainLayout'
 
-const estados: Record<string, readonly (readonly [string,string])[]> = { enviado:[['aceite','Aceitar pedido'],['recusado','Recusar pedido']], aceite:[['a_preparar','Marcar como A preparar'],['cancelado','Cancelar pedido']], a_preparar:[['a_caminho','Marcar como A caminho'],['pronto','Marcar como Pronto para levantar']], a_caminho:[['entregue','Marcar como Entregue']], pronto:[['entregue','Marcar como Entregue']], entregue:[], recusado:[], cancelado:[] }
+const estados: Record<string, readonly (readonly [string,string])[]> = { enviado:[['aceite','Aceitar pedido'],['recusado','Recusar pedido']], aceite:[['a_preparar','Marcar como A preparar'],['cancelado','Cancelar pedido']], a_preparar:[], a_caminho:[['entregue','Marcar como Entregue']], pronto:[['entregue','Marcar como Entregue']], entregue:[], recusado:[], cancelado:[] }
 
 export default async function DetalhePedidoEmpresa({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -26,6 +26,6 @@ export default async function DetalhePedidoEmpresa({ params }: { params: Promise
       <hr/><h2 className="text-lg font-bold">Pagamento</h2><p>{p.preferencia_pagamento}</p><p>Subtotal: {new Intl.NumberFormat('pt-AO').format(Number(p.subtotal))} Kz</p><p>Entrega: {new Intl.NumberFormat('pt-AO').format(Number(p.taxa_entrega))} Kz</p><p className="text-xl font-bold">Total: {new Intl.NumberFormat('pt-AO').format(Number(p.total))} Kz</p><p>Observações: {p.observacoes || '—'}</p>
     </div>
     <a href={whatsapp} target="_blank" rel="noreferrer" className="mt-5 block rounded-xl border border-green-600 p-3 text-center font-bold text-green-700">Falar no WhatsApp</a>
-    <div className="mt-5 space-y-2">{(estados[p.estado] ?? []).map(([estado,label]) => <form key={estado} action={actualizarEstadoPedidoProduto}><input type="hidden" name="pedido_id" value={p.id}/><input type="hidden" name="estado" value={estado}/><button className="w-full rounded-xl bg-orange-500 px-4 py-3 font-bold text-ink disabled:opacity-40">{label}</button></form>)}</div>
+    <div className="mt-5 space-y-2">{(p.estado === 'a_preparar' ? (p.modo_recebimento === 'entrega' ? [['a_caminho','Marcar como A caminho']] : [['pronto','Marcar como Pronto para levantar']]) : (estados[p.estado] ?? [])).map(([estado,label]) => <form key={estado} action={actualizarEstadoPedidoProduto}><input type="hidden" name="pedido_id" value={p.id}/><input type="hidden" name="estado" value={estado}/><button className="w-full rounded-xl bg-orange-500 px-4 py-3 font-bold text-ink disabled:opacity-40">{label}</button></form>)}</div>
   </div></section></MainLayout>
 }

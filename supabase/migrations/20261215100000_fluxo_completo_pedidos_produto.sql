@@ -181,7 +181,7 @@ begin
   if not (
     (old.estado = 'enviado' and new.estado in ('aceite', 'recusado', 'cancelado'))
     or (old.estado = 'aceite' and new.estado in ('a_preparar', 'cancelado'))
-    or (old.estado = 'a_preparar' and new.estado in ('a_caminho', 'pronto'))
+    or (old.estado = 'a_preparar' and ((new.estado = 'a_caminho' and old.modo_recebimento = 'entrega') or (new.estado = 'pronto' and old.modo_recebimento = 'levantamento')))
     or (old.estado = 'a_caminho' and new.estado = 'entregue')
     or (old.estado = 'pronto' and new.estado = 'entregue')
   ) then
