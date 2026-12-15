@@ -6,6 +6,7 @@ on:
       - main
       - feat/fluxo-contas-fase1
       - feat/pedidos-mudanca-tipo-conta-fase4
+      - security/fase-1-mfa
   workflow_dispatch:
   push:
     branches:
