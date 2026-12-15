@@ -51,7 +51,7 @@ Não aplicar alterações diretamente em produção sem revisão, plano de rever
 - [ ] Verificar configuração MFA no projeto Supabase de produção.
 - [ ] Testar login por palavra-passe e Google, inscrição, desafio, sessão AAL2, logout, fator removido, conta sem MFA e chamadas diretas a APIs.
 - [ ] Executar lint, TypeScript, testes e build.
-- [ ] Abrir PR com evidências e limitações conhecidas.
+- [x] Abrir PR em draft com limitações e validações pendentes: https://github.com/negomapaangola-svg/NegoMapa-site/pull/81
 
 ### Critérios de aceitação
 1. Conta administrativa sem TOTP verificado só pode aceder ao fluxo de configuração MFA.
