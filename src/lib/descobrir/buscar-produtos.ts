@@ -12,6 +12,7 @@ export type ProdutoDescobrir = {
   slug: string;
   titulo: string;
   descricao?: string | null;
+  resumo?: string | null;
   entrega?: string | null;
   preco: number | null;
   preco_tipo: string;
@@ -42,6 +43,7 @@ type LinhaProduto = {
   slug: string;
   titulo: string;
   descricao: string | null;
+  resumo: string | null;
   preco: number | null;
   preco_tipo: string;
   provincia: string;
@@ -122,7 +124,7 @@ export async function buscarProdutosDescobrir(params: ParamsDescobrir, localizac
 
   let query = supabase
     .from('produtos_publicos')
-    .select('id, categoria_id, slug, titulo, descricao, preco, preco_promocional, preco_tipo, provincia, municipio, estado_produto, entrega, criado_em, quantidade_stock, disponibilidade, faz_entrega, empresa_nome, empresa_bairro, empresa_whatsapp, company_id', { count: 'exact' })
+    .select('id, categoria_id, slug, titulo, descricao, resumo, preco, preco_promocional, preco_tipo, provincia, municipio, estado_produto, entrega, criado_em, quantidade_stock, disponibilidade, faz_entrega, empresa_nome, empresa_bairro, empresa_whatsapp, company_id', { count: 'exact' })
     .order('criado_em', { ascending: false });
 
   if (termo) {
@@ -205,7 +207,7 @@ export async function buscarProdutosDescobrir(params: ParamsDescobrir, localizac
     const primeira = imagensPorProduto.get(linha.id)?.[0];
     const imagem = primeira ? await criarUrlImagemProduto(primeira.url) : null;
     produtos.push({
-      id: linha.id, slug: linha.slug, titulo: linha.titulo, descricao: linha.descricao, entrega: linha.entrega, preco: linha.preco,
+      id: linha.id, slug: linha.slug, titulo: linha.titulo, descricao: linha.descricao, resumo: linha.resumo, entrega: linha.entrega, preco: linha.preco,
       preco_promocional: linha.preco_promocional,
       quantidade_stock: linha.quantidade_stock,
       disponibilidade: linha.disponibilidade,

@@ -14,6 +14,7 @@ interface ProdutoRaw {
   slug: string;
   titulo: string;
   descricao: string | null;
+  resumo: string | null;
   preco: number | null;
   preco_tipo: string;
   estado_produto: string;
@@ -39,7 +40,7 @@ async function obterProduto(slug: string) {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from('produtos_publicos')
-    .select('id, categoria_id, slug, titulo, descricao, preco, preco_promocional, preco_tipo, estado_produto, entrega, provincia, municipio, quantidade_stock, disponibilidade, faz_entrega, custo_entrega, tempo_entrega, bairros_entrega, permite_levantamento, company_id, empresa_nome, empresa_bairro, empresa_whatsapp, horario_atendimento')
+    .select('id, categoria_id, slug, titulo, descricao, resumo, preco, preco_promocional, preco_tipo, estado_produto, entrega, provincia, municipio, quantidade_stock, disponibilidade, faz_entrega, custo_entrega, tempo_entrega, bairros_entrega, permite_levantamento, company_id, empresa_nome, empresa_bairro, empresa_whatsapp, horario_atendimento')
     .eq('slug', slug)
     .maybeSingle();
 
@@ -92,7 +93,7 @@ export default async function ProdutoPage({ params }: { params: Promise<{ slug: 
   return (
     <MainLayout>
       <section className="bg-cream py-10 dark:bg-navy-dark lg:py-16" aria-labelledby="produto-titulo">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-5xl px-4 pb-28 sm:px-6 lg:px-8">
           <Link href="/descobrir?tipo=produtos" className="inline-flex items-center gap-1 text-sm text-neutral-500 hover:text-orange-500 dark:text-cream-text/70 dark:hover:text-orange-300">
             ← Voltar aos produtos
           </Link>
@@ -115,14 +116,11 @@ export default async function ProdutoPage({ params }: { params: Promise<{ slug: 
               <div>
                 {produto.categoria && <span className="inline-flex rounded-full bg-orange-100 px-3 py-1 text-sm font-medium text-orange-700 dark:bg-orange-900/30 dark:text-orange-300">{produto.categoria.nome}</span>}
                 <h1 id="produto-titulo" className="mt-3 text-3xl font-bold text-ink dark:text-cream">{produto.titulo}</h1>
+                {produto.resumo && <p className="mt-2 text-sm text-neutral-600 dark:text-cream-text">{produto.resumo}</p>}
                 <p className="mt-3 text-2xl font-bold text-orange-600 dark:text-orange-400">{precoTexto}</p>
                 {produto.preco_promocional !== null && produto.preco !== null && <p className="text-sm text-neutral-500 line-through">{formatCurrency(produto.preco)} Kz</p>}
                 <p className="mt-3 text-sm font-semibold">{produto.disponibilidade === 'esgotado' ? 'Esgotado' : produto.disponibilidade === 'por_encomenda' ? 'Só por encomenda' : 'Disponível hoje'}{produto.quantidade_stock !== null ? ` · ${produto.quantidade_stock} em stock` : ''}</p>
                 <p className="mt-2 text-sm text-neutral-600 dark:text-cream-text">Loja: {produto.empresa_nome}{produto.empresa_bairro ? ` · ${produto.empresa_bairro}` : ''}</p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <Link href={`/produto/${produto.slug}/pedido`} className="rounded-xl bg-orange-500 px-5 py-3 font-bold text-ink">Fazer Pedido</Link>
-                  {whatsapp && <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer" className="rounded-xl border border-green-600 px-5 py-3 font-bold text-green-700 dark:text-green-300">WhatsApp</a>}
-                </div>
                 <dl className="mt-6 space-y-3 text-sm">
                   <div><dt className="font-semibold text-ink dark:text-cream">Localização</dt><dd className="text-neutral-600 dark:text-cream-text">{localizacao}</dd></div>
                   <div><dt className="font-semibold text-ink dark:text-cream">Estado</dt><dd className="text-neutral-600 dark:text-cream-text">{produto.estado_produto === 'novo' ? 'Novo' : 'Usado'}</dd></div>
@@ -142,6 +140,12 @@ export default async function ProdutoPage({ params }: { params: Promise<{ slug: 
           </Card>
         </div>
       </section>
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-card-border bg-white/95 p-3 backdrop-blur dark:bg-neutral-900/95">
+        <div className="mx-auto grid max-w-5xl grid-cols-2 gap-3">
+          <Link href={`/produto/${produto.slug}/pedido`} className="rounded-xl bg-orange-500 px-4 py-3 text-center font-bold text-ink">Fazer Pedido</Link>
+          {whatsapp ? <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer" className="rounded-xl border border-green-600 px-4 py-3 text-center font-bold text-green-700 dark:text-green-300">WhatsApp</a> : <span className="rounded-xl border border-card-border px-4 py-3 text-center text-sm text-neutral-400">WhatsApp indisponível</span>}
+        </div>
+      </div>
     </MainLayout>
   );
 }
