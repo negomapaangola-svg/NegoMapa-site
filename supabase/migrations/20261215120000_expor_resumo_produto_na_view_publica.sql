@@ -3,6 +3,58 @@
 
 begin;
 
+-- Pré-condições explícitas: esta migração depende das duas migrações
+-- de segurança da PR #77, já validadas e aplicadas antes desta.
+do $preflight$
+declare
+  v_owner oid;
+  v_private oid := to_regclass('negomapa_private.v_produtos_publicos');
+  v_public oid := to_regclass('public.produtos_publicos');
+  v_private_cols integer;
+  v_public_cols integer;
+begin
+  select oid into v_owner from pg_catalog.pg_roles
+  where rolname = 'negomapa_public_view_owner';
+
+  if v_owner is null or v_private is null or v_public is null then
+    raise exception 'Dependência em falta: aplicar primeiro a PR #77 (role e views seguras).';
+  end if;
+
+  if exists (
+    select 1 from pg_catalog.pg_roles
+    where oid = v_owner
+      and (rolcanlogin or rolsuper or rolbypassrls or rolinherit
+           or rolcreatedb or rolcreaterole or rolreplication)
+  ) then
+    raise exception 'O papel proprietário da view tem atributos inesperados.';
+  end if;
+
+  if not exists (
+    select 1 from pg_catalog.pg_class
+    where oid = v_private and relkind = 'v'
+      and pg_catalog.pg_get_userbyid(relowner) = 'negomapa_public_view_owner'
+      and reloptions @> array['security_barrier=true']
+      and reloptions @> array['security_invoker=false']
+  ) or not exists (
+    select 1 from pg_catalog.pg_class
+    where oid = v_public and relkind = 'v'
+      and reloptions @> array['security_invoker=true']
+  ) then
+    raise exception 'As views não correspondem à arquitectura segura da PR #77.';
+  end if;
+
+  select count(*) into v_private_cols from pg_catalog.pg_attribute
+  where attrelid = v_private and attnum > 0 and not attisdropped;
+  select count(*) into v_public_cols from pg_catalog.pg_attribute
+  where attrelid = v_public and attnum > 0 and not attisdropped;
+
+  if v_private_cols <> 25 or v_public_cols <> 25 then
+    raise exception 'Esperadas 25 colunas nas views da PR #77; interna=%, pública=%',
+      v_private_cols, v_public_cols;
+  end if;
+end
+$preflight$;
+
 -- O owner da view interna recebe apenas a nova coluna necessária.
 grant select (resumo) on table public.produtos to negomapa_public_view_owner;
 

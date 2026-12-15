@@ -6,7 +6,8 @@ import { avaliarPedidoProduto } from '@/lib/actions/pedidos-produtos'
 import { OrderStatusRealtime } from './OrderStatusRealtime'
 import { MainLayout } from '@/components/layout/MainLayout'
 
-const passos = ['enviado','aceite','a_preparar','a_caminho','entregue']
+const passosEntrega = ['enviado','aceite','a_preparar','a_caminho','entregue']
+const passosLevantamento = ['enviado','aceite','a_preparar','pronto','entregue']
 const rotulos: Record<string,string> = { enviado:'Confirmado', aceite:'Aceite', a_preparar:'A preparar', a_caminho:'A caminho', pronto:'Pronto para levantar', entregue:'Entregue', recusado:'Recusado', cancelado:'Cancelado' }
 
 export default async function PedidoProdutoConfirmadoPage({ params }: { params: Promise<{ id: string }> }) {
@@ -19,10 +20,11 @@ export default async function PedidoProdutoConfirmadoPage({ params }: { params: 
   const produto = Array.isArray(p.produto)?p.produto[0]:p.produto
   const { data: empresa } = await supabase.from('produtos_publicos').select('empresa_nome,empresa_whatsapp,empresa_bairro,provincia,municipio').eq('id',p.produto_id).maybeSingle()
   const mapa = [empresa?.empresa_bairro, empresa?.municipio, empresa?.provincia].filter(Boolean).join(', ')
+  const passos = p.modo_recebimento === 'levantamento' ? passosLevantamento : passosEntrega
   const indice = passos.indexOf(p.estado)
   return <MainLayout><section className="min-h-screen bg-cream px-4 py-8 dark:bg-navy-dark"><div className="mx-auto max-w-2xl text-center">
     <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-green-100 text-5xl text-green-700">✓</div>
-    <h1 className="mt-4 text-3xl font-bold text-ink dark:text-cream">{p.estado==='entregue'?'Pedido Entregue!':'Pedido Confirmado!'}</h1>
+    <h1 className="mt-4 text-3xl font-bold text-ink dark:text-cream">{p.estado==='entregue'?'Pedido Entregue!':p.estado==='recusado'?'Pedido Recusado':p.estado==='cancelado'?'Pedido Cancelado':'Pedido Confirmado!'}</h1>
     <p className="mt-2 font-semibold">{p.numero_pedido}</p><OrderStatusRealtime pedidoId={p.id}/>
     <div className="mt-6 rounded-2xl bg-white p-5 text-left dark:bg-neutral-800"><p className="font-bold">{produto?.titulo}</p><p>Quantidade: {p.quantidade}</p><p className="mt-2 text-xl font-bold">{new Intl.NumberFormat('pt-AO').format(Number(p.total))} Kz</p><p className="mt-2 text-sm">Estado actual: {rotulos[p.estado] ?? p.estado}</p><p className="mt-2 text-sm">Previsão: {produto?.tempo_entrega ?? 'A loja confirmará o tempo estimado.'}</p></div>
     <ol className="my-7 grid grid-cols-5 gap-1 text-xs">{passos.map((s,i)=><li key={s} className={'rounded-lg p-2 '+(indice>=i?'bg-green-100 text-green-800':'bg-neutral-100 text-neutral-500 dark:bg-neutral-800')}>{rotulos[s]}</li>)}</ol>
