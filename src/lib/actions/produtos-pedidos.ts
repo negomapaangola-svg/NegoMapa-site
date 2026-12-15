@@ -45,6 +45,8 @@ export async function criarProduto(formData: FormData): Promise<ResultadoProduto
   if (!company.is_approved || company.estado !== 'aprovado') {
     return { success: false, error: 'A empresa precisa de estar aprovada para publicar produtos.' }
   }
+  const { data: perfilEmpresa } = await supabase.from('profiles').select('is_active').eq('id', user.id).maybeSingle()
+  if (perfilEmpresa?.is_active !== true) return { success: false, error: 'A conta não está activa.' }
 
   const titulo = String(formData.get('titulo') ?? '').trim()
   const descricao = String(formData.get('descricao') ?? '').trim()
@@ -85,6 +87,7 @@ export async function criarProduto(formData: FormData): Promise<ResultadoProduto
   if (stock !== null && (!Number.isInteger(stock) || stock < 0 || stock > 1000000)) return { success: false, error: 'A quantidade em stock deve ser um número inteiro válido.' }
   const custoEntrega = custoTexto ? Number(custoTexto.replace(',', '.')) : null
   if (fazEntrega && custoEntrega !== null && (!Number.isFinite(custoEntrega) || custoEntrega < 0)) return { success: false, error: 'O custo de entrega deve ser válido.' }
+  if (!fazEntrega && !permiteLevantamento) return { success: false, error: 'Disponibilize entrega ou levantamento para o produto poder ser pedido.' }
   if (imagens.length < 1 || imagens.length > 6) return { success: false, error: 'Adicione entre 1 e 6 fotografias do produto.' }
   if (imagens.some(file => !TIPOS_IMAGEM.includes(file.type) || file.size > MAX_IMAGEM)) {
     return { success: false, error: 'Cada fotografia deve ser PNG, JPEG ou WebP e ter no máximo 5 MB.' }
