@@ -38,7 +38,7 @@ export default async function ConteudosEmpresaPage({ searchParams }: { searchPar
             </div>
             <div className="flex flex-wrap gap-2">
               <Link href="/empresa/painel/pedidos" className="inline-flex min-h-11 items-center rounded-xl border border-card-border px-4 text-sm font-semibold text-ink hover:bg-white dark:text-cream dark:hover:bg-neutral-800">Pedidos recebidos</Link>
-              <Link href="/empresa/painel/produtos/novo" className="inline-flex min-h-11 items-center rounded-xl bg-orange-700 px-4 text-sm font-semibold text-white hover:bg-orange-800">＋ Adicionar produto</Link>
+              <Link href={"/empresa/painel/produtos/novo?empresa=" + encodeURIComponent(company.id)} className="inline-flex min-h-11 items-center rounded-xl bg-orange-700 px-4 text-sm font-semibold text-white hover:bg-orange-800">＋ Adicionar produto</Link>
             </div>
           </div>
 
