@@ -84,7 +84,22 @@ BEGIN
   IF v_stock <> 3 OR v_estado <> 'aceite' THEN
     RAISE EXCEPTION 'Aceitação não actualizou stock/estado correctamente: stock=%, estado=%',v_stock,v_estado;
   END IF;
-END $$;
+END $;
+
+-- Cancelar um pedido aceite repõe o stock reservado.
+SELECT set_config('request.jwt.claim.sub','20000000-0000-0000-0000-000000000002',false);
+SET ROLE authenticated;
+UPDATE public.pedidos_produto SET estado = 'cancelado'
+WHERE cliente_id = '10000000-0000-0000-0000-000000000001'
+  AND estado = 'aceite';
+RESET ROLE;
+
+DO $cancelamento$
+BEGIN
+  IF (SELECT quantidade_stock FROM public.produtos WHERE id='60000000-0000-0000-0000-000000000006') <> 5 THEN
+    RAISE EXCEPTION 'O cancelamento não repôs o stock reservado.';
+  END IF;
+END $cancelamento$;
 
 -- Produtos por encomenda aceitam pedidos sem stock imediato e não decrementam stock.
 UPDATE public.produtos
