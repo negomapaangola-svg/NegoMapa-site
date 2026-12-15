@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createBrowserSupabaseClient } from '@/lib/supabase-browser'
 
 type Factor = { id: string; status: string; friendly_name?: string | null }
@@ -10,9 +10,37 @@ export function MfaTotpManager({ redirectAfter = '/configuracoes/conta-seguranca
   const [qrCode, setQrCode] = useState<string | null>(null)
   const [secret, setSecret] = useState<string | null>(null)
   const [code, setCode] = useState('')
-  const [busy, setBusy] = useState(false)
+  const [busy, setBusy] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
+
+  useEffect(() => {
+    let active = true
+    const supabase = createBrowserSupabaseClient()
+    void supabase.auth.mfa.listFactors().then(({ data, error: listError }) => {
+      if (!active) return
+      if (listError) {
+        setError('Não foi possível consultar o estado da autenticação multifator.')
+        setBusy(false)
+        return
+      }
+      const existing = data?.totp?.find((item) => item.status === 'verified')
+        ?? data?.totp?.find((item) => item.status === 'unverified')
+      if (existing) {
+        setFactor(existing)
+        setMessage(existing.status === 'verified'
+          ? 'A autenticação multifator está ativa nesta conta.'
+          : 'Existe uma configuração MFA por concluir. Introduza o código da aplicação autenticadora.')
+      }
+      setBusy(false)
+    }).catch(() => {
+      if (active) {
+        setError('Não foi possível consultar o estado da autenticação multifator.')
+        setBusy(false)
+      }
+    })
+    return () => { active = false }
+  }, [])
 
   async function iniciar() {
     setBusy(true); setError(null); setMessage(null)
