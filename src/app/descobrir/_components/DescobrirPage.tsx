@@ -61,7 +61,7 @@ export function DescobrirPage({ params, categorias, municipios, totalPaginas, se
               <li key={item.id}>
                 <ProductCard product={{ name: item.titulo, description: item.descricao ? (item.empresa_nome ? item.descricao + ' · Loja: ' + item.empresa_nome : item.descricao) : item.empresa_nome ? 'Loja: ' + item.empresa_nome : undefined, href: `/produto/${item.slug}`, price: item.preco_promocional ?? item.preco,
                   priceType: item.preco_tipo, fulfilment: [item.disponibilidade === 'esgotado' ? 'Esgotado' : item.disponibilidade === 'por_encomenda' ? 'Só por encomenda' : 'Disponível hoje', item.faz_entrega ? 'Com entrega' : 'Sem entrega'].join(' · '), location: [item.empresa_bairro, item.municipio, item.provincia].filter(Boolean).join(', ') || 'Angola',
-                  image: item.imagem, whatsapp: item.empresa_whatsapp }} />
+                  image: item.imagem, whatsapp: item.empresa_whatsapp, companyName: item.empresa_nome ?? undefined }} />
               </li>
             )) : (servicos?.servicos ?? []).map((item) => (
               <li key={item.id}>
