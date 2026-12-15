@@ -86,6 +86,38 @@ BEGIN
   END IF;
 END $$;
 
+-- Produtos por encomenda aceitam pedidos sem stock imediato e não decrementam stock.
+UPDATE public.produtos
+SET quantidade_stock = 0, disponibilidade = 'por_encomenda'
+WHERE id = '60000000-0000-0000-0000-000000000006';
+
+SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',false);
+SET ROLE authenticated;
+INSERT INTO public.pedidos_produto (
+  produto_id, empresa_id, cliente_id, nome_cliente, telefone, quantidade,
+  modo_recebimento, endereco, bairro, preferencia_pagamento
+) VALUES (
+  '60000000-0000-0000-0000-000000000006',
+  '50000000-0000-0000-0000-000000000005',
+  '10000000-0000-0000-0000-000000000001',
+  'Cliente Encomenda','923000000',1,'entrega','Rua Encomenda','Maianga','cash'
+);
+RESET ROLE;
+
+SELECT set_config('request.jwt.claim.sub','20000000-0000-0000-0000-000000000002',false);
+SET ROLE authenticated;
+UPDATE public.pedidos_produto SET estado = 'aceite'
+WHERE cliente_id = '10000000-0000-0000-0000-000000000001'
+  AND estado = 'enviado';
+RESET ROLE;
+
+DO $
+BEGIN
+  IF (SELECT quantidade_stock FROM public.produtos WHERE id='60000000-0000-0000-0000-000000000006') <> 0 THEN
+    RAISE EXCEPTION 'Pedido por encomenda não devia alterar o stock imediato.';
+  END IF;
+END $;
+
 SELECT set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000003',false);
 SET ROLE authenticated;
 DO $$
