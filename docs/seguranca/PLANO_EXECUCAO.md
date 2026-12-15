@@ -44,9 +44,9 @@ Não aplicar alterações diretamente em produção sem revisão, plano de rever
 ### Trabalho previsto
 - [x] Rever o cliente Supabase SSR, proxy, login, callback e página de segurança da conta.
 - [x] Criar branch isolada `security/fase-1-mfa`.
-- [ ] Criar fluxo de inscrição TOTP com QR code e verificação inicial.
-- [ ] Criar fluxo de desafio TOTP após autenticação primária.
-- [ ] Exigir MFA para administradores no proxy Next.js.
+- [x] Criar fluxo de inscrição TOTP com QR code e verificação inicial.
+- [x] Criar fluxo de desafio TOTP após autenticação primária.
+- [x] Exigir MFA para administradores no proxy Next.js (com bloqueio 503 em falhas de validação).
 - [ ] Verificar e reforçar autorização AAL2 nas Server Actions e nas políticas RLS/RPCs administrativas.
 - [ ] Verificar configuração MFA no projeto Supabase de produção.
 - [ ] Testar login por palavra-passe e Google, inscrição, desafio, sessão AAL2, logout, fator removido, conta sem MFA e chamadas diretas a APIs.
