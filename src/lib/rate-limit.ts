@@ -28,7 +28,8 @@ type RpcResult = {
 export async function consumirLimite(config: RateLimitConfig): Promise<RateLimitResult> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
-  if (!url || !serviceKey) {
+  const hashSecret = process.env.RATE_LIMIT_HMAC_SECRET
+  if (!url || !serviceKey || !hashSecret || hashSecret.length < 32) {
     return { status: 'unavailable', remaining: 0, retryAfterSeconds: 60 }
   }
 
@@ -39,6 +40,7 @@ export async function consumirLimite(config: RateLimitConfig): Promise<RateLimit
     const { data, error } = await supabase.rpc('consumir_limite_pedido', {
       p_scope: config.scope,
       p_identifier: config.identifier,
+      p_hash_secret: hashSecret,
       p_limit: config.limit,
       p_window_seconds: config.windowSeconds,
       p_block_seconds: config.blockSeconds,
