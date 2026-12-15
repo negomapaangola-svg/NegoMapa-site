@@ -42,8 +42,9 @@ export function MfaTotpManager({ redirectAfter = '/configuracoes/conta-seguranca
         return
       }
 
-      setFactors(factorResult.data?.totp ?? [])
-      const pending = factorResult.data?.totp?.find((item) => item.status === 'unverified')
+      const allTotp = factorResult.data?.all?.filter((item) => item.factor_type === 'totp') ?? factorResult.data?.totp ?? []
+      setFactors(allTotp)
+      const pending = allTotp.find((item) => item.status === 'unverified')
       if (pending) setFactor(pending)
 
       if (!roleResult.error) setIsAdminAccount(roleResult.data === true)
@@ -73,9 +74,10 @@ export function MfaTotpManager({ redirectAfter = '/configuracoes/conta-seguranca
       const { data: listed, error: listError } = await supabase.auth.mfa.listFactors()
       if (listError) throw listError
 
-      const pending = listed?.totp?.find((item) => item.status === 'unverified')
+      const allTotp = listed?.all?.filter((item) => item.factor_type === 'totp') ?? listed?.totp ?? []
+      const pending = allTotp.find((item) => item.status === 'unverified')
       if (pending) {
-        setFactors(listed?.totp ?? [])
+        setFactors(allTotp)
         setFactor(pending)
         setMessage('Conclua ou remova a configuração pendente antes de adicionar outro autenticador.')
         return
