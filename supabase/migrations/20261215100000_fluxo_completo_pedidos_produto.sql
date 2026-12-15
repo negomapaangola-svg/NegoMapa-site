@@ -192,6 +192,8 @@ create trigger trg_proteger_pedido_produto
 before insert or update on public.pedidos_produto
 for each row execute function public.proteger_pedido_produto();
 
+revoke all on function public.proteger_pedido_produto() from public, anon, authenticated;
+
 -- Activar notificações em tempo real para o acompanhamento do cliente.
 do $
 begin
