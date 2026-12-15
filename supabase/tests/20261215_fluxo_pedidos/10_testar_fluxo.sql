@@ -231,13 +231,13 @@ RESET ROLE;
 
 SELECT set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000003',false);
 SET ROLE authenticated;
-DO $$
+DO $isolation$
 DECLARE n integer;
 BEGIN
   SELECT count(*) INTO n FROM public.pedidos_produto
   WHERE cliente_id = '10000000-0000-0000-0000-000000000001';
   IF n <> 0 THEN RAISE EXCEPTION 'Um terceiro utilizador conseguiu ler pedido alheio.'; END IF;
-END $$;
+END $isolation$;
 RESET ROLE;
 
 SELECT 'PASS: totais autoritativos, empresa derivada, estado inicial, transições, stock e isolamento RLS' AS resultado;
