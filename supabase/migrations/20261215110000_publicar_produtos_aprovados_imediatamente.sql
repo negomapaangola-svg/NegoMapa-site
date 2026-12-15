@@ -8,7 +8,7 @@ create or replace function public.produtos_proteger_estado()
 returns trigger
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 declare
   total_imagens integer;
