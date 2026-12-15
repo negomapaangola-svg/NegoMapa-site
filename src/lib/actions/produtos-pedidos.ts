@@ -231,7 +231,7 @@ export async function actualizarEstadoPedidoProduto(pedidoId: string, estado: st
     if (pedido.estado === 'pronto') return pedido.modo_recebimento === 'levantamento' && proximo === 'entregue'
     return true
   })
-  if (!transicoesDisponiveis.includes(estado)) return { success: false, error: 'Esta alteração de estado não é permitida para o modo de recebimento escolhido.'
+  if (!transicoesDisponiveis.includes(estado)) return { success: false, error: 'Esta alteração de estado não é permitida para o modo de recebimento escolhido.' }
 
   const { error } = await supabase.from('pedidos_produto')
     .update({ estado, actualizado_em: new Date().toISOString() })
