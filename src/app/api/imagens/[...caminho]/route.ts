@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
+import { limitarPorRede, respostaRateLimit } from '@/lib/rate-limit'
 
 export const runtime = 'nodejs'
 
@@ -35,9 +36,13 @@ function imageResponse(image: Blob, isOwner: boolean) {
 }
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ caminho: string[] }> },
 ) {
+  const limite = await limitarPorRede(request.headers, 'api-imagens', 120, 60, 60)
+  if (limite.status === 'unavailable') return respostaRateLimit(limite.retryAfterSeconds, true)
+  if (limite.status === 'limited') return respostaRateLimit(limite.retryAfterSeconds)
+
   const { caminho } = await params
   if (!Array.isArray(caminho) || ![3, 4].includes(caminho.length)) {
     return new NextResponse('Not found', { status: 404 })

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { obterLocalizacaoCliente } from '@/lib/actions/perfil-pessoal'
 import { ordenarPorLocalizacaoAdministrativa } from '@/lib/localizacao/ordenar-resultados'
+import { limitarPorRede, respostaRateLimit } from '@/lib/rate-limit'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,6 +20,10 @@ function filtroComCategoria(campos: string[], padrao: string, categoriaIds: stri
 }
 
 export async function GET(request: Request) {
+  const limite = await limitarPorRede(request.headers, 'api-pesquisa', 60, 60, 60)
+  if (limite.status === 'unavailable') return respostaRateLimit(limite.retryAfterSeconds, true)
+  if (limite.status === 'limited') return respostaRateLimit(limite.retryAfterSeconds)
+
   const termo = prepararTermo(new URL(request.url).searchParams.get('q') ?? '')
   if (termo.length < 2) return NextResponse.json({ empresas: [], profissionais: [], servicos: [], vagas: [] })
 

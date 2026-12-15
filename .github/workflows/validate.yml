@@ -6,11 +6,13 @@ on:
       - main
       - feat/fluxo-contas-fase1
       - feat/pedidos-mudanca-tipo-conta-fase4
+      - security/fase-1-mfa
   workflow_dispatch:
   push:
     branches:
       - feat/fluxo-contas-fase1
       - feat/pedidos-mudanca-tipo-conta-fase4
+      - security/fase-2-rate-limit
 
 permissions:
   contents: read
@@ -127,3 +129,84 @@ jobs:
             echo 'Um ou mais testes de regressão falharam.'
             exit 1
           fi
+
+  admin-aal2-authorization-test:
+    name: PostgreSQL descartável — autorização administrativa AAL2
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: negomapa_aal2_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d negomapa_aal2_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Test admin role and AAL2 authorization
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: '5432'
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGDATABASE: negomapa_aal2_test
+        run: |
+          set -euo pipefail
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/fase1_admin_aal2_setup.sql -f supabase/migrations/20261215120000_exigir_aal2_autorizacao_admin.sql -f supabase/tests/fase1_admin_aal2.sql
+
+  server-rate-limit-test:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.ref == 'security/fase-2-rate-limit' }}
+    name: PostgreSQL descartável — rate limiting
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: negomapa_rate_limit_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d negomapa_rate_limit_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Test atomic rate limiting and privileges
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: '5432'
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGDATABASE: negomapa_rate_limit_test
+        run: |
+          set -euo pipefail
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/fase2_rate_limit_setup.sql -f supabase/migrations/20261215130000_rate_limiting_servidor.sql -f supabase/tests/fase2_rate_limit.sql
+          seq 1 20 | xargs -P 10 -I{} psql -v ON_ERROR_STOP=1 -Atqc "SELECT allowed FROM public.consumir_limite_pedido('concorrencia', 'mesma-chave', 'test-hmac-secret-32-bytes-minimum', 5, 60, 30)" > /tmp/rate-limit-concurrency.txt
+          allowed_count="$(grep -c '^t' /tmp/rate-limit-concurrency.txt || true)"
+          test "$allowed_count" -eq 5
+

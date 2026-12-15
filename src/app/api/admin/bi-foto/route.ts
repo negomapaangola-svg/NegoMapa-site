@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
+import { consumirLimite, respostaRateLimit } from '@/lib/rate-limit'
 
 /**
  * Foto do BI de um profissional pendente, entregue por streaming ao administrador.
@@ -75,6 +76,17 @@ export async function POST(request: Request): Promise<Response> {
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) return semConteudo(401)
+
+  // Limite por conta administrativa: evita extração automatizada de documentos privados.
+  const limite = await consumirLimite({
+    scope: 'admin-bi-documento',
+    identifier: user.id,
+    limit: 20,
+    windowSeconds: 60,
+    blockSeconds: 300,
+  })
+  if (limite.status === 'unavailable') return respostaRateLimit(limite.retryAfterSeconds, true)
+  if (limite.status === 'limited') return respostaRateLimit(limite.retryAfterSeconds)
 
   // 3b. Cliente de serviço configurado? Verifica-se ANTES da RPC, para não registar
   //     auditoria de um pedido que não pode ser entregue.

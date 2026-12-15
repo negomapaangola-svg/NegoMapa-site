@@ -75,7 +75,10 @@ export default async function AdminDashboardPage() {
               <h1 className="mt-2 text-3xl font-bold tracking-tight text-ink dark:text-cream sm:text-4xl">Painel administrativo</h1>
               <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Estado da plataforma, tarefas prioritárias e acesso aos registos.</p>
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Indicadores actualizados na consulta</p>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link href="/auth/mfa/setup" className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:border-orange-600 hover:text-orange-700 dark:border-slate-600 dark:text-slate-200 dark:hover:text-orange-300">Gerir MFA</Link>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Indicadores actualizados na consulta</p>
+            </div>
           </header>
 
           <Section title="Estado prioritário" description="As pendências e mensagens que exigem atenção.">
