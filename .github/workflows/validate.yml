@@ -137,7 +137,9 @@ jobs:
           PGDATABASE: negomapa_test
         run: |
           set -euo pipefail
-          psql -v ON_ERROR_STOP=1 \
+          createdb -h 127.0.0.1 -p 5432 -U postgres negomapa_pedidos_test
+          PGDATABASE=negomapa_pedidos_test psql -v ON_ERROR_STOP=1 \
             -f supabase/tests/20261215_fluxo_pedidos/00_schema_minimo.sql \
             -f supabase/migrations/20261215100000_fluxo_completo_pedidos_produto.sql \
+            -f supabase/migrations/20261215110000_publicar_produtos_aprovados_imediatamente.sql \
             -f supabase/tests/20261215_fluxo_pedidos/10_testar_fluxo.sql
