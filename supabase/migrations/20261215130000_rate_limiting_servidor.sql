@@ -19,8 +19,8 @@ CREATE INDEX IF NOT EXISTS rate_limit_buckets_updated_at_idx
 ALTER TABLE private.rate_limit_buckets ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON SCHEMA private FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON TABLE private.rate_limit_buckets FROM PUBLIC, anon, authenticated;
-GRANT USAGE ON SCHEMA private TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE private.rate_limit_buckets TO service_role;
+REVOKE ALL ON SCHEMA private FROM service_role;
+REVOKE ALL ON TABLE private.rate_limit_buckets FROM service_role;
 
 CREATE OR REPLACE FUNCTION public.consumir_limite_pedido(
   p_scope text,
