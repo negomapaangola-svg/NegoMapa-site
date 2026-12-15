@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation'
 import { getUser } from '@/lib/auth'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { avaliarPedidoProduto } from '@/lib/actions/pedidos-produtos'
+import { OrderStatusRealtime } from './OrderStatusRealtime'
 import { MainLayout } from '@/components/layout/MainLayout'
 
 const passos = ['enviado','aceite','a_preparar','a_caminho','entregue']
@@ -13,19 +14,20 @@ export default async function PedidoProdutoConfirmadoPage({ params }: { params: 
   const user = await getUser()
   if (!user) redirect('/login')
   const supabase = await createSupabaseServerClient()
-  const { data: p } = await supabase.from('pedidos_produto').select('*,produto:produtos(titulo,slug),empresa:companies(name,whatsapp)').eq('id',id).eq('cliente_id',user.id).maybeSingle()
+  const { data: p } = await supabase.from('pedidos_produto').select('*,produto:produtos(titulo,slug)').eq('id',id).eq('cliente_id',user.id).maybeSingle()
   if (!p) notFound()
   const produto = Array.isArray(p.produto)?p.produto[0]:p.produto
-  const empresa = Array.isArray(p.empresa)?p.empresa[0]:p.empresa
+  const { data: empresa } = await supabase.from('produtos_publicos').select('empresa_nome,empresa_whatsapp,empresa_bairro,provincia,municipio').eq('id',p.produto_id).maybeSingle()
+  const mapa = [empresa?.empresa_bairro, empresa?.municipio, empresa?.provincia].filter(Boolean).join(', ')
   const indice = passos.indexOf(p.estado)
   return <MainLayout><section className="min-h-screen bg-cream px-4 py-8 dark:bg-navy-dark"><div className="mx-auto max-w-2xl text-center">
     <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-green-100 text-5xl text-green-700">✓</div>
     <h1 className="mt-4 text-3xl font-bold text-ink dark:text-cream">{p.estado==='entregue'?'Pedido Entregue!':'Pedido Confirmado!'}</h1>
-    <p className="mt-2 font-semibold">{p.numero_pedido}</p>
+    <p className="mt-2 font-semibold">{p.numero_pedido}</p><OrderStatusRealtime pedidoId={p.id}/>
     <div className="mt-6 rounded-2xl bg-white p-5 text-left dark:bg-neutral-800"><p className="font-bold">{produto?.titulo}</p><p>Quantidade: {p.quantidade}</p><p className="mt-2 text-xl font-bold">{new Intl.NumberFormat('pt-AO').format(Number(p.total))} Kz</p><p className="mt-2 text-sm">Estado actual: {rotulos[p.estado] ?? p.estado}</p></div>
     <ol className="my-7 grid grid-cols-5 gap-1 text-xs">{passos.map((s,i)=><li key={s} className={'rounded-lg p-2 '+(indice>=i?'bg-green-100 text-green-800':'bg-neutral-100 text-neutral-500 dark:bg-neutral-800')}>{rotulos[s]}</li>)}</ol>
     {p.estado==='entregue' ? <form action={avaliarPedidoProduto} className="space-y-3 rounded-2xl bg-white p-5 text-left dark:bg-neutral-800"><input type="hidden" name="pedido_id" value={p.id}/><h2 className="text-center text-xl font-bold">Avaliar a loja</h2><label className="block text-sm font-semibold" htmlFor="nota">Classificação (1 a 5 estrelas)</label><select id="nota" name="nota" className="w-full rounded-lg border p-3 text-2xl" defaultValue="5"><option value="5">★★★★★</option><option value="4">★★★★☆</option><option value="3">★★★☆☆</option><option value="2">★★☆☆☆</option><option value="1">★☆☆☆☆</option></select><textarea name="comentario" maxLength={1000} rows={3} placeholder="Deixe um comentário (opcional)" className="w-full rounded-lg border p-3"/><button className="w-full rounded-xl bg-orange-500 p-3 font-bold text-ink">Enviar avaliação</button></form> : null}
-    <div className="mt-6 grid grid-cols-2 gap-3"><a href={'https://wa.me/'+String(empresa?.whatsapp??'').replace(/\D/g,'')} target="_blank" rel="noreferrer" className="rounded-xl bg-green-600 p-3 font-bold text-white">WhatsApp</a><Link href="/pedidos/produtos" className="rounded-xl bg-orange-500 p-3 font-bold text-ink">Meus Pedidos</Link></div>
+    <div className="mt-6 grid grid-cols-3 gap-2"><a href={'https://wa.me/'+String(empresa?.empresa_whatsapp??'').replace(/\D/g,'')} target="_blank" rel="noreferrer" className="rounded-xl bg-green-600 p-3 text-sm font-bold text-white">WhatsApp</a><a href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(mapa)} target="_blank" rel="noreferrer" className="rounded-xl border border-card-border bg-white p-3 text-sm font-bold dark:bg-neutral-800">Ver no mapa</a><Link href="/pedidos/produtos" className="rounded-xl bg-orange-500 p-3 text-sm font-bold text-ink">Meus Pedidos</Link></div>
     <Link href={produto?.slug?'/produto/'+produto.slug:'/descobrir?tipo=produtos'} className="mt-4 inline-block text-sm font-semibold text-orange-600 underline">Comprar novamente</Link>
   </div></section></MainLayout>
 }
