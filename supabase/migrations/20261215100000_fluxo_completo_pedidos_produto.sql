@@ -182,6 +182,19 @@ begin
     end if;
   end if;
 
+  if old.estado = 'aceite' and new.estado = 'cancelado' then
+    update public.produtos
+      set quantidade_stock = case
+        when quantidade_stock is null then null
+        else quantidade_stock + old.quantidade
+      end,
+      disponibilidade = case
+        when disponibilidade = 'esgotado' then 'disponivel_hoje'
+        else disponibilidade
+      end
+    where id = old.produto_id;
+  end if;
+
   new.actualizado_em := now();
   return new;
 end;
