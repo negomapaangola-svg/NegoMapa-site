@@ -19,12 +19,12 @@ SET ROLE authenticated;
 SELECT public.publicar_produto_imediatamente('60000000-0000-0000-0000-000000000006');
 RESET ROLE;
 
-DO $
+DO $publish$
 BEGIN
   IF (SELECT estado_aprovacao FROM public.produtos WHERE id='60000000-0000-0000-0000-000000000006') <> 'aprovado' THEN
     RAISE EXCEPTION 'Empresa aprovada não conseguiu publicar produto com imagem.';
   END IF;
-END $;
+END $publish$;
 
 SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',false);
 SET ROLE authenticated;
