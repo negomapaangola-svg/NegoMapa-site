@@ -90,7 +90,9 @@ begin
     end if;
 
     if v_produto.disponibilidade = 'esgotado'
-       or (v_produto.quantidade_stock is not null and v_produto.quantidade_stock < new.quantidade) then
+       or (v_produto.disponibilidade <> 'por_encomenda'
+           and v_produto.quantidade_stock is not null
+           and v_produto.quantidade_stock < new.quantidade) then
       raise exception 'Stock insuficiente para a quantidade seleccionada.' using errcode = '23514';
     end if;
 
@@ -175,9 +177,13 @@ begin
         else disponibilidade
       end
     where id = old.produto_id
+      and disponibilidade <> 'por_encomenda'
       and (quantidade_stock is null or quantidade_stock >= old.quantidade);
 
-    if not found then
+    if not found and not exists (
+      select 1 from public.produtos
+      where id = old.produto_id and disponibilidade = 'por_encomenda'
+    ) then
       raise exception 'Stock insuficiente para aceitar o pedido.' using errcode = '23514';
     end if;
   end if;
@@ -192,7 +198,8 @@ begin
         when disponibilidade = 'esgotado' then 'disponivel_hoje'
         else disponibilidade
       end
-    where id = old.produto_id;
+    where id = old.produto_id
+      and disponibilidade <> 'por_encomenda';
   end if;
 
   new.actualizado_em := now();

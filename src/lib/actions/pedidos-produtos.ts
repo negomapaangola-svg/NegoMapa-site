@@ -160,7 +160,7 @@ export async function criarPedidoProduto(form: FormData): Promise<void> {
     .eq('id', produtoId).eq('estado_aprovacao', 'aprovado').maybeSingle()
   if (produtoError || !produto) throw new Error('Este produto já não está disponível.')
 
-  if (produto.disponibilidade === 'esgotado' || (produto.quantidade_stock !== null && produto.quantidade_stock < quantidade)) throw new Error('Stock insuficiente.')
+  if (produto.disponibilidade === 'esgotado' || (produto.disponibilidade !== 'por_encomenda' && produto.quantidade_stock !== null && produto.quantidade_stock < quantidade)) throw new Error('Stock insuficiente.')
   if (modo === 'entrega' && produto.faz_entrega !== true) throw new Error('Este produto não tem entrega.')
   if (modo === 'levantamento' && produto.permite_levantamento !== true) throw new Error('Levantamento indisponível.')
 
