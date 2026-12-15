@@ -25,6 +25,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE private.rate_limit_buckets TO serv
 CREATE OR REPLACE FUNCTION public.consumir_limite_pedido(
   p_scope text,
   p_identifier text,
+  p_hash_secret text,
   p_limit integer,
   p_window_seconds integer,
   p_block_seconds integer DEFAULT 60
@@ -47,13 +48,14 @@ DECLARE
 BEGIN
   IF p_scope IS NULL OR length(p_scope) NOT BETWEEN 1 AND 80
      OR p_identifier IS NULL OR length(p_identifier) NOT BETWEEN 1 AND 255
+     OR p_hash_secret IS NULL OR length(p_hash_secret) NOT BETWEEN 32 AND 256
      OR p_limit IS NULL OR p_limit < 1 OR p_limit > 10000
      OR p_window_seconds IS NULL OR p_window_seconds < 1 OR p_window_seconds > 86400
      OR p_block_seconds IS NULL OR p_block_seconds < 1 OR p_block_seconds > 86400 THEN
     RAISE EXCEPTION 'Parâmetros de rate limit inválidos' USING ERRCODE = '22023';
   END IF;
 
-  v_hash := encode(extensions.digest(convert_to(p_scope || ':' || p_identifier, 'UTF8'), 'sha256'), 'hex');
+  v_hash := encode(extensions.hmac(convert_to(p_scope || ':' || p_identifier, 'UTF8'), convert_to(p_hash_secret, 'UTF8'), 'sha256'), 'hex');
 
   -- Serializa pedidos concorrentes para a mesma chave, inclusive a primeira inserção.
   PERFORM pg_advisory_xact_lock(hashtextextended(p_scope || ':' || v_hash, 0));
@@ -112,7 +114,7 @@ BEGIN
 END;
 $function$;
 
-REVOKE ALL ON FUNCTION public.consumir_limite_pedido(text, text, integer, integer, integer) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.consumir_limite_pedido(text, text, text, integer, integer, integer) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.consumir_limite_pedido(text, text, integer, integer, integer) TO service_role;
 
 COMMENT ON TABLE private.rate_limit_buckets IS
