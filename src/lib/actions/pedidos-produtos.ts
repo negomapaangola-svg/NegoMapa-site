@@ -52,6 +52,7 @@ export async function publicarProduto(form: FormData): Promise<void> {
   if (stock !== null && (!Number.isInteger(stock) || stock < 0)) throw new Error('A quantidade em stock deve ser um número inteiro igual ou superior a zero.')
   if (!['disponivel_hoje', 'por_encomenda', 'esgotado'].includes(disponibilidade)) throw new Error('Disponibilidade inválida.')
   if (fazEntrega && (!Number.isFinite(custoEntrega) || custoEntrega < 0)) throw new Error('Indique uma taxa de entrega válida.')
+  if (!fazEntrega && texto(form, 'permite_levantamento') === 'nao') throw new Error('O produto tem de permitir entrega ou levantamento na loja.')
   if (!(file instanceof File) || file.size <= 0 || file.size > 5 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error('Adicione uma foto JPG, PNG ou WebP até 5 MB.')
 
   const { data: categoria } = await supabase.from('categorias').select('id').eq('id', categoriaId).eq('ativo', true).maybeSingle()
