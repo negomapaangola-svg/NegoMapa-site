@@ -13,6 +13,11 @@ BEGIN
     RAISE EXCEPTION 'service_role precisa de executar a RPC de rate limiting';
   END IF;
 
+  IF has_schema_privilege('service_role', 'private', 'USAGE')
+     OR has_table_privilege('service_role', 'private.rate_limit_buckets', 'SELECT') THEN
+    RAISE EXCEPTION 'service_role não deve aceder directamente à tabela privada de rate limiting';
+  END IF;
+
   SELECT * INTO v_result
     FROM public.consumir_limite_pedido('teste-fase2', 'cliente-a', v_secret, 2, 60, 30);
   IF NOT v_result.allowed OR v_result.remaining <> 1 THEN
