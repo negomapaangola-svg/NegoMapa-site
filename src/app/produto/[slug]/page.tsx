@@ -20,13 +20,29 @@ interface ProdutoRaw {
   entrega: string;
   provincia: string;
   municipio: string | null;
+  preco_promocional: number | null;
+  quantidade_stock: number | null;
+  disponibilidade: string;
+  faz_entrega: boolean;
+  custo_entrega: number | null;
+  tempo_entrega: string | null;
+  bairros_entrega: string[] | null;
+  permite_levantamento: boolean;
+  ponto_referencia: string | null;
+  company_id: string;
+  empresa_nome: string;
+  empresa_bairro: string | null;
+  empresa_whatsapp: string | null;
+  horario_atendimento: string | null;
+  rua: string | null;
+  referencia_localizacao: string | null;
 }
 
 async function obterProduto(slug: string) {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from('produtos_publicos')
-    .select('id, categoria_id, slug, titulo, descricao, preco, preco_tipo, estado_produto, entrega, provincia, municipio')
+    .select('id, categoria_id, slug, titulo, descricao, preco, preco_promocional, preco_tipo, estado_produto, entrega, provincia, municipio, quantidade_stock, disponibilidade, faz_entrega, custo_entrega, tempo_entrega, bairros_entrega, permite_levantamento, ponto_referencia, company_id, empresa_nome, empresa_bairro, empresa_whatsapp, horario_atendimento, rua, referencia_localizacao')
     .eq('slug', slug)
     .maybeSingle();
 
@@ -69,7 +85,10 @@ export default async function ProdutoPage({ params }: { params: Promise<{ slug: 
   if (!produto) notFound();
 
   const localizacao = [produto.provincia, produto.municipio].filter(Boolean).join(', ') || 'Angola';
-  const precoTexto = produto.preco_tipo === 'sob_consulta' ? 'Sob consulta' : `${formatCurrency(produto.preco ?? 0)} Kz`;
+  const precoActual = produto.preco_promocional ?? produto.preco;
+  const precoTexto = produto.preco_tipo === 'sob_consulta' ? 'Sob consulta' : `${formatCurrency(precoActual ?? 0)} Kz`;
+  const whatsapp = produto.empresa_whatsapp?.replace(/\\D/g, '') ?? '';
+  const localizacaoLoja = [produto.rua, produto.empresa_bairro, produto.municipio, produto.provincia].filter(Boolean).join(', ');
 
   return (
     <MainLayout>
@@ -98,15 +117,24 @@ export default async function ProdutoPage({ params }: { params: Promise<{ slug: 
                 {produto.categoria && <span className="inline-flex rounded-full bg-orange-100 px-3 py-1 text-sm font-medium text-orange-700 dark:bg-orange-900/30 dark:text-orange-300">{produto.categoria.nome}</span>}
                 <h1 id="produto-titulo" className="mt-3 text-3xl font-bold text-ink dark:text-cream">{produto.titulo}</h1>
                 <p className="mt-3 text-2xl font-bold text-orange-600 dark:text-orange-400">{precoTexto}</p>
+                {produto.preco_promocional !== null && produto.preco !== null && <p className="text-sm text-neutral-500 line-through">{formatCurrency(produto.preco)} Kz</p>}
+                <p className="mt-3 text-sm font-semibold">{produto.disponibilidade === 'esgotado' ? 'Esgotado' : produto.disponibilidade === 'por_encomenda' ? 'Só por encomenda' : 'Disponível hoje'}{produto.quantidade_stock !== null ? ` · ${produto.quantidade_stock} em stock` : ''}</p>
+                <p className="mt-2 text-sm text-neutral-600 dark:text-cream-text">Loja: {produto.empresa_nome}{produto.empresa_bairro ? ` · ${produto.empresa_bairro}` : ''}</p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Link href={`/produto/${produto.slug}/pedido`} className="rounded-xl bg-orange-500 px-5 py-3 font-bold text-ink">Fazer Pedido</Link>
+                  {whatsapp && <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer" className="rounded-xl border border-green-600 px-5 py-3 font-bold text-green-700 dark:text-green-300">WhatsApp</a>}
+                </div>
                 <dl className="mt-6 space-y-3 text-sm">
                   <div><dt className="font-semibold text-ink dark:text-cream">Localização</dt><dd className="text-neutral-600 dark:text-cream-text">{localizacao}</dd></div>
                   <div><dt className="font-semibold text-ink dark:text-cream">Estado</dt><dd className="text-neutral-600 dark:text-cream-text">{produto.estado_produto === 'novo' ? 'Novo' : 'Usado'}</dd></div>
-                  <div><dt className="font-semibold text-ink dark:text-cream">Entrega</dt><dd className="text-neutral-600 dark:text-cream-text">{rotulosEntrega[produto.entrega] ?? 'A combinar'}</dd></div>
+                  <div><dt className="font-semibold text-ink dark:text-cream">Entrega</dt><dd className="text-neutral-600 dark:text-cream-text">{produto.faz_entrega ? `${rotulosEntrega[produto.entrega] ?? 'Disponível'}${produto.custo_entrega !== null ? ` · ${formatCurrency(produto.custo_entrega)} Kz` : ''}` : 'Não disponível'}</dd></div>
+                  <div><dt className="font-semibold text-ink dark:text-cream">Tempo de entrega</dt><dd className="text-neutral-600 dark:text-cream-text">{produto.tempo_entrega ?? 'A combinar com a loja'}</dd></div>
+                  <div><dt className="font-semibold text-ink dark:text-cream">Levantamento</dt><dd className="text-neutral-600 dark:text-cream-text">{produto.permite_levantamento ? [produto.rua, produto.empresa_bairro, produto.ponto_referencia ?? produto.referencia_localizacao].filter(Boolean).join(' · ') || 'Confirmar endereço com a loja' : 'Não disponível'}</dd></div>
+                  {produto.horario_atendimento && <div><dt className="font-semibold text-ink dark:text-cream">Horário da loja</dt><dd className="text-neutral-600 dark:text-cream-text">{produto.horario_atendimento}</dd></div>}
+                  {localizacaoLoja && <div><dt className="font-semibold text-ink dark:text-cream">Localização</dt><dd className="text-neutral-600 dark:text-cream-text">{localizacaoLoja}</dd><dd><a className="font-semibold text-orange-600 underline" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(localizacaoLoja)}`} target="_blank" rel="noreferrer">Como chegar</a></dd></div>}
                 </dl>
                 {produto.descricao && <div className="mt-6"><h2 className="text-lg font-semibold text-ink dark:text-cream">Descrição</h2><p className="mt-2 whitespace-pre-wrap text-neutral-700 dark:text-neutral-300">{produto.descricao}</p></div>}
-                <p className="mt-8 rounded-xl border border-card-border bg-white/70 p-4 text-sm text-neutral-600 dark:bg-neutral-800/70 dark:text-cream-text">
-                  Os contactos privados do anunciante não são disponibilizados nesta ficha pública.
-                </p>
+
               </div>
             </div>
           </Card>
