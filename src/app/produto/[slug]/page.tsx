@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/Card';
 import { createSupabaseServerClient } from '@/lib/supabase-server';
 import { formatCurrency } from '@/lib/utils';
 import { IMAGENS } from '@/lib/imagens';
+import { PedidoProdutoForm } from './_components/PedidoProdutoForm';
 
 interface ProdutoRaw {
   id: string;
@@ -15,7 +16,13 @@ interface ProdutoRaw {
   titulo: string;
   descricao: string | null;
   preco: number | null;
+  preco_promocional: number | null;
   preco_tipo: string;
+  quantidade_stock: number | null;
+  disponibilidade: string | null;
+  faz_entrega: boolean;
+  custo_entrega: number | null;
+  permite_levantamento: boolean;
   estado_produto: string;
   entrega: string;
   provincia: string;
@@ -26,7 +33,7 @@ async function obterProduto(slug: string) {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from('produtos_publicos')
-    .select('id, categoria_id, slug, titulo, descricao, preco, preco_tipo, estado_produto, entrega, provincia, municipio')
+    .select('id, categoria_id, slug, titulo, descricao, preco, preco_promocional, preco_tipo, quantidade_stock, disponibilidade, faz_entrega, custo_entrega, permite_levantamento, estado_produto, entrega, provincia, municipio')
     .eq('slug', slug)
     .maybeSingle();
 
@@ -69,7 +76,9 @@ export default async function ProdutoPage({ params }: { params: Promise<{ slug: 
   if (!produto) notFound();
 
   const localizacao = [produto.provincia, produto.municipio].filter(Boolean).join(', ') || 'Angola';
-  const precoTexto = produto.preco_tipo === 'sob_consulta' ? 'Sob consulta' : `${formatCurrency(produto.preco ?? 0)} Kz`;
+  const precoActual = produto.preco_promocional ?? produto.preco;
+  const precoTexto = produto.preco_tipo === 'sob_consulta' ? 'Sob consulta' : `${formatCurrency(precoActual ?? 0)} Kz`;
+  const esgotado = produto.disponibilidade === 'indisponivel' || (produto.quantidade_stock !== null && produto.quantidade_stock <= 0);
 
   return (
     <MainLayout>
@@ -98,17 +107,26 @@ export default async function ProdutoPage({ params }: { params: Promise<{ slug: 
                 {produto.categoria && <span className="inline-flex rounded-full bg-orange-100 px-3 py-1 text-sm font-medium text-orange-700 dark:bg-orange-900/30 dark:text-orange-300">{produto.categoria.nome}</span>}
                 <h1 id="produto-titulo" className="mt-3 text-3xl font-bold text-ink dark:text-cream">{produto.titulo}</h1>
                 <p className="mt-3 text-2xl font-bold text-orange-600 dark:text-orange-400">{precoTexto}</p>
+                {produto.preco_promocional !== null && produto.preco !== null && <p className="text-sm text-neutral-500 line-through">{formatCurrency(produto.preco)} Kz</p>}
                 <dl className="mt-6 space-y-3 text-sm">
                   <div><dt className="font-semibold text-ink dark:text-cream">Localização</dt><dd className="text-neutral-600 dark:text-cream-text">{localizacao}</dd></div>
                   <div><dt className="font-semibold text-ink dark:text-cream">Estado</dt><dd className="text-neutral-600 dark:text-cream-text">{produto.estado_produto === 'novo' ? 'Novo' : 'Usado'}</dd></div>
                   <div><dt className="font-semibold text-ink dark:text-cream">Entrega</dt><dd className="text-neutral-600 dark:text-cream-text">{rotulosEntrega[produto.entrega] ?? 'A combinar'}</dd></div>
+                  <div><dt className="font-semibold text-ink dark:text-cream">Stock</dt><dd className="text-neutral-600 dark:text-cream-text">{produto.quantidade_stock === null ? 'A confirmar' : produto.quantidade_stock > 0 ? `${produto.quantidade_stock} disponível(is)` : 'Sem stock'}</dd></div>
                 </dl>
                 {produto.descricao && <div className="mt-6"><h2 className="text-lg font-semibold text-ink dark:text-cream">Descrição</h2><p className="mt-2 whitespace-pre-wrap text-neutral-700 dark:text-neutral-300">{produto.descricao}</p></div>}
                 <p className="mt-8 rounded-xl border border-card-border bg-white/70 p-4 text-sm text-neutral-600 dark:bg-neutral-800/70 dark:text-cream-text">
-                  Os contactos privados do anunciante não são disponibilizados nesta ficha pública.
+                  O pedido não representa pagamento imediato. A empresa confirma a disponibilidade, a entrega e o valor final.
                 </p>
               </div>
             </div>
+            {esgotado ? (
+              <p className="mt-8 rounded-xl bg-neutral-100 p-4 text-sm text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">Este produto está temporariamente indisponível.</p>
+            ) : produto.preco_tipo === 'fixo' ? (
+              <PedidoProdutoForm produtoId={produto.id} titulo={produto.titulo} stock={produto.quantidade_stock} fazEntrega={produto.faz_entrega} permiteLevantamento={produto.permite_levantamento} custoEntrega={produto.custo_entrega} />
+            ) : (
+              <p className="mt-8 rounded-xl border border-orange-200 bg-orange-50 p-4 text-sm text-orange-900 dark:border-orange-900 dark:bg-orange-950/30 dark:text-orange-200">Preço sob consulta: contacte a empresa para confirmar o valor e a disponibilidade antes de formalizar o pedido.</p>
+            )}
           </Card>
         </div>
       </section>
