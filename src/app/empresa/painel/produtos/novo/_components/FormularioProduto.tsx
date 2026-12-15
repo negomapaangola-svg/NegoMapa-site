@@ -1,6 +1,7 @@
 'use client'
 
 import * as React from 'react'
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/Button'
 import { PROVINCIAS_ANGOLA } from '@/lib/listas-selecao'
@@ -20,13 +21,9 @@ export function FormularioProduto({ empresaId, provinciaInicial, municipioInicia
   const [precoTipo, setPrecoTipo] = React.useState('fixo')
   const [fazEntrega, setFazEntrega] = React.useState(false)
   const [ficheiros, setFicheiros] = React.useState<File[]>([])
-  const [previews, setPreviews] = React.useState<string[]>([])
+  const previews = React.useMemo(() => ficheiros.map(file => URL.createObjectURL(file)), [ficheiros])
 
-  React.useEffect(() => {
-    const urls = ficheiros.map(file => URL.createObjectURL(file))
-    setPreviews(urls)
-    return () => urls.forEach(URL.revokeObjectURL)
-  }, [ficheiros])
+  React.useEffect(() => () => previews.forEach(URL.revokeObjectURL), [previews])
 
   function submeter(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -65,7 +62,7 @@ export function FormularioProduto({ empresaId, provinciaInicial, municipioInicia
           <span className="mt-1 text-xs text-neutral-500">A primeira imagem será a fotografia principal.</span>
           <input name="ficheiros_visuais" type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={escolherImagens} className="sr-only" />
         </label>
-        {previews.length > 0 && <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">{previews.map((url, i) => <div key={url} className="relative aspect-square overflow-hidden rounded-xl border border-card-border"><img src={url} alt={`Pré-visualização ${i + 1}`} className="h-full w-full object-cover" /><span className="absolute bottom-1 left-1 rounded bg-black/70 px-1.5 py-0.5 text-[10px] text-white">{i === 0 ? 'Principal' : i + 1}</span></div>)}</div>}
+        {previews.length > 0 && <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">{previews.map((url, i) => <div key={url} className="relative aspect-square overflow-hidden rounded-xl border border-card-border"><Image src={url} alt={`Pré-visualização ${i + 1}`} width={200} height={200} unoptimized className="h-full w-full object-cover" /><span className="absolute bottom-1 left-1 rounded bg-black/70 px-1.5 py-0.5 text-[10px] text-white">{i === 0 ? 'Principal' : i + 1}</span></div>)}</div>}
       </section>
 
       <section className="grid gap-5 sm:grid-cols-2">
