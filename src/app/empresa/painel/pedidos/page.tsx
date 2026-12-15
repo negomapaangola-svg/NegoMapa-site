@@ -15,9 +15,11 @@ export default async function PedidosEmpresaPage({ searchParams }: { searchParam
   const supabase = await createSupabaseServerClient()
   let query = supabase.from('pedidos_produto').select('id,numero_pedido,nome_cliente,telefone,quantidade,modo_recebimento,total,estado,criado_em,produto:produtos(titulo)').eq('empresa_id', company.id).order('criado_em', { ascending:false })
   if (estado && Object.keys(rotulos).includes(estado)) query = query.eq('estado', estado)
+  const hojeLuanda = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Luanda', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
+  const inicioHoje = new Date(hojeLuanda + 'T00:00:00+01:00').toISOString()
   const [{ data: pedidos, error }, { data: todosHoje }] = await Promise.all([
     query,
-    supabase.from('pedidos_produto').select('total,criado_em').eq('empresa_id', company.id).gte('criado_em', new Date(new Date().setHours(0,0,0,0)).toISOString())
+    supabase.from('pedidos_produto').select('total,criado_em').eq('empresa_id', company.id).gte('criado_em', inicioHoje)
   ])
   const totalHoje = (todosHoje ?? []).reduce((s,p) => s + Number(p.total), 0)
   return <MainLayout><section className="min-h-screen bg-cream px-4 py-8 dark:bg-navy-dark"><div className="mx-auto max-w-4xl"><OrdersRealtimeRefresh empresaId={company.id}/>
