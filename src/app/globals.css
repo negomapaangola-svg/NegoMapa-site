@@ -326,3 +326,52 @@ pre {
 :root.dark[data-account-role='cliente'] .account-role-accent { color: #7dd3fc; }
 :root.dark[data-account-role='profissional'] .account-role-accent { color: #5eead4; }
 :root.dark[data-account-role='empresa'] .account-role-accent { color: #fcd34d; }
+
+
+/* Notificações globais acessíveis, não bloqueantes e com estética liquid glass. */
+.toast-viewport {
+  position: fixed;
+  z-index: 200;
+  top: max(1rem, env(safe-area-inset-top));
+  right: max(1rem, env(safe-area-inset-right));
+  display: flex;
+  width: min(24rem, calc(100vw - 2rem));
+  flex-direction: column;
+  gap: 0.75rem;
+  pointer-events: none;
+}
+.toast-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.95rem 1rem;
+  border: 1px solid rgba(255,255,255,.38);
+  border-radius: 1rem;
+  background: rgba(255,255,255,.88);
+  color: #10222e;
+  box-shadow: 0 12px 36px rgba(15,23,42,.18);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  pointer-events: auto;
+  animation: toast-enter 180ms ease-out both;
+}
+.dark .toast-card { background: rgba(15,31,46,.92); color: #f8fafc; border-color: rgba(148,163,184,.24); }
+.toast-success .toast-icon { color: #15803d; background: #dcfce7; }
+.toast-error .toast-icon { color: #b91c1c; background: #fee2e2; }
+.toast-info .toast-icon { color: #075985; background: #e0f2fe; }
+.dark .toast-success .toast-icon { color: #86efac; background: rgba(22,101,52,.35); }
+.dark .toast-error .toast-icon { color: #fca5a5; background: rgba(153,27,27,.35); }
+.dark .toast-info .toast-icon { color: #7dd3fc; background: rgba(7,89,133,.35); }
+.toast-icon { display: grid; width: 1.65rem; height: 1.65rem; flex: 0 0 auto; place-items: center; border-radius: 999px; font-weight: 800; }
+.toast-copy { min-width: 0; flex: 1; }
+.toast-title { font-size: .875rem; font-weight: 700; line-height: 1.35; }
+.toast-description { margin-top: .2rem; color: #475569; font-size: .8rem; line-height: 1.4; overflow-wrap: anywhere; }
+.dark .toast-description { color: #cbd5e1; }
+.toast-dismiss { display: grid; width: 1.75rem; height: 1.75rem; flex: 0 0 auto; place-items: center; border-radius: .5rem; color: inherit; font-size: 1.25rem; line-height: 1; opacity: .7; }
+.toast-dismiss:hover { background: rgba(148,163,184,.18); opacity: 1; }
+.toast-dismiss:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+@keyframes toast-enter { from { opacity: 0; transform: translateY(-.4rem); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 480px) {
+  .toast-viewport { left: max(.75rem, env(safe-area-inset-left)); right: max(.75rem, env(safe-area-inset-right)); width: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .toast-card { animation: none; } }

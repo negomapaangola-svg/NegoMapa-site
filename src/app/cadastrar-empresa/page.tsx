@@ -10,6 +10,7 @@ import { MultiStepForm } from "@/components/forms/multi-step/MultiStepForm"
 import { buildEtapas, dadosVazios, type CategoriaOpcao, type DadosEmpresa } from "./_components/etapas"
 import { criarEmpresaPendente, verificarPodeCriarEmpresa } from "@/lib/actions/conversao-conta"
 import { escolherTipoConta } from "@/lib/actions/perfil-pessoal"
+import { useToast } from "@/components/ui/ToastProvider"
 
 // Limites e tipos dos ficheiros (alinhados com src/lib/actions/upload.ts)
 const LOGOTIPO = {
@@ -53,6 +54,15 @@ export default function CadastrarEmpresaPage() {
   const [accountError, setAccountError] = React.useState<string | null>(null)
   const [accountStatus, setAccountStatus] = React.useState<"idle" | "submitting">("idle")
   const [pendingEmail, setPendingEmail] = React.useState<string | null>(null)
+  const { toast } = useToast()
+
+  React.useEffect(() => {
+    if (accountError) toast({ type: "error", title: "Não foi possível criar a conta", description: accountError })
+  }, [accountError, toast])
+
+  React.useEffect(() => {
+    if (submitError) toast({ type: "error", title: "Não foi possível concluir o cadastro", description: submitError })
+  }, [submitError, toast])
 
   // Um cadastro empresarial começa sempre por uma conta cliente activa.
   // A escolha inicial é feita no servidor e nunca atribui o tipo empresa.

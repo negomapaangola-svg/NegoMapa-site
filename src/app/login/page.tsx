@@ -7,6 +7,7 @@ import Link from "next/link"
 import { loginAction } from "@/lib/actions/login"
 import { redirectSeguro } from "@/lib/redirect-seguro"
 import { createBrowserSupabaseClient } from "@/lib/supabase-browser"
+import { useToast } from '@/components/ui/ToastProvider'
 
 function GoogleIcon() {
   return (
@@ -71,6 +72,21 @@ function LoginForm() {
   const [error, setError] = React.useState<string | null>(null)
   const [isLoading, setIsLoading] = React.useState(false)
   const [isGoogleLoading, setIsGoogleLoading] = React.useState(false)
+  const { toast } = useToast()
+
+  React.useEffect(() => {
+    if (error) toast({ type: 'error', title: 'Não foi possível entrar', description: error })
+  }, [error, toast])
+
+  React.useEffect(() => {
+    if (searchParams.get('erro') === 'conta-desactivada') {
+      toast({ type: 'error', title: 'Conta desactivada', description: 'Pode reativá-la na sua área de conta.' })
+    } else if (searchParams.get('erro') === 'confirmacao') {
+      toast({ type: 'error', title: 'Falha na confirmação', description: 'Não foi possível confirmar o seu email. Tente novamente.' })
+    } else if (searchParams.get('mensagem') === 'senha-atualizada') {
+      toast({ type: 'success', title: 'Palavra-passe actualizada', description: 'Entre com a nova palavra-passe.' })
+    }
+  }, [searchParams, toast])
   const searchParams = useSearchParams()
   const rawRedirectTo = searchParams.get("redirectTo")
   const redirectTo = redirectSeguro(rawRedirectTo)
@@ -135,30 +151,6 @@ function LoginForm() {
       <p className="text-center text-neutral-600 dark:text-cream-text mb-6">
         Bem-vindo de volta ao NegóMapa.
       </p>
-
-      {searchParams.get("erro") === "conta-desactivada" && !error && (
-        <div role="alert" className="mb-4 rounded-[4px] bg-amber-100 p-3 text-sm text-amber-900 dark:bg-amber-900 dark:text-amber-100">
-          A sua conta está desativada. Pode reativá-la na sua área de conta.
-        </div>
-      )}
-
-      {searchParams.get("erro") === "confirmacao" && !error && (
-        <div className="mb-4 p-3 bg-red-100 dark:bg-red-100 text-red-800 dark:text-red-200 rounded-[4px] text-sm">
-          Não foi possível confirmar o seu email. Tente novamente ou crie a conta de novo.
-        </div>
-      )}
-
-      {searchParams.get("mensagem") === "senha-atualizada" && !error && (
-        <div className="mb-4 rounded-[4px] bg-green-100 p-3 text-sm text-green-800 dark:bg-green-900 dark:text-green-100">
-          A sua senha foi atualizada com sucesso. Entre com a nova senha.
-        </div>
-      )}
-
-      {error && (
-        <div className="mb-4 p-3 bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 rounded-[4px] text-sm">
-          {error}
-        </div>
-      )}
 
       <form
         onSubmit={handleSubmit}

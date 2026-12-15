@@ -4,20 +4,29 @@ import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/Button'
 import { aprovarEmpresa, rejeitarEmpresa, suspenderEmpresa } from '@/lib/actions/empresas'
 import { eliminarConteudoAdmin } from '@/lib/actions/admin-eliminacao'
+import { useToast } from '@/components/ui/ToastProvider'
 
 type Props = { empresaId: string; isApproved: boolean }
 
 export function EmpresaAdminActions({ empresaId, isApproved }: Props) {
   const router = useRouter()
+  const { toast } = useToast()
   const [pending, startTransition] = React.useTransition()
   const [eliminado, setEliminado] = React.useState(false)
-  const [feedback, setFeedback] = React.useState<{ success: boolean; text: string } | null>(null)
 
   function run(action: (id: string) => Promise<{ success: boolean; error?: string }>) {
     startTransition(async () => {
-      const result = await action(empresaId)
-      setFeedback({ success: result.success, text: result.success ? 'Alteração guardada.' : result.error || 'Não foi possível concluir a acção.' })
-      if (result.success) router.refresh()
+      try {
+        const result = await action(empresaId)
+        if (result.success) {
+          toast({ type: 'success', title: 'Alteração guardada', description: 'A lista será actualizada.' })
+          router.refresh()
+        } else {
+          toast({ type: 'error', title: 'Não foi possível concluir', description: result.error || 'Tente novamente.' })
+        }
+      } catch {
+        toast({ type: 'error', title: 'Erro inesperado', description: 'Não foi possível concluir a acção. Tente novamente.' })
+      }
     })
   }
 
@@ -25,26 +34,39 @@ export function EmpresaAdminActions({ empresaId, isApproved }: Props) {
     const motivo = window.prompt('Indique o motivo da rejeição (mínimo 10 caracteres):')
     if (motivo === null) return
     if (motivo.trim().length < 10) {
-      setFeedback({ success: false, text: 'O motivo deve ter pelo menos 10 caracteres.' })
+      toast({ type: 'error', title: 'Motivo demasiado curto', description: 'O motivo deve ter pelo menos 10 caracteres.' })
       return
     }
     startTransition(async () => {
-      const result = await rejeitarEmpresa(empresaId, motivo)
-      setFeedback({ success: result.success, text: result.success ? 'Empresa rejeitada.' : result.error || 'Não foi possível rejeitar a empresa.' })
-      if (result.success) router.refresh()
+      try {
+        const result = await rejeitarEmpresa(empresaId, motivo)
+        if (result.success) {
+          toast({ type: 'success', title: 'Empresa rejeitada' })
+          router.refresh()
+        } else {
+          toast({ type: 'error', title: 'Não foi possível rejeitar', description: result.error || 'Tente novamente.' })
+        }
+      } catch {
+        toast({ type: 'error', title: 'Erro inesperado', description: 'Não foi possível rejeitar a empresa.' })
+      }
     })
   }
 
   function eliminar() {
     if (!window.confirm('Tem certeza? Esta ação não pode ser revertida.')) return
     startTransition(async () => {
-      const result = await eliminarConteudoAdmin('empresa', empresaId)
-      if (result.success) {
-        setEliminado(true)
-        router.refresh()
-        return
+      try {
+        const result = await eliminarConteudoAdmin('empresa', empresaId)
+        if (result.success) {
+          setEliminado(true)
+          toast({ type: 'success', title: 'Empresa eliminada' })
+          router.refresh()
+          return
+        }
+        toast({ type: 'error', title: 'Não foi possível eliminar', description: result.error || 'Tente novamente.' })
+      } catch {
+        toast({ type: 'error', title: 'Erro inesperado', description: 'Não foi possível eliminar a empresa.' })
       }
-      setFeedback({ success: false, text: result.error || 'Não foi possível eliminar a empresa.' })
     })
   }
 
@@ -66,11 +88,6 @@ export function EmpresaAdminActions({ empresaId, isApproved }: Props) {
       <Button variant="destructive" size="sm" disabled={pending} onClick={eliminar} className="min-h-10 w-full sm:w-auto">
         {pending ? 'A eliminar…' : 'Eliminar'}
       </Button>
-      {feedback ? (
-        <p role={feedback.success ? 'status' : 'alert'} className={feedback.success ? 'text-xs font-medium text-green-700 dark:text-green-400' : 'text-xs font-medium text-red-700 dark:text-red-400'}>
-          {feedback.text}
-        </p>
-      ) : null}
     </div>
   )
 }
