@@ -33,7 +33,6 @@ CREATE OR REPLACE FUNCTION public.is_admin() RETURNS boolean
 LANGUAGE sql STABLE SET search_path = '' AS $admin$ SELECT true $admin$;
 
 SELECT set_config('request.jwt.claim.sub','20000000-0000-0000-0000-000000000002',false);
-SET ROLE authenticated;
 INSERT INTO public.produtos (
   id, company_id, preco, quantidade_stock, disponibilidade,
   estado_aprovacao, criado_por
@@ -45,6 +44,7 @@ INSERT INTO public.produtos (
 );
 INSERT INTO public.produto_imagens (produto_id,url)
 VALUES ('60000000-0000-0000-0000-000000000007','40000000-0000-0000-0000-000000000004/60000000-0000-0000-0000-000000000007/teste.jpg');
+SET ROLE authenticated;
 SELECT public.publicar_produto_imediatamente('60000000-0000-0000-0000-000000000007');
 RESET ROLE;
 CREATE OR REPLACE FUNCTION public.is_admin() RETURNS boolean
