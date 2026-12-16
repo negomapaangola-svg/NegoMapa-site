@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import { notFound, redirect } from 'next/navigation'
 import { getUser } from '@/lib/auth'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
@@ -15,10 +16,12 @@ export default async function FazerPedidoProdutoPage({ params }: { params: Promi
   if (!produto) notFound()
   const { data: profile } = await supabase.from('profiles').select('nome,telefone,account_type,is_active').eq('id',user.id).maybeSingle()
   if (profile?.account_type !== 'cliente' || profile.is_active !== true) redirect('/conta')
+  const { data: imagemProduto } = await supabase.from('produto_imagens_publicas').select('url').eq('produto_id',produto.id).order('ordem').limit(1).maybeSingle()
+  const { data: imagemAssinada } = imagemProduto?.url ? await supabase.storage.from('produtos').createSignedUrl(imagemProduto.url, 60 * 60) : { data: null }
   const preco = Number(produto.preco_promocional ?? produto.preco ?? 0)
   return <MainLayout><section className="min-h-screen bg-cream px-4 py-8 pb-28 dark:bg-navy-dark"><div className="mx-auto max-w-xl">
     <Link href={'/produto/'+slug} className="text-sm font-semibold text-orange-600">← Voltar</Link><h1 className="mt-4 text-3xl font-bold text-ink dark:text-cream">Confirmar pedido</h1>
-    <div className="mt-5 rounded-2xl bg-white p-4 dark:bg-neutral-800"><p className="font-bold">{produto.titulo}</p><p className="text-sm text-neutral-500">{produto.empresa_nome}</p>{produto.permite_levantamento && <div className="mt-2 rounded-lg bg-neutral-50 p-3 text-sm dark:bg-neutral-900"><strong>Levantamento na loja</strong><p>{[produto.empresa_bairro,produto.municipio,produto.provincia].filter(Boolean).join(" · ") || "Endereço a confirmar com a loja"}</p><p>{produto.horario_atendimento || "Horário a confirmar com a loja"}</p></div>}<p className="mt-2 text-xl font-bold text-orange-600">{new Intl.NumberFormat('pt-AO').format(preco)} Kz</p></div>
+    <div className="mt-5 flex items-center gap-4 rounded-2xl bg-white p-4 dark:bg-neutral-800">{imagemAssinada?.signedUrl ? <Image src={imagemAssinada.signedUrl} alt={produto.titulo} width={96} height={96} className="h-24 w-24 shrink-0 rounded-xl object-cover"/> : <div className="grid h-24 w-24 shrink-0 place-items-center rounded-xl bg-neutral-100 text-3xl dark:bg-neutral-700" aria-hidden="true">🛍</div>}<div className="min-w-0"><p className="font-bold">{produto.titulo}</p><p className="text-sm text-neutral-500">{produto.empresa_nome}</p>{produto.permite_levantamento && <div className="mt-2 rounded-lg bg-neutral-50 p-3 text-sm dark:bg-neutral-900"><strong>Levantamento na loja</strong><p>{[produto.empresa_bairro,produto.municipio,produto.provincia].filter(Boolean).join(" · ") || "Endereço a confirmar com a loja"}</p><p>{produto.horario_atendimento || "Horário a confirmar com a loja"}</p></div>}<p className="mt-2 text-xl font-bold text-orange-600">{new Intl.NumberFormat('pt-AO').format(preco)} Kz</p></div>
     <form action={criarPedidoProduto} className="mt-5 space-y-4">
       <input type="hidden" name="produto_id" value={produto.id}/>
       <PedidoFormFields allowPickup={produto.permite_levantamento} allowDelivery={produto.faz_entrega} price={preco} deliveryFee={Number(produto.custo_entrega ?? 0)} />
