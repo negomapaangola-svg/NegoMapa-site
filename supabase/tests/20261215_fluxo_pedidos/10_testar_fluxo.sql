@@ -30,7 +30,7 @@ END $publish$;
 -- não passa pelo ramo que força "pendente" no trigger. A acção deve defini-lo
 -- explicitamente, em vez de herdar o default histórico "aprovado".
 CREATE OR REPLACE FUNCTION public.is_admin() RETURNS boolean
-LANGUAGE sql STABLE SET search_path = '' AS $ SELECT true $;
+LANGUAGE sql STABLE SET search_path = '' AS $admin$ SELECT true $admin$;
 
 SELECT set_config('request.jwt.claim.sub','20000000-0000-0000-0000-000000000002',false);
 SET ROLE authenticated;
@@ -48,7 +48,7 @@ VALUES ('60000000-0000-0000-0000-000000000007','40000000-0000-0000-0000-00000000
 SELECT public.publicar_produto_imediatamente('60000000-0000-0000-0000-000000000007');
 RESET ROLE;
 CREATE OR REPLACE FUNCTION public.is_admin() RETURNS boolean
-LANGUAGE sql STABLE SET search_path = '' AS $ SELECT false $;
+LANGUAGE sql STABLE SET search_path = '' AS $admin$ SELECT false $admin$;
 DO $admin_company_publish$
 BEGIN
   IF (SELECT estado_aprovacao FROM public.produtos WHERE id='60000000-0000-0000-0000-000000000007') <> 'aprovado' THEN
