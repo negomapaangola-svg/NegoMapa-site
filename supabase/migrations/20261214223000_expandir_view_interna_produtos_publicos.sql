@@ -137,6 +137,10 @@ GRANT SELECT (estado_aprovacao)
   ON TABLE public.produtos TO negomapa_public_view_owner;
 
 -- 4. Acrescentar as 13 colunas no fim, preservando as 12 colunas existentes.
+-- A view pertence ao papel restrito; actualizar sob esse papel e remover CREATE no fim.
+GRANT CREATE ON SCHEMA negomapa_private TO negomapa_public_view_owner;
+SET ROLE negomapa_public_view_owner;
+
 -- A RLS é aplicada ao papel owner nas duas tabelas-base.
 CREATE OR REPLACE VIEW negomapa_private.v_produtos_publicos
 WITH (security_barrier = true, security_invoker = false)
@@ -170,6 +174,9 @@ SELECT
 FROM public.produtos AS p
 JOIN public.companies AS c
   ON c.id = p.company_id;
+
+RESET ROLE;
+REVOKE CREATE ON SCHEMA negomapa_private FROM negomapa_public_view_owner;
 
 -- SECURITY INVOKER na view pública exige acesso do chamador à view interna.
 GRANT USAGE ON SCHEMA negomapa_private TO anon, authenticated, service_role;
