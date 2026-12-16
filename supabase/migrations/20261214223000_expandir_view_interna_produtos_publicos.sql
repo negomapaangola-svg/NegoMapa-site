@@ -138,6 +138,9 @@ GRANT SELECT (estado_aprovacao)
 
 -- 4. Acrescentar as 13 colunas no fim, preservando as 12 colunas existentes.
 -- A view pertence ao papel restrito; actualizar sob esse papel e remover CREATE no fim.
+-- O membro postgres tem associação administrativa, mas SET está desactivado.
+-- Activar SET apenas durante a alteração da view e restaurar a opção original.
+GRANT negomapa_public_view_owner TO postgres WITH SET TRUE;
 GRANT CREATE ON SCHEMA negomapa_private TO negomapa_public_view_owner;
 SET ROLE negomapa_public_view_owner;
 
@@ -176,6 +179,7 @@ JOIN public.companies AS c
   ON c.id = p.company_id;
 
 RESET ROLE;
+GRANT negomapa_public_view_owner TO postgres WITH SET FALSE;
 REVOKE CREATE ON SCHEMA negomapa_private FROM negomapa_public_view_owner;
 
 -- SECURITY INVOKER na view pública exige acesso do chamador à view interna.
