@@ -104,8 +104,11 @@ CREATE POLICY negomapa_public_view_owner_select
     AND negomapa_private.is_account_active(user_id)
   );
 
--- 3. Privilégios mínimos de coluna para a view interna.
+-- 3. Privilégios mínimos para a view interna e para avaliação das policies RLS.
 -- Não concede SELECT geral nas tabelas nem qualquer privilégio a anon.
+GRANT USAGE ON SCHEMA negomapa_private TO negomapa_public_view_owner;
+GRANT EXECUTE ON FUNCTION negomapa_private.is_account_active(uuid)
+  TO negomapa_public_view_owner;
 GRANT SELECT (
   preco_promocional,
   quantidade_stock,
@@ -124,7 +127,9 @@ GRANT SELECT (
   name,
   bairro,
   whatsapp,
-  horario_atendimento
+  horario_atendimento,
+  is_approved,
+  estado
 ) ON TABLE public.companies TO negomapa_public_view_owner;
 
 -- Colunas usadas apenas pelas expressões RLS, não projectadas na view.
@@ -282,7 +287,11 @@ BEGIN
      OR NOT has_column_privilege('negomapa_public_view_owner', 'public.companies', 'name', 'SELECT')
      OR NOT has_column_privilege('negomapa_public_view_owner', 'public.companies', 'bairro', 'SELECT')
      OR NOT has_column_privilege('negomapa_public_view_owner', 'public.companies', 'whatsapp', 'SELECT')
-     OR NOT has_column_privilege('negomapa_public_view_owner', 'public.companies', 'horario_atendimento', 'SELECT') THEN
+     OR NOT has_column_privilege('negomapa_public_view_owner', 'public.companies', 'horario_atendimento', 'SELECT')
+     OR NOT has_column_privilege('negomapa_public_view_owner', 'public.companies', 'is_approved', 'SELECT')
+     OR NOT has_column_privilege('negomapa_public_view_owner', 'public.companies', 'estado', 'SELECT')
+     OR NOT has_schema_privilege('negomapa_public_view_owner', 'negomapa_private', 'USAGE')
+     OR NOT has_function_privilege('negomapa_public_view_owner', 'negomapa_private.is_account_active(uuid)', 'EXECUTE') THEN
     RAISE EXCEPTION 'Faltam privilégios de coluna ao owner da view interna';
   END IF;
 
