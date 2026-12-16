@@ -143,7 +143,7 @@ jobs:
             -f supabase/migrations/20261215100000_fluxo_completo_pedidos_produto.sql \
             -f supabase/migrations/20261215110000_publicar_produtos_aprovados_imediatamente.sql \
             -f supabase/tests/20261215_fluxo_pedidos/10_testar_fluxo.sql
-products-public-view-security-test:
+  products-public-view-security-test:
     name: PostgreSQL descartável — view pública de produtos
     runs-on: ubuntu-latest
     timeout-minutes: 10
