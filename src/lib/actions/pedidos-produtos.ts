@@ -147,7 +147,8 @@ export async function criarPedidoProduto(form: FormData): Promise<void> {
   if (!user) redirect('/login?redirectTo=/pedidos/produtos')
 
   const { data: profile } = await supabase.from('profiles').select('account_type,is_active,nome,telefone').eq('id', user.id).maybeSingle()
-  if (profile?.account_type !== 'cliente' || profile.is_active !== true) throw new Error('Apenas clientes activos podem fazer pedidos.')
+  if (!profile || profile.is_active !== true) throw new Error('É necessário ter uma conta activa para fazer pedidos.')
+  if (!['cliente', 'profissional', 'empresa'].includes(profile.account_type)) throw new Error('O tipo de conta não está autorizado a fazer pedidos.')
 
   const produtoId = texto(form, 'produto_id')
   const quantidade = Number(texto(form, 'quantidade'))
