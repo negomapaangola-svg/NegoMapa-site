@@ -134,7 +134,7 @@ export async function publicarProduto(form: FormData): Promise<void> {
   revalidatePath('/descobrir')
   revalidatePath('/empresa/painel/conteudos')
   revalidatePath('/empresa/painel/produtos')
-  redirect('/produto/' + produto.slug)
+  redirect('/descobrir?tipo=produtos')
 }
 
 export async function criarPedidoProduto(form: FormData): Promise<void> {
