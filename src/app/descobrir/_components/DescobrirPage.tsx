@@ -2,7 +2,7 @@ import { hrefDescobrir, type ParamsDescobrir } from '@/lib/descobrir/params';
 import type { CategoriaDescobrir, ResultadoDescobrir } from '@/lib/descobrir/buscar-servicos';
 import type { ResultadoProdutos } from '@/lib/descobrir/buscar-produtos';
 import { SeparadoresTipo } from './SeparadoresTipo';
-import { FiltrosDescobrir } from './FiltrosDescobrir';
+import { FiltrosDescobrir, FiltrosProdutosLinha } from './FiltrosDescobrir';
 import Link from 'next/link';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PaginacaoDescobrir } from './PaginacaoDescobrir';
@@ -46,9 +46,7 @@ export function DescobrirPage({ params, categorias, municipios, totalPaginas, se
         <SeparadoresTipo params={params} />
         <div className="mt-5 space-y-4">
           <FilterChips items={categoriasRapidas} value={params.categoria} />
-          <SettingsSheet activeCount={[params.q, params.categoria, params.provincia, params.municipio, params.preco, ehProdutos ? params.estado_produto : params.avaliacao, ehProdutos ? params.entrega : "", ehProdutos ? params.disponibilidade : "", ehProdutos ? params.bairro : "", ehProdutos ? params.faz_entrega : ""].filter(Boolean).length}>
-            <FiltrosDescobrir params={params} categorias={categorias} municipios={municipios} />
-          </SettingsSheet>
+          {ehProdutos ? <FiltrosProdutosLinha params={params} categorias={categorias} /> : <SettingsSheet activeCount={[params.q, params.categoria, params.provincia, params.municipio, params.preco, params.avaliacao].filter(Boolean).length}><FiltrosDescobrir params={params} categorias={categorias} municipios={municipios} /></SettingsSheet>}
         </div>
         <div className="mt-6">
           <ResultsHeader count={total} label={ehProdutos ? 'produtos' : 'serviços'}>
