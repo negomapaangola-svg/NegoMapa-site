@@ -73,7 +73,38 @@ BEGIN
 END
 $preflight$;
 
--- 2. Privilégios mínimos de coluna para a view interna.
+-- 2. Reforçar as políticas RLS dedicadas ao owner da view.
+-- A existência de uma policy com o nome esperado não é suficiente:
+-- a empresa tem de estar aprovada no booleano E no estado operacional.
+DROP POLICY IF EXISTS negomapa_public_view_owner_select ON public.produtos;
+CREATE POLICY negomapa_public_view_owner_select
+  ON public.produtos
+  FOR SELECT
+  TO negomapa_public_view_owner
+  USING (
+    estado_aprovacao = 'aprovado'
+    AND EXISTS (
+      SELECT 1
+      FROM public.companies AS c
+      WHERE c.id = produtos.company_id
+        AND c.is_approved IS TRUE
+        AND c.estado = 'aprovado'
+        AND negomapa_private.is_account_active(c.user_id)
+    )
+  );
+
+DROP POLICY IF EXISTS negomapa_public_view_owner_select ON public.companies;
+CREATE POLICY negomapa_public_view_owner_select
+  ON public.companies
+  FOR SELECT
+  TO negomapa_public_view_owner
+  USING (
+    is_approved IS TRUE
+    AND estado = 'aprovado'
+    AND negomapa_private.is_account_active(user_id)
+  );
+
+-- 3. Privilégios mínimos de coluna para a view interna.
 -- Não concede SELECT geral nas tabelas nem qualquer privilégio a anon.
 GRANT SELECT (
   preco_promocional,
@@ -94,7 +125,7 @@ GRANT SELECT (
   horario_atendimento
 ) ON TABLE public.companies TO negomapa_public_view_owner;
 
--- 3. Acrescentar as 13 colunas no fim, preservando as 12 colunas existentes.
+-- 4. Acrescentar as 13 colunas no fim, preservando as 12 colunas existentes.
 -- A RLS é aplicada ao papel owner nas duas tabelas-base.
 CREATE OR REPLACE VIEW negomapa_private.v_produtos_publicos
 WITH (security_barrier = true, security_invoker = false)
@@ -134,7 +165,7 @@ GRANT USAGE ON SCHEMA negomapa_private TO anon, authenticated, service_role;
 GRANT SELECT ON TABLE negomapa_private.v_produtos_publicos
   TO anon, authenticated, service_role;
 
--- 4. A view pública continua SECURITY INVOKER e apenas projecta a view interna.
+-- 5. A view pública continua SECURITY INVOKER e apenas projecta a view interna.
 CREATE OR REPLACE VIEW public.produtos_publicos
 WITH (security_invoker = true)
 AS
@@ -169,7 +200,7 @@ FROM negomapa_private.v_produtos_publicos;
 GRANT SELECT ON TABLE public.produtos_publicos
   TO anon, authenticated, service_role;
 
--- 5. Validação final: nomes/ordem, owner grants, RLS e ausência de campos privados.
+-- 6. Validação final: nomes/ordem, owner grants, RLS e ausência de campos privados.
 DO $validation$
 DECLARE
   v_private oid := 'negomapa_private.v_produtos_publicos'::regclass;
@@ -209,7 +240,29 @@ BEGIN
     RAISE EXCEPTION 'Campo privado de localização foi exposto';
   END IF;
 
-  IF NOT has_column_privilege('negomapa_public_view_owner', 'public.produtos', 'preco_promocional', 'SELECT')
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_policies
+    WHERE schemaname = 'public' AND tablename = 'produtos'
+      AND policyname = 'negomapa_public_view_owner_select'
+      AND cmd = 'SELECT'
+      AND 'negomapa_public_view_owner' = ANY (roles::text[])
+      AND qual LIKE '%estado_aprovacao%'
+      AND qual LIKE '%estado%'
+      AND qual LIKE '%aprovado%'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_policies
+    WHERE schemaname = 'public' AND tablename = 'companies'
+      AND policyname = 'negomapa_public_view_owner_select'
+      AND cmd = 'SELECT'
+      AND 'negomapa_public_view_owner' = ANY (roles::text[])
+      AND qual LIKE '%is_approved%'
+      AND qual LIKE '%estado%'
+      AND qual LIKE '%aprovado%'
+  ) THEN
+    RAISE EXCEPTION 'As políticas RLS do owner não exigem aprovação operacional completa';
+  END IF;
+
+    IF NOT has_column_privilege('negomapa_public_view_owner', 'public.produtos', 'preco_promocional', 'SELECT')
      OR NOT has_column_privilege('negomapa_public_view_owner', 'public.produtos', 'quantidade_stock', 'SELECT')
      OR NOT has_column_privilege('negomapa_public_view_owner', 'public.produtos', 'disponibilidade', 'SELECT')
      OR NOT has_column_privilege('negomapa_public_view_owner', 'public.produtos', 'faz_entrega', 'SELECT')
