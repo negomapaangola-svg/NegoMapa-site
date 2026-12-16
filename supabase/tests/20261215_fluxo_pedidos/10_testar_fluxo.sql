@@ -26,6 +26,36 @@ BEGIN
   END IF;
 END $publish$;
 
+-- Regressão: uma conta empresarial que também tem privilégio administrativo
+-- não passa pelo ramo que força "pendente" no trigger. A acção deve defini-lo
+-- explicitamente, em vez de herdar o default histórico "aprovado".
+CREATE OR REPLACE FUNCTION public.is_admin() RETURNS boolean
+LANGUAGE sql STABLE SET search_path = '' AS $ SELECT true $;
+
+SELECT set_config('request.jwt.claim.sub','20000000-0000-0000-0000-000000000002',false);
+SET ROLE authenticated;
+INSERT INTO public.produtos (
+  id, company_id, preco, quantidade_stock, disponibilidade,
+  estado_aprovacao, criado_por
+) VALUES (
+  '60000000-0000-0000-0000-000000000007',
+  '40000000-0000-0000-0000-000000000004',
+  2500, 3, 'disponivel_hoje', 'pendente',
+  '20000000-0000-0000-0000-000000000002'
+);
+INSERT INTO public.produto_imagens (produto_id,url)
+VALUES ('60000000-0000-0000-0000-000000000007','40000000-0000-0000-0000-000000000004/60000000-0000-0000-0000-000000000007/teste.jpg');
+SELECT public.publicar_produto_imediatamente('60000000-0000-0000-0000-000000000007');
+RESET ROLE;
+CREATE OR REPLACE FUNCTION public.is_admin() RETURNS boolean
+LANGUAGE sql STABLE SET search_path = '' AS $ SELECT false $;
+DO $admin_company_publish$
+BEGIN
+  IF (SELECT estado_aprovacao FROM public.produtos WHERE id='60000000-0000-0000-0000-000000000007') <> 'aprovado' THEN
+    RAISE EXCEPTION 'A conta empresarial com privilégio administrativo não publicou o produto pendente.';
+  END IF;
+END $admin_company_publish$;
+
 -- Uma segunda empresa não pode publicar produto que não lhe pertence.
 SELECT set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000003',false);
 SET ROLE authenticated;
