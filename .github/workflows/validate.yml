@@ -84,7 +84,7 @@ jobs:
     timeout-minutes: 10
     services:
       postgres:
-        image: postgres:18
+        image: public.ecr.aws/docker/library/postgres:18
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -128,13 +128,29 @@ jobs:
             exit 1
           fi
 
+      - name: Testar pedidos de produto em PostgreSQL descartável
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: '5432'
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGDATABASE: negomapa_test
+        run: |
+          set -euo pipefail
+          createdb -h 127.0.0.1 -p 5432 -U postgres negomapa_pedidos_test
+          PGDATABASE=negomapa_pedidos_test psql -v ON_ERROR_STOP=1 \
+            -f supabase/tests/20261215_fluxo_pedidos/00_schema_minimo.sql \
+            -f supabase/migrations/20261215100000_fluxo_completo_pedidos_produto.sql \
+            -f supabase/migrations/20261215110000_publicar_produtos_aprovados_imediatamente.sql \
+            -f supabase/migrations/20261216220000_remover_auto_aprovacao_apos_imagem.sql \
+            -f supabase/tests/20261215_fluxo_pedidos/10_testar_fluxo.sql
   products-public-view-security-test:
     name: PostgreSQL descartável — view pública de produtos
     runs-on: ubuntu-latest
     timeout-minutes: 10
     services:
       postgres:
-        image: postgres:18
+        image: public.ecr.aws/docker/library/postgres:18
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -170,3 +186,4 @@ jobs:
             -f supabase/migrations/20261214210000_corrigir_security_invoker_produtos_publicos.sql \
             -f supabase/migrations/20261214223000_expandir_view_interna_produtos_publicos.sql \
             -f supabase/tests/20261216_produtos_public_view/10_validar_view_publica.sql
+

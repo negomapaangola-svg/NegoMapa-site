@@ -7,6 +7,8 @@ import {
   OPCOES_AVALIACAO,
   OPCOES_ENTREGA,
   OPCOES_ESTADO_PRODUTO,
+  OPCOES_DISPONIBILIDADE,
+  OPCOES_FAZ_ENTREGA,
   OPCOES_PRECO,
   hrefDescobrir,
   type ParamsDescobrir,
@@ -51,10 +53,41 @@ function CampoSelect({
   );
 }
 
+
+export function FiltrosProdutosLinha({ params, categorias }: Pick<FiltrosDescobrirProps, 'params' | 'categorias'>) {
+  const router = useRouter();
+  const [pendente, startTransition] = useTransition();
+  function aplicar(alteracoes: Partial<ParamsDescobrir>) {
+    const href = hrefDescobrir(params, { ...alteracoes, pagina: 1 });
+    startTransition(() => router.push(href, { scroll: false }));
+  }
+  return <div className="overflow-x-auto pb-2" aria-label="Filtros de produtos">
+    <div className="flex min-w-max items-end gap-3">
+      <div className="w-52"><CampoSelect id="produto-filtro-categoria" rotulo="Categoria" value={params.categoria} onChange={(v) => aplicar({ categoria: v })}>
+        <option value="">Todas as categorias</option>{categorias.map((c) => <option key={c.id} value={c.slug}>{c.nome}</option>)}
+      </CampoSelect></div>
+      <div className="w-44"><label htmlFor="produto-filtro-bairro" className="mb-1 block text-sm font-medium text-ink dark:text-cream-text">Bairro</label>
+        <input id="produto-filtro-bairro" defaultValue={params.bairro} placeholder="Ex.: Maianga" onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); aplicar({ bairro: e.currentTarget.value }) } }} onBlur={(e) => { if (e.target.value !== params.bairro) aplicar({ bairro: e.target.value }) }} className={campoClasse}/>
+      </div>
+      <div className="w-44"><CampoSelect id="produto-filtro-preco" rotulo="Preço" value={params.preco} onChange={(v) => aplicar({ preco: v })}>
+        {OPCOES_PRECO.map((o) => <option key={o.valor || 'todos'} value={o.valor}>{o.rotulo}</option>)}
+      </CampoSelect></div>
+      <div className="w-48"><CampoSelect id="produto-filtro-disponibilidade" rotulo="Disponibilidade" value={params.disponibilidade} onChange={(v) => aplicar({ disponibilidade: v })}>
+        {OPCOES_DISPONIBILIDADE.map((o) => <option key={o.valor || 'todas'} value={o.valor}>{o.rotulo}</option>)}
+      </CampoSelect></div>
+      <div className="w-44"><CampoSelect id="produto-filtro-entrega" rotulo="Com entrega" value={params.faz_entrega} onChange={(v) => aplicar({ faz_entrega: v })}>
+        {OPCOES_FAZ_ENTREGA.map((o) => <option key={o.valor || 'todas'} value={o.valor}>{o.rotulo}</option>)}
+      </CampoSelect></div>
+      {(params.categoria || params.bairro || params.preco || params.disponibilidade || params.faz_entrega) && <button type="button" onClick={() => aplicar({ categoria: '', bairro: '', preco: '', disponibilidade: '', faz_entrega: '' })} className="mb-0.5 min-h-11 whitespace-nowrap px-3 text-sm font-semibold text-orange-700 underline">Limpar filtros</button>}
+      {pendente && <span className="self-center text-xs text-neutral-500">A actualizar…</span>}
+    </div>
+  </div>;
+}
+
 export function FiltrosDescobrir({ params, categorias, municipios }: FiltrosDescobrirProps) {
   const router = useRouter();
   const [pendente, startTransition] = useTransition();
-  const [maisAberto, setMaisAberto] = useState(Boolean(params.municipio || params.entrega));
+  const [maisAberto, setMaisAberto] = useState(Boolean(params.municipio || params.entrega || params.bairro || params.disponibilidade || params.faz_entrega));
   const ehProdutos = params.tipo === 'produtos';
 
   function aplicar(alteracoes: Partial<ParamsDescobrir>) {
@@ -77,6 +110,15 @@ export function FiltrosDescobrir({ params, categorias, municipios }: FiltrosDesc
     const rotulo = OPCOES_ESTADO_PRODUTO.find((o) => o.valor === params.estado_produto)?.rotulo ?? params.estado_produto;
     ativos.push({ chave: 'estado_produto', rotulo: 'Estado', valor: rotulo, remover: { estado_produto: '' } });
   }
+  if (ehProdutos && params.disponibilidade) {
+    const rotulo = OPCOES_DISPONIBILIDADE.find((o) => o.valor === params.disponibilidade)?.rotulo ?? params.disponibilidade;
+    ativos.push({ chave: 'disponibilidade', rotulo: 'Disponibilidade', valor: rotulo, remover: { disponibilidade: '' } });
+  }
+  if (ehProdutos && params.bairro) ativos.push({ chave: 'bairro', rotulo: 'Bairro', valor: params.bairro, remover: { bairro: '' } });
+  if (ehProdutos && params.faz_entrega) {
+    const rotulo = OPCOES_FAZ_ENTREGA.find((o) => o.valor === params.faz_entrega)?.rotulo ?? params.faz_entrega;
+    ativos.push({ chave: 'faz_entrega', rotulo: 'Entrega', valor: rotulo, remover: { faz_entrega: '' } });
+  }
   if (ehProdutos && params.entrega) {
     const rotulo = OPCOES_ENTREGA.find((o) => o.valor === params.entrega)?.rotulo ?? params.entrega;
     ativos.push({ chave: 'entrega', rotulo: 'Entrega', valor: rotulo, remover: { entrega: '' } });
@@ -88,7 +130,7 @@ export function FiltrosDescobrir({ params, categorias, municipios }: FiltrosDesc
 
   const limparTudo: Partial<ParamsDescobrir> = {
     q: '', categoria: '', provincia: '', municipio: '', preco: '',
-    avaliacao: '', estado_produto: '', entrega: '',
+    avaliacao: '', estado_produto: '', entrega: '', disponibilidade: '', bairro: '', faz_entrega: '',
   };
 
   return (
@@ -154,6 +196,22 @@ export function FiltrosDescobrir({ params, categorias, municipios }: FiltrosDesc
                 <option key={o.valor || 'todas'} value={o.valor}>{o.rotulo}</option>
               ))}
             </CampoSelect>
+          )}
+          {ehProdutos && (
+            <CampoSelect id="filtro-disponibilidade" rotulo="Disponibilidade" value={params.disponibilidade} onChange={(v) => aplicar({ disponibilidade: v })}>
+              {OPCOES_DISPONIBILIDADE.map((o) => <option key={o.valor || 'todas'} value={o.valor}>{o.rotulo}</option>)}
+            </CampoSelect>
+          )}
+          {ehProdutos && (
+            <CampoSelect id="filtro-faz-entrega" rotulo="Com entrega" value={params.faz_entrega} onChange={(v) => aplicar({ faz_entrega: v })}>
+              {OPCOES_FAZ_ENTREGA.map((o) => <option key={o.valor || 'todas'} value={o.valor}>{o.rotulo}</option>)}
+            </CampoSelect>
+          )}
+          {ehProdutos && (
+            <div className="min-w-0">
+              <label htmlFor="filtro-bairro" className="mb-1 block text-sm font-medium text-ink dark:text-cream-text">Bairro</label>
+              <input id="filtro-bairro" defaultValue={params.bairro} placeholder="Ex.: Maianga" onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); aplicar({ bairro: e.currentTarget.value }) } }} onBlur={(e) => { if (e.target.value !== params.bairro) aplicar({ bairro: e.target.value }) }} className={campoClasse}/>
+            </div>
           )}
         </div>
       </div>

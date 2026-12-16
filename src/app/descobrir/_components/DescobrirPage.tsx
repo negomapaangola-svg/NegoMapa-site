@@ -2,7 +2,7 @@ import { hrefDescobrir, type ParamsDescobrir } from '@/lib/descobrir/params';
 import type { CategoriaDescobrir, ResultadoDescobrir } from '@/lib/descobrir/buscar-servicos';
 import type { ResultadoProdutos } from '@/lib/descobrir/buscar-produtos';
 import { SeparadoresTipo } from './SeparadoresTipo';
-import { FiltrosDescobrir } from './FiltrosDescobrir';
+import { FiltrosDescobrir, FiltrosProdutosLinha } from './FiltrosDescobrir';
 import Link from 'next/link';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PaginacaoDescobrir } from './PaginacaoDescobrir';
@@ -46,9 +46,7 @@ export function DescobrirPage({ params, categorias, municipios, totalPaginas, se
         <SeparadoresTipo params={params} />
         <div className="mt-5 space-y-4">
           <FilterChips items={categoriasRapidas} value={params.categoria} />
-          <SettingsSheet activeCount={[params.q, params.categoria, params.provincia, params.municipio, params.preco, ehProdutos ? params.estado_produto : params.avaliacao, ehProdutos ? params.entrega : ""].filter(Boolean).length}>
-            <FiltrosDescobrir params={params} categorias={categorias} municipios={municipios} />
-          </SettingsSheet>
+          {ehProdutos ? <FiltrosProdutosLinha params={params} categorias={categorias} /> : <SettingsSheet activeCount={[params.q, params.categoria, params.provincia, params.municipio, params.preco, params.avaliacao].filter(Boolean).length}><FiltrosDescobrir params={params} categorias={categorias} municipios={municipios} /></SettingsSheet>}
         </div>
         <div className="mt-6">
           <ResultsHeader count={total} label={ehProdutos ? 'produtos' : 'serviços'}>
@@ -56,12 +54,12 @@ export function DescobrirPage({ params, categorias, municipios, totalPaginas, se
           </ResultsHeader>
         </div>
         {resultados.length > 0 ? (
-          <ul className="grid grid-cols-1 gap-5 md:grid-cols-3 xl:grid-cols-4" aria-label={ehProdutos ? 'Resultados de produtos' : 'Resultados de serviços'}>
+          <ul className={ehProdutos ? "grid grid-cols-1 gap-5" : "grid grid-cols-1 gap-5 md:grid-cols-3 xl:grid-cols-4"} aria-label={ehProdutos ? 'Resultados de produtos' : 'Resultados de serviços'}>
             {ehProdutos ? (produtos?.produtos ?? []).map((item) => (
               <li key={item.id}>
-                <ProductCard product={{ name: item.titulo, description: item.descricao, href: `/produto/${item.slug}`, price: item.preco,
-                  priceType: item.preco_tipo, fulfilment: item.entrega ? (item.entrega === 'entrega' ? 'Entrega disponível' : item.entrega) : undefined, location: [item.municipio, item.provincia].filter(Boolean).join(', ') || 'Angola',
-                  image: item.imagem }} />
+                <ProductCard product={{ name: item.titulo, description: item.resumo ?? (item.empresa_nome ? 'Loja: ' + item.empresa_nome : item.descricao), href: `/produto/${item.slug}`, price: item.preco_promocional ?? item.preco,
+                  priceType: item.preco_tipo, fulfilment: [item.disponibilidade === 'esgotado' ? 'Esgotado' : item.disponibilidade === 'por_encomenda' ? 'Só por encomenda' : 'Disponível hoje', item.faz_entrega ? 'Com entrega' : 'Sem entrega'].join(' · '), location: [item.empresa_bairro, item.municipio, item.provincia].filter(Boolean).join(', ') || 'Angola',
+                  image: item.imagem, whatsapp: item.empresa_whatsapp, companyName: item.empresa_nome ?? undefined, distanceKm: item.distancia_km, rating: item.avaliacao, mapHref: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([item.empresa_bairro, item.municipio, item.provincia].filter(Boolean).join(', ')) }} />
               </li>
             )) : (servicos?.servicos ?? []).map((item) => (
               <li key={item.id}>

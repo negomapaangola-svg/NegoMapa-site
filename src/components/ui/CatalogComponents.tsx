@@ -111,7 +111,7 @@ export interface ProductCardData {
   name: string; description?: string | null; image?: string | null; href: string;
   price?: number | null; priceType?: string | null; priceLabel?: string;
   location?: string | null; fulfilment?: string | null; companyName?: string | null; companyHref?: string;
-  whatsapp?: string | null;
+  whatsapp?: string | null; distanceKm?: number | null; mapHref?: string; rating?: { media: number; total: number } | null;
 }
 
 export function ProductCard({ product }: { product: ProductCardData }) {
@@ -127,10 +127,12 @@ export function ProductCard({ product }: { product: ProductCardData }) {
       {product.description && <p className="line-clamp-2 text-sm text-neutral-600 dark:text-cream-text">{product.description}</p>}
       <p className="text-lg font-bold text-orange-700 dark:text-orange-300">{price}</p>
       {product.location && <p className="text-sm text-neutral-600 dark:text-cream-text">⌖ {product.location}</p>}
+      {typeof product.distanceKm === 'number' && <p className="text-sm font-semibold text-orange-700 dark:text-orange-300">Aproximadamente {product.distanceKm} km</p>}
       {product.fulfilment && <InfoChip>{product.fulfilment}</InfoChip>}
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-card-border pt-3">
-        {product.companyName && product.companyHref ? <Link href={product.companyHref} className="min-h-11 inline-flex items-center text-sm font-semibold text-ink hover:text-orange-600 dark:text-cream">{product.companyName}</Link> : <span />}
-        <ContactCTA whatsapp={product.whatsapp} message={`Olá! Tenho interesse em ${product.name}.`} />
+      {product.rating ? <p className="text-sm text-amber-600" aria-label={product.rating.media.toFixed(1) + ' de 5 estrelas, ' + product.rating.total + ' avaliações'}>{'★'.repeat(Math.round(product.rating.media))}{'☆'.repeat(5-Math.round(product.rating.media))} <span className="text-neutral-500">({product.rating.total})</span></p> : <p className="text-sm text-neutral-500">Sem avaliações</p>}
+      <div className="mt-auto space-y-3 border-t border-card-border pt-3">
+        {product.companyName ? (product.companyHref ? <Link href={product.companyHref} className="inline-flex min-h-8 items-center text-sm font-semibold text-ink hover:text-orange-600 dark:text-cream">{product.companyName}</Link> : <span className="inline-flex min-h-8 text-sm font-semibold text-ink dark:text-cream">{product.companyName}</span>) : null}
+        <div className="grid grid-cols-3 gap-2"><ContactCTA whatsapp={product.whatsapp} message={`Olá! Tenho interesse em ${product.name}.`} className="w-full px-1 text-center text-xs" />{product.mapHref && <a href={product.mapHref} target="_blank" rel="noreferrer" className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-card-border px-1 text-center text-xs font-semibold">Ver no mapa</a>}<Link href={product.href} className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-orange-500 px-1 text-center text-xs font-bold text-ink">Ver detalhes</Link></div>
       </div>
     </div>
   </Card>;
