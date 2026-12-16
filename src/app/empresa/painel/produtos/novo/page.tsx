@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { FormSubmitButton } from '@/components/ui/FormSubmitButton'
 import { redirect } from 'next/navigation'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { getUserCompany } from '@/lib/actions/vagas'
@@ -38,7 +39,7 @@ export default async function NovoProdutoPage({ searchParams }: { searchParams: 
           <div className="grid gap-4 sm:grid-cols-2"><div><label className="mb-1 block text-sm font-semibold" htmlFor="provincia">Província</label><input id="provincia" name="provincia" required defaultValue={company.province ?? ''} className="w-full rounded-xl border border-card-border bg-white p-3 dark:bg-neutral-800" /></div><div><label className="mb-1 block text-sm font-semibold" htmlFor="municipio">Município</label><input id="municipio" name="municipio" defaultValue={company.city ?? ''} className="w-full rounded-xl border border-card-border bg-white p-3 dark:bg-neutral-800" /></div></div>
           <div><label className="mb-1 block text-sm font-semibold" htmlFor="ponto">Ponto de referência da loja</label><input id="ponto" name="ponto_referencia" className="w-full rounded-xl border border-card-border bg-white p-3 dark:bg-neutral-800" /></div>
           <div><label className="mb-1 block text-sm font-semibold" htmlFor="descricao">Descrição completa</label><textarea id="descricao" name="descricao" rows={6} required minLength={10} className="w-full rounded-xl border border-card-border bg-white p-3 dark:bg-neutral-800" /></div>
-          <div className="fixed inset-x-0 bottom-0 z-20 border-t border-card-border bg-white/95 p-4 backdrop-blur dark:bg-neutral-900/95"><button className="mx-auto block w-full max-w-2xl rounded-xl bg-orange-500 px-6 py-4 text-base font-bold text-ink disabled:opacity-60" type="submit">Publicar produto</button></div>
+          <div className="fixed inset-x-0 bottom-0 z-20 border-t border-card-border bg-white/95 p-4 backdrop-blur dark:bg-neutral-900/95"><FormSubmitButton pendingText="A publicar produto…" className="mx-auto block w-full max-w-2xl rounded-xl bg-orange-500 px-6 py-4 text-base font-bold text-ink disabled:cursor-wait disabled:opacity-60">Publicar produto</FormSubmitButton></div>
         </form>
       </div>
     </section>
