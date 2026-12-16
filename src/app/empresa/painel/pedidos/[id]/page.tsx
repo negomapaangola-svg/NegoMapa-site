@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { FormSubmitButton } from '@/components/ui/FormSubmitButton'
 import { notFound, redirect } from 'next/navigation'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { getUserCompany } from '@/lib/actions/vagas'
@@ -29,6 +30,6 @@ export default async function DetalhePedidoEmpresa({ params }: { params: Promise
       <hr/><h2 className="text-lg font-bold">Pagamento</h2><p>{rotulosPagamento[p.preferencia_pagamento] ?? p.preferencia_pagamento}</p><p>Subtotal: {new Intl.NumberFormat('pt-AO').format(Number(p.subtotal))} Kz</p><p>Entrega: {new Intl.NumberFormat('pt-AO').format(Number(p.taxa_entrega))} Kz</p><p className="text-xl font-bold">Total: {new Intl.NumberFormat('pt-AO').format(Number(p.total))} Kz</p><p>Observações: {p.observacoes || '—'}</p>
     </div>
     <a href={whatsapp} target="_blank" rel="noreferrer" className="mt-5 block rounded-xl border border-green-600 p-3 text-center font-bold text-green-700">Falar no WhatsApp</a>
-    <div className="mt-5 space-y-2">{(p.estado === 'a_preparar' ? (p.modo_recebimento === 'entrega' ? [['a_caminho','Marcar como A caminho']] : [['pronto','Marcar como Pronto para levantar']]) : (estados[p.estado] ?? [])).map(([estado,label]) => <form key={estado} action={actualizarEstadoPedidoProduto}><input type="hidden" name="pedido_id" value={p.id}/><input type="hidden" name="estado" value={estado}/><button className="w-full rounded-xl bg-orange-500 px-4 py-3 font-bold text-ink disabled:opacity-40">{label}</button></form>)}</div>
+    <div className="mt-5 space-y-2">{(p.estado === 'a_preparar' ? (p.modo_recebimento === 'entrega' ? [['a_caminho','Marcar como A caminho']] : [['pronto','Marcar como Pronto para levantar']]) : (estados[p.estado] ?? [])).map(([estado,label]) => <form key={estado} action={actualizarEstadoPedidoProduto}><input type="hidden" name="pedido_id" value={p.id}/><input type="hidden" name="estado" value={estado}/><FormSubmitButton pendingText="A actualizar…" className="w-full rounded-xl bg-orange-500 px-4 py-3 font-bold text-ink disabled:cursor-wait disabled:opacity-40">{label}</FormSubmitButton></form>)}</div>
   </div></section></MainLayout>
 }
