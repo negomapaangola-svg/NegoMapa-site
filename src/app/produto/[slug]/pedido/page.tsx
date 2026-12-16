@@ -16,7 +16,40 @@ export default async function FazerPedidoProdutoPage({ params }: { params: Promi
   const { data: produto } = await supabase.from('produtos_publicos').select('id,titulo,preco,preco_promocional,quantidade_stock,disponibilidade,faz_entrega,custo_entrega,permite_levantamento,empresa_nome,empresa_bairro,provincia,municipio,horario_atendimento').eq('slug',slug).maybeSingle()
   if (!produto) notFound()
   const { data: profile } = await supabase.from('profiles').select('nome,telefone,account_type,is_active').eq('id',user.id).maybeSingle()
-  if (profile?.account_type !== 'cliente' || profile.is_active !== true) redirect('/conta')
+  if (!profile || profile.account_type !== 'cliente' || profile.is_active !== true) {
+    const accountType = profile?.account_type === 'empresa'
+      ? 'empresa'
+      : profile?.account_type === 'profissional'
+        ? 'profissional'
+        : profile?.account_type === 'cliente'
+          ? 'cliente'
+          : null
+    const title = !profile
+      ? 'Não foi possível validar a sua conta'
+      : profile.is_active !== true
+        ? 'A sua conta está inactiva'
+        : 'Esta conta não está configurada como cliente'
+    const message = !profile
+      ? 'Não encontrámos um perfil activo associado à sua sessão. Por segurança, não podemos aceitar o pedido neste momento.'
+      : profile.is_active !== true
+        ? 'A sua conta precisa de estar activa para fazer pedidos. Contacte o apoio NegóMapa para verificar o estado da conta.'
+        : `A conta está registada como ${accountType === 'empresa' ? 'empresa' : accountType === 'profissional' ? 'profissional' : 'cliente'}, mas os pedidos de produtos estão disponíveis apenas para contas de cliente activas. Não alterámos o tipo da sua conta.`
+    return (
+      <MainLayout>
+        <section className="min-h-[60vh] bg-cream px-4 py-12 dark:bg-navy-dark">
+          <div className="mx-auto max-w-xl rounded-2xl border border-card-border bg-white p-6 dark:bg-neutral-800">
+            <p className="text-sm font-semibold text-orange-600">Pedido não iniciado</p>
+            <h1 className="mt-2 text-2xl font-bold text-ink dark:text-cream">{title}</h1>
+            <p role="alert" className="mt-3 text-sm leading-6 text-neutral-600 dark:text-cream-text">{message}</p>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <Link href={'/produto/' + slug} className="rounded-xl bg-orange-500 px-5 py-3 text-center font-semibold text-ink">Voltar ao produto</Link>
+              <Link href="/conta/configuracoes#contactar-administrador" className="rounded-xl border border-card-border px-5 py-3 text-center font-semibold text-ink dark:text-cream">Contactar apoio</Link>
+            </div>
+          </div>
+        </section>
+      </MainLayout>
+    )
+  }
   const { data: imagemProduto } = await supabase.from('produto_imagens_publicas').select('url').eq('produto_id',produto.id).order('ordem').limit(1).maybeSingle()
   const { data: imagemAssinada } = imagemProduto?.url ? await supabase.storage.from('produtos').createSignedUrl(imagemProduto.url, 60 * 60) : { data: null }
   const preco = Number(produto.preco_promocional ?? produto.preco ?? 0)
