@@ -44,6 +44,15 @@ INSERT INTO public.produtos (
 );
 INSERT INTO public.produto_imagens (produto_id,url)
 VALUES ('60000000-0000-0000-0000-000000000007','40000000-0000-0000-0000-000000000004/60000000-0000-0000-0000-000000000007/teste.jpg');
+DO $legacy_trigger_removed$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_trigger WHERE tgname='trg_produto_aprovar_apos_primeira_imagem' AND NOT tgisinternal) THEN
+    RAISE EXCEPTION 'O trigger legado de aprovação automática ainda está activo.';
+  END IF;
+  IF (SELECT estado_aprovacao FROM public.produtos WHERE id='60000000-0000-0000-0000-000000000007') <> 'pendente' THEN
+    RAISE EXCEPTION 'Anexar a imagem não deve aprovar o produto automaticamente.';
+  END IF;
+END $legacy_trigger_removed$;
 SET ROLE authenticated;
 SELECT public.publicar_produto_imediatamente('60000000-0000-0000-0000-000000000007');
 RESET ROLE;
