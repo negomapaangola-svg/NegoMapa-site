@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { FormSubmitButton } from '@/components/ui/FormSubmitButton'
 import Image from 'next/image'
 import { notFound, redirect } from 'next/navigation'
 import { getUser } from '@/lib/auth'
@@ -28,7 +29,7 @@ export default async function FazerPedidoProdutoPage({ params }: { params: Promi
       <div><label className="mb-1 block text-sm font-semibold" htmlFor="telefone">Telefone de contacto</label><input id="telefone" name="telefone" defaultValue={profile.telefone ?? ''} placeholder="Telefone" required className="w-full rounded-xl border border-card-border bg-white p-3 dark:bg-neutral-800"/></div>
       <fieldset><legend className="mb-2 text-sm font-semibold">Pagamento</legend><div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{[{value:"multicaixa_express",label:"Multicaixa Express"},{value:"tpa",label:"TPA"},{value:"cash",label:"Cash"},{value:"transferencia",label:"Transferência"}].map((p,i)=><label key={p.value} className="rounded-xl border border-card-border bg-white p-3 text-sm dark:bg-neutral-800"><input type="radio" name="preferencia_pagamento" value={p.value} defaultChecked={i===0}/><span className="ml-2 font-semibold">{p.label}</span></label>)}</div></fieldset>
       <div><label className="mb-1 block text-sm font-semibold" htmlFor="obs">Observações</label><textarea id="obs" name="observacoes" rows={3} maxLength={1000} className="w-full rounded-xl border border-card-border bg-white p-3 dark:bg-neutral-800"/></div>
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-card-border bg-white/95 p-4 backdrop-blur dark:bg-neutral-900/95"><button type="submit" className="mx-auto block w-full max-w-xl rounded-xl bg-orange-500 p-4 font-bold text-ink">Confirmar pedido</button></div>
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-card-border bg-white/95 p-4 backdrop-blur dark:bg-neutral-900/95"><FormSubmitButton pendingText="A confirmar pedido…" className="mx-auto block w-full max-w-xl rounded-xl bg-orange-500 p-4 font-bold text-ink disabled:cursor-wait disabled:opacity-60">Confirmar pedido</FormSubmitButton></div>
     </form>
   </div></section></MainLayout>
 }
