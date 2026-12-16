@@ -69,6 +69,10 @@ export async function publicarProduto(form: FormData): Promise<void> {
 
   const { data: produto, error } = await supabase.from('produtos').insert({
     company_id: company.id,
+    // O default histórico é "aprovado". Definir explicitamente "pendente"
+    // evita que contas com privilégio administrativo saltem a moderação no trigger.
+    estado_aprovacao: 'pendente',
+    criado_por: user.id,
     categoria_id: categoriaId,
     titulo,
     resumo,
