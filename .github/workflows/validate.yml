@@ -165,8 +165,8 @@ jobs:
           PGDATABASE: negomapa_products_test
         run: |
           set -euo pipefail
-          psql -v ON_ERROR_STOP=1 \\
-            -f supabase/tests/20261216_produtos_public_view/00_schema_minimo.sql \\
-            -f supabase/migrations/20261214210000_corrigir_security_invoker_produtos_publicos.sql \\
-            -f supabase/migrations/20261214223000_expandir_view_interna_produtos_publicos.sql \\
+          psql -v ON_ERROR_STOP=1 \
+            -f supabase/tests/20261216_produtos_public_view/00_schema_minimo.sql \
+            -f supabase/migrations/20261214210000_corrigir_security_invoker_produtos_publicos.sql \
+            -f supabase/migrations/20261214223000_expandir_view_interna_produtos_publicos.sql \
             -f supabase/tests/20261216_produtos_public_view/10_validar_view_publica.sql
