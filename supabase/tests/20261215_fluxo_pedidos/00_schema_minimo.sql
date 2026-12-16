@@ -56,6 +56,23 @@ CREATE TABLE public.produto_imagens (
   ordem integer NOT NULL DEFAULT 0
 );
 
+-- Trigger legado: anexar a primeira imagem aprovava automaticamente o produto.
+-- A migração da PR deve removê-lo para que a publicação seja explícita e segura.
+CREATE OR REPLACE FUNCTION public.aprovar_produto_apos_primeira_imagem()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $
+BEGIN
+  UPDATE public.produtos
+     SET estado_aprovacao = 'aprovado'
+   WHERE id = NEW.produto_id
+     AND estado_aprovacao IS DISTINCT FROM 'aprovado'
+     AND EXISTS (SELECT 1 FROM public.produto_imagens pi WHERE pi.produto_id = NEW.produto_id);
+  RETURN NEW;
+END;
+$;
+CREATE TRIGGER trg_produto_aprovar_apos_primeira_imagem
+AFTER INSERT ON public.produto_imagens
+FOR EACH ROW EXECUTE FUNCTION public.aprovar_produto_apos_primeira_imagem();
+
 CREATE TABLE public.pedidos_produto (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   numero_pedido text NOT NULL UNIQUE DEFAULT 'NP-' || to_char(now(), 'YYMMDD') || '-' || upper(substr(md5(random()::text), 1, 6)),
