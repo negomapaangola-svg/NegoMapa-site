@@ -100,6 +100,11 @@ SELECT
   criado_em
 FROM negomapa_private.v_produtos_publicos;
 
+-- CREATE VIEW herda os default privileges configurados para postgres no schema public.
+-- Revogar tudo na view nova antes de voltar a conceder apenas SELECT.
+REVOKE ALL PRIVILEGES ON TABLE public.produtos_publicos
+  FROM PUBLIC, anon, authenticated, service_role;
+
 -- 3. Manter leitura pública apenas na view, sem acrescentar grants às tabelas.
 GRANT SELECT ON TABLE public.produtos_publicos
   TO anon, authenticated, service_role;
