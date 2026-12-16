@@ -119,11 +119,17 @@ GRANT SELECT (
 ) ON TABLE public.produtos TO negomapa_public_view_owner;
 
 GRANT SELECT (
+  id,
+  user_id,
   name,
   bairro,
   whatsapp,
   horario_atendimento
 ) ON TABLE public.companies TO negomapa_public_view_owner;
+
+-- Colunas usadas apenas pelas expressões RLS, não projectadas na view.
+GRANT SELECT (estado_aprovacao)
+  ON TABLE public.produtos TO negomapa_public_view_owner;
 
 -- 4. Acrescentar as 13 colunas no fim, preservando as 12 colunas existentes.
 -- A RLS é aplicada ao papel owner nas duas tabelas-base.
@@ -270,6 +276,9 @@ BEGIN
      OR NOT has_column_privilege('negomapa_public_view_owner', 'public.produtos', 'tempo_entrega', 'SELECT')
      OR NOT has_column_privilege('negomapa_public_view_owner', 'public.produtos', 'bairros_entrega', 'SELECT')
      OR NOT has_column_privilege('negomapa_public_view_owner', 'public.produtos', 'permite_levantamento', 'SELECT')
+     OR NOT has_column_privilege('negomapa_public_view_owner', 'public.companies', 'id', 'SELECT')
+     OR NOT has_column_privilege('negomapa_public_view_owner', 'public.companies', 'user_id', 'SELECT')
+     OR NOT has_column_privilege('negomapa_public_view_owner', 'public.produtos', 'estado_aprovacao', 'SELECT')
      OR NOT has_column_privilege('negomapa_public_view_owner', 'public.companies', 'name', 'SELECT')
      OR NOT has_column_privilege('negomapa_public_view_owner', 'public.companies', 'bairro', 'SELECT')
      OR NOT has_column_privilege('negomapa_public_view_owner', 'public.companies', 'whatsapp', 'SELECT')
