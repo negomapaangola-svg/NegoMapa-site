@@ -16,24 +16,11 @@ export default async function FazerPedidoProdutoPage({ params }: { params: Promi
   const { data: produto } = await supabase.from('produtos_publicos').select('id,titulo,preco,preco_promocional,quantidade_stock,disponibilidade,faz_entrega,custo_entrega,permite_levantamento,empresa_nome,empresa_bairro,provincia,municipio,horario_atendimento').eq('slug',slug).maybeSingle()
   if (!produto) notFound()
   const { data: profile } = await supabase.from('profiles').select('nome,telefone,account_type,is_active').eq('id',user.id).maybeSingle()
-  if (!profile || profile.account_type !== 'cliente' || profile.is_active !== true) {
-    const accountType = profile?.account_type === 'empresa'
-      ? 'empresa'
-      : profile?.account_type === 'profissional'
-        ? 'profissional'
-        : profile?.account_type === 'cliente'
-          ? 'cliente'
-          : null
-    const title = !profile
-      ? 'Não foi possível validar a sua conta'
-      : profile.is_active !== true
-        ? 'A sua conta está inactiva'
-        : 'Esta conta não está configurada como cliente'
+  if (!profile || profile.is_active !== true) {
+    const title = !profile ? 'Não foi possível validar a sua conta' : 'A sua conta está inactiva'
     const message = !profile
-      ? 'Não encontrámos um perfil activo associado à sua sessão. Por segurança, não podemos aceitar o pedido neste momento.'
-      : profile.is_active !== true
-        ? 'A sua conta precisa de estar activa para fazer pedidos. Contacte o apoio NegóMapa para verificar o estado da conta.'
-        : `A conta está registada como ${accountType === 'empresa' ? 'empresa' : accountType === 'profissional' ? 'profissional' : 'cliente'}, mas os pedidos de produtos estão disponíveis apenas para contas de cliente activas. Não alterámos o tipo da sua conta.`
+      ? 'Não encontrámos um perfil associado à sua sessão. Por segurança, não podemos aceitar o pedido neste momento.'
+      : 'A sua conta precisa de estar activa para fazer pedidos. Contacte o apoio NegóMapa para verificar o estado da conta.'
     return (
       <MainLayout>
         <section className="min-h-[60vh] bg-cream px-4 py-12 dark:bg-navy-dark">
