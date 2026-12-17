@@ -100,8 +100,21 @@ async function getServices(params: {
     .order('created_at', { ascending: false })
     .range(from, to);
 
-  if (params.q) {
-    query = query.or(`titulo.ilike.%${params.q}%,profissional_id.nome.ilike.%${params.q}%`);
+  // Texto sem caracteres que quebram a sintaxe do filtro .or() nem curingas do ilike.
+  const termo = (params.q || '').replace(/[,()*"'\\%_]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100);
+  if (termo) {
+    // O nome do profissional é pesquisado em separado (o .or() não aceita filtros em relações).
+    const { data: profissionais } = await supabase
+      .from('profissionais')
+      .select('id')
+      .ilike('nome', `%${termo}%`)
+      .limit(200);
+    const idsProfissionais = (profissionais ?? []).map((p) => p.id);
+    const condicoes = [`titulo.ilike.%${termo}%`];
+    if (idsProfissionais.length > 0) {
+      condicoes.push(`profissional_id.in.(${idsProfissionais.join(',')})`);
+    }
+    query = query.or(condicoes.join(','));
   }
 
   if (params.estado) {
