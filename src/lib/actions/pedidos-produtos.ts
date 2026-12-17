@@ -250,3 +250,24 @@ export async function avaliarPedidoProduto(form: FormData): Promise<void> {
   revalidatePath('/pedido-produto/' + pedidoId)
   revalidatePath('/empresa')
 }
+
+// Cliente cancela o próprio pedido, só quando está aceite. O stock é devolvido pelo trigger da base de dados (T13).
+export async function cancelarPedidoProdutoCliente(pedidoId: string): Promise<{ success: boolean; error?: string }> {
+  if (!UUID.test(pedidoId)) return { success: false, error: 'Pedido inválido.' }
+
+  const supabase = await createSupabaseServerClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { success: false, error: 'É necessário iniciar sessão.' }
+
+  const { error } = await supabase.rpc('cancelar_pedido_produto_cliente', { p_pedido_id: pedidoId })
+  if (error) {
+    console.error('Erro ao cancelar pedido de produto. Código:', error.code)
+    return { success: false, error: 'Não foi possível cancelar o pedido. Só pode cancelar pedidos aceites.' }
+  }
+
+  revalidatePath('/pedidos/produtos')
+  revalidatePath('/pedido-produto/' + pedidoId)
+  revalidatePath('/empresa/painel/pedidos')
+  revalidatePath('/empresa/painel/pedidos/' + pedidoId)
+  return { success: true }
+}
