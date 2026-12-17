@@ -149,6 +149,11 @@ export async function criarPedidoProduto(form: FormData): Promise<void> {
   const { data: profile } = await supabase.from('profiles').select('account_type,is_active,nome,telefone').eq('id', user.id).maybeSingle()
   if (profile?.account_type !== 'cliente' || profile.is_active !== true) throw new Error('Apenas clientes activos podem fazer pedidos.')
 
+  // Limite de pedidos por cliente (10 por hora), aplicado na base de dados (migração 20261217140000).
+  const { data: dentroDoLimite, error: erroLimite } = await supabase.rpc('registar_evento_limite', { p_acao: 'pedido_produto' })
+  if (erroLimite) throw new Error('Não foi possível registar o pedido. Tente mais tarde.')
+  if (dentroDoLimite !== true) throw new Error('Fez muitos pedidos seguidos. Tente mais tarde.')
+
   const produtoId = texto(form, 'produto_id')
   const quantidade = Number(texto(form, 'quantidade'))
   const modo = texto(form, 'modo_recebimento')

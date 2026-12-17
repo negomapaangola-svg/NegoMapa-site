@@ -111,6 +111,11 @@ export async function criarPedido(formData: FormData): Promise<ResultadoPedido> 
   if (!user) return { success: false, error: 'Sessão expirada. Inicie sessão novamente.' }
   if (!(await contaClienteActiva(supabase, user.id))) return { success: false, error: 'Apenas clientes activos podem criar pedidos de serviço.' }
 
+  // Limite de pedidos por cliente (10 por hora), aplicado na base de dados (migração 20261217140000).
+  const { data: dentroDoLimite, error: erroLimite } = await supabase.rpc('registar_evento_limite', { p_acao: 'pedido_servico' })
+  if (erroLimite) return { success: false, error: 'Não foi possível registar o pedido. Tente mais tarde.' }
+  if (dentroDoLimite !== true) return { success: false, error: 'Fez muitos pedidos seguidos. Tente mais tarde.' }
+
   const titulo = String(formData.get('titulo') ?? '').trim()
   const descricao = String(formData.get('descricao') ?? '').trim()
   const provincia = String(formData.get('provincia') ?? '').trim()
