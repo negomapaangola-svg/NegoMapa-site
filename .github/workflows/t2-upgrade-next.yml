@@ -1,0 +1,38 @@
+name: T2 upgrade Next.js e sharp (temporário)
+
+on:
+  push:
+    branches: [chore/upgrade-next-sharp]
+    paths: ['.t2-upgrade-request']
+
+permissions:
+  contents: write
+
+jobs:
+  upgrade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: chore/upgrade-next-sharp
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Atualizar next, eslint-config-next e fixar sharp
+        run: |
+          npm install --save-exact next@16.5.2 eslint-config-next@16.5.2
+          npm pkg set overrides.sharp=0.35.5
+          npm install
+          echo "== versões ==" && npm ls next sharp eslint-config-next || true
+      - name: Auditoria de produção
+        run: npm audit --omit=dev || true
+      - name: Verificação de tipos
+        run: npx tsc --noEmit
+      - name: Commit do lockfile
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q --ignore-unmatch .t2-upgrade-request
+          git add package.json package-lock.json
+          git diff --cached --quiet || git commit -q -m "chore(deps): next 16.5.2, eslint-config-next 16.5.2, sharp 0.35.5 (auditoria A1)"
+          git push origin HEAD:chore/upgrade-next-sharp
