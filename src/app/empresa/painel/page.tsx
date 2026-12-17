@@ -70,12 +70,12 @@ export default async function EmpresaPainelPage({ searchParams }: { searchParams
             <Link href={'/empresa/painel/vagas/nova' + queryEmpresa} aria-disabled={!company.is_approved} className={'inline-flex min-h-10 items-center justify-center rounded-lg px-4 py-2 text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 ' + (company.is_approved ? 'bg-orange-600 hover:bg-orange-700' : 'pointer-events-none bg-neutral-400')}>Publicar vaga</Link>
           </div>
           <nav className="mt-3 grid gap-1 sm:grid-cols-2" aria-label="Acções principais da empresa">
-            <Link className={acaoSecundaria} href={'/empresa/painel/vagas' + queryEmpresa}>Gerir vagas <span aria-hidden="true" className="text-neutral-400">→</span></Link>
-            <Link className={acaoSecundaria} href={'/empresa/painel/conteudos' + queryEmpresa}>Gerir serviços e produtos <span aria-hidden="true" className="text-neutral-400">→</span></Link>
-            <Link className={acaoSecundaria} href={'/empresa/painel/candidaturas' + queryEmpresa}>Ver candidaturas <span aria-hidden="true" className="text-neutral-400">→</span></Link>
-            <Link className={acaoSecundaria} href={'/empresa/painel/mensagens' + queryEmpresa}>Mensagens <span aria-hidden="true" className="text-neutral-400">→</span></Link>
-            <Link className={acaoSecundaria} href="/perfil">Perfil e dados da conta <span aria-hidden="true" className="text-neutral-400">→</span></Link>
-            <a className={acaoSecundaria} href="#localizacao-empresa">Actualizar localização <span aria-hidden="true" className="text-neutral-400">→</span></a>
+            <Link className={acaoSecundaria} href={'/empresa/painel/vagas' + queryEmpresa}>Gerir vagas <span aria-hidden="true" className="text-neutral-600 dark:text-neutral-400">→</span></Link>
+            <Link className={acaoSecundaria} href={'/empresa/painel/conteudos' + queryEmpresa}>Gerir serviços e produtos <span aria-hidden="true" className="text-neutral-600 dark:text-neutral-400">→</span></Link>
+            <Link className={acaoSecundaria} href={'/empresa/painel/candidaturas' + queryEmpresa}>Ver candidaturas <span aria-hidden="true" className="text-neutral-600 dark:text-neutral-400">→</span></Link>
+            <Link className={acaoSecundaria} href={'/empresa/painel/mensagens' + queryEmpresa}>Mensagens <span aria-hidden="true" className="text-neutral-600 dark:text-neutral-400">→</span></Link>
+            <Link className={acaoSecundaria} href="/perfil">Perfil e dados da conta <span aria-hidden="true" className="text-neutral-600 dark:text-neutral-400">→</span></Link>
+            <a className={acaoSecundaria} href="#localizacao-empresa">Actualizar localização <span aria-hidden="true" className="text-neutral-600 dark:text-neutral-400">→</span></a>
           </nav>
         </section>
         <section className="grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,0.85fr)]" aria-label="Histórico e informação complementar">

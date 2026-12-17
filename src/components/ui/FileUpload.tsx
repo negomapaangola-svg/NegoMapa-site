@@ -195,7 +195,7 @@ export function FileUpload({ bucket, folder, onUpload, label, accept, currentUrl
                 <div className="space-y-3">
                   <div className="flex flex-col items-center gap-2">
                     <svg
-                      className="w-10 h-10 text-neutral-400 dark:text-neutral-500"
+                      className="w-10 h-10 text-neutral-600 dark:text-neutral-500"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"

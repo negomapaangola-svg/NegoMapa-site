@@ -157,10 +157,11 @@ function LoginForm() {
         className="space-y-4"
       >
         <div>
-          <label className="block text-sm font-medium text-ink dark:text-cream mb-2">
+          <label htmlFor="login-email" className="block text-sm font-medium text-ink dark:text-cream mb-2">
             Email
           </label>
           <input
+            id="login-email"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -171,11 +172,12 @@ function LoginForm() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-ink dark:text-cream mb-2">
+          <label htmlFor="login-senha" className="block text-sm font-medium text-ink dark:text-cream mb-2">
             Senha
           </label>
           <div className="relative">
             <input
+              id="login-senha"
               type={mostrarSenha ? "text" : "password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}

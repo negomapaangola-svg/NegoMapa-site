@@ -119,7 +119,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
   return <Card padding="none" className="flex h-full flex-col overflow-hidden">
     <Link href={product.href} className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500">
       <div className="aspect-[4/3] overflow-hidden bg-neutral-100 dark:bg-neutral-800">
-        <AppImage src={product.image} alt={product.name} width={800} height={600} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" fallback={<span className="flex h-full items-center justify-center text-4xl text-neutral-400" aria-hidden="true">🛒</span>} />
+        <AppImage src={product.image} alt={product.name} width={800} height={600} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" fallback={<span className="flex h-full items-center justify-center text-4xl text-neutral-600 dark:text-neutral-400" aria-hidden="true">🛒</span>} />
       </div>
     </Link>
     <div className="flex flex-1 flex-col gap-2 p-4">
@@ -150,7 +150,7 @@ export function ServiceCard({ service }: { service: ServiceCardData }) {
   return <Card padding="none" className="flex h-full flex-col overflow-hidden">
     <Link href={service.href} className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500">
       <div className="aspect-[4/3] overflow-hidden bg-neutral-100 dark:bg-neutral-800">
-        <AppImage src={service.image} alt={service.name} width={800} height={600} className="h-full w-full object-cover" fallback={<span className="flex h-full items-center justify-center text-4xl text-neutral-400" aria-hidden="true">🛠</span>} />
+        <AppImage src={service.image} alt={service.name} width={800} height={600} className="h-full w-full object-cover" fallback={<span className="flex h-full items-center justify-center text-4xl text-neutral-600 dark:text-neutral-400" aria-hidden="true">🛠</span>} />
       </div>
     </Link>
     <div className="flex flex-1 flex-col gap-2 p-4">

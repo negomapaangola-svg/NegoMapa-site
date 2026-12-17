@@ -60,7 +60,7 @@ export function ServicePagination({ currentPage, totalPages, searchParams }: Ser
             page === currentPage - 2 ||
             page === currentPage + 2
           ) {
-            return <span key={page} className="px-2 text-neutral-400">…</span>;
+            return <span key={page} className="px-2 text-neutral-600 dark:text-neutral-400">…</span>;
           }
           return null;
         })}

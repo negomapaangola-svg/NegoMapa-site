@@ -143,7 +143,7 @@ export default async function ProdutoPage({ params }: { params: Promise<{ slug: 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-card-border bg-white/95 p-3 backdrop-blur dark:bg-neutral-900/95">
         <div className="mx-auto grid max-w-5xl grid-cols-2 gap-3">
           <Link href={`/produto/${produto.slug}/pedido`} className="rounded-xl bg-orange-500 px-4 py-3 text-center font-bold text-ink">Fazer Pedido</Link>
-          {whatsapp ? <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer" className="rounded-xl border border-green-600 px-4 py-3 text-center font-bold text-green-700 dark:text-green-300">WhatsApp</a> : <span className="rounded-xl border border-card-border px-4 py-3 text-center text-sm text-neutral-400">WhatsApp indisponível</span>}
+          {whatsapp ? <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer" className="rounded-xl border border-green-600 px-4 py-3 text-center font-bold text-green-700 dark:text-green-300">WhatsApp</a> : <span className="rounded-xl border border-card-border px-4 py-3 text-center text-sm text-neutral-600 dark:text-neutral-400">WhatsApp indisponível</span>}
         </div>
       </div>
     </MainLayout>

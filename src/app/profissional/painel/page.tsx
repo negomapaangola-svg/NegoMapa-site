@@ -79,10 +79,10 @@ export default async function ProfissionalPainelPage() {
             <Link href="/cadastrar-servico" aria-disabled={!aprovado} className={'inline-flex min-h-10 items-center justify-center rounded-lg px-4 py-2 text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 ' + (aprovado ? 'bg-orange-600 hover:bg-orange-700' : 'pointer-events-none bg-neutral-400')}>Publicar serviço</Link>
           </div>
           <nav className="mt-3 grid gap-1 sm:grid-cols-2" aria-label="Acções principais do profissional">
-            <Link className={acaoSecundaria} href="/servicos">Gerir e consultar serviços <span aria-hidden="true" className="text-neutral-400">→</span></Link>
-            <Link className={acaoSecundaria} href="/profissional/painel/pedidos">Ver pedidos <span aria-hidden="true" className="text-neutral-400">→</span></Link>
-            <Link className={acaoSecundaria} href="/editar-perfil#portfolio">Editar portfólio <span aria-hidden="true" className="text-neutral-400">→</span></Link>
-            <Link className={acaoSecundaria} href="/editar-perfil#disponibilidade">Actualizar disponibilidade <span aria-hidden="true" className="text-neutral-400">→</span></Link>
+            <Link className={acaoSecundaria} href="/servicos">Gerir e consultar serviços <span aria-hidden="true" className="text-neutral-600 dark:text-neutral-400">→</span></Link>
+            <Link className={acaoSecundaria} href="/profissional/painel/pedidos">Ver pedidos <span aria-hidden="true" className="text-neutral-600 dark:text-neutral-400">→</span></Link>
+            <Link className={acaoSecundaria} href="/editar-perfil#portfolio">Editar portfólio <span aria-hidden="true" className="text-neutral-600 dark:text-neutral-400">→</span></Link>
+            <Link className={acaoSecundaria} href="/editar-perfil#disponibilidade">Actualizar disponibilidade <span aria-hidden="true" className="text-neutral-600 dark:text-neutral-400">→</span></Link>
           </nav>
           {!aprovado && <p className="mt-2 text-xs text-neutral-500 dark:text-neutral-400">A publicação de serviços fica bloqueada até à aprovação.</p>}
         </section>

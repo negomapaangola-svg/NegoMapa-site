@@ -83,10 +83,11 @@ export default function RedefinirSenhaPage() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-ink dark:text-cream mb-2">
+            <label htmlFor="nova-senha" className="block text-sm font-medium text-ink dark:text-cream mb-2">
               Nova senha
             </label>
             <input
+              id="nova-senha"
               type="password"
               value={senha}
               onChange={(e) => setSenha(e.target.value)}
@@ -98,10 +99,11 @@ export default function RedefinirSenhaPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-ink dark:text-cream mb-2">
+            <label htmlFor="confirmar-senha" className="block text-sm font-medium text-ink dark:text-cream mb-2">
               Confirmar nova senha
             </label>
             <input
+              id="confirmar-senha"
               type="password"
               value={confirmarSenha}
               onChange={(e) => setConfirmarSenha(e.target.value)}

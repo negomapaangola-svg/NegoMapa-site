@@ -62,7 +62,7 @@ export function Pagination({ currentPage, totalPages, searchParams }: Pagination
           }
           if (page === currentPage - 2 || page === currentPage + 2) {
             return (
-              <span key={page} className="px-2 text-neutral-400">
+              <span key={page} className="px-2 text-neutral-600 dark:text-neutral-400">
                 …
               </span>
             );
