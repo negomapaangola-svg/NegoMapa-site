@@ -1,5 +1,7 @@
 "use client"
 
+import { SENHA_MINIMA } from "@/lib/senha"
+
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -11,7 +13,7 @@ type Props = {
   destino: string
 }
 
-const PALAVRA_PASSE_MINIMA = 8
+const PALAVRA_PASSE_MINIMA = SENHA_MINIMA
 
 const campo =
   "w-full px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"

@@ -19,7 +19,7 @@ export default async function ContaConfiguracoesPage({ searchParams }: { searchP
   const pref = preferences ?? { plataforma: true, email: false, whatsapp: false }
   const messages: Record<string, string> = {
     nome: 'Verifique o nome introduzido.', contacto: 'Verifique os contactos.', avatar: 'É necessária uma imagem válida do armazenamento NegóMapa.',
-    notificacoes: 'Não foi possível guardar as preferências.', password: 'A palavra-passe deve ter pelo menos 10 caracteres e as confirmações devem coincidir.',
+    notificacoes: 'Não foi possível guardar as preferências.', password: 'Confirme a palavra-passe actual. A nova deve ter pelo menos 10 caracteres e as confirmações devem coincidir.',
     confirmacao: 'Escreva ELIMINAR para confirmar o pedido.', motivo: 'Indique um motivo entre 10 e 1000 caracteres.', pedido: 'Não foi possível enviar o pedido ao administrador.',
     estado: 'Não foi possível alterar o estado da conta.', storage: 'Não foi possível remover todos os ficheiros associados. A conta continua pendente de eliminação; tente novamente.', conversao: 'Não foi possível enviar o pedido de mudança de tipo. Verifique os dados e tente novamente.',
     pedido_tipo: 'Não foi possível enviar o pedido. Verifique se já existe um pedido pendente.',
@@ -66,6 +66,7 @@ export default async function ContaConfiguracoesPage({ searchParams }: { searchP
     <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
       <div id="seguranca"><h2 className="font-semibold">Segurança</h2><p className="text-sm text-slate-500">O email de autenticação não pode ser alterado nesta fase.</p></div>
       <form action={alterarPalavraPasse} className="grid gap-3 sm:grid-cols-2">
+        <label className="space-y-1.5 text-sm font-medium sm:col-span-2">Palavra-passe actual<input name="current_password" type="password" autoComplete="current-password" required className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 dark:border-slate-700 dark:bg-slate-950" /></label>
         <label className="space-y-1.5 text-sm font-medium">Nova palavra-passe<input name="password" type="password" autoComplete="new-password" required minLength={10} className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 dark:border-slate-700 dark:bg-slate-950" /></label>
         <label className="space-y-1.5 text-sm font-medium">Confirmar palavra-passe<input name="confirmation" type="password" autoComplete="new-password" required minLength={10} className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 dark:border-slate-700 dark:bg-slate-950" /></label>
         <div className="sm:col-span-2"><button className="inline-flex min-h-11 items-center rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white hover:bg-slate-700 dark:bg-white dark:text-slate-900">Actualizar palavra-passe</button></div>

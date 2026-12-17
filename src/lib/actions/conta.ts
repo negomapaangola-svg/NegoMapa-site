@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { isAdmin } from '@/lib/auth'
+import { SENHA_MAXIMA, SENHA_MINIMA } from '@/lib/senha'
 
 type ContaProfile = {
   id: string
@@ -601,10 +602,15 @@ export async function guardarNotificacoesConta(form: FormData): Promise<void> {
 }
 
 export async function alterarPalavraPasse(form: FormData): Promise<void> {
-  const { supabase } = await authenticated(true)
+  const { supabase, user } = await authenticated(true)
+  const atual = field(form, 'current_password')
   const password = field(form, 'password')
   const confirmation = field(form, 'confirmation')
-  if (password.length < 10 || password.length > 128 || password !== confirmation) redirect('/conta/configuracoes?erro=password')
+  if (!atual || password.length < SENHA_MINIMA || password.length > SENHA_MAXIMA || password !== confirmation) redirect('/conta/configuracoes?erro=password')
+  // Reautenticação: a palavra-passe actual tem de estar correcta antes de a alterar.
+  if (!user.email) redirect('/conta/configuracoes?erro=password')
+  const { error: erroAtual } = await supabase.auth.signInWithPassword({ email: user.email, password: atual })
+  if (erroAtual) redirect('/conta/configuracoes?erro=password')
   const { error } = await supabase.auth.updateUser({ password })
   if (error) redirect('/conta/configuracoes?erro=password')
   redirect('/conta/configuracoes?password=1')

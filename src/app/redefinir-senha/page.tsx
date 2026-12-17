@@ -1,5 +1,7 @@
 "use client"
 
+import { SENHA_MAXIMA, SENHA_MINIMA } from '@/lib/senha'
+
 import * as React from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/Button"
@@ -16,8 +18,8 @@ export default function RedefinirSenhaPage() {
     e.preventDefault()
     setError(null)
 
-    if (senha.length < 8) {
-      setError('A nova senha deve ter pelo menos 8 caracteres.')
+    if (senha.length < SENHA_MINIMA || senha.length > SENHA_MAXIMA) {
+      setError(`A nova senha deve ter entre ${SENHA_MINIMA} e ${SENHA_MAXIMA} caracteres.`)
       return
     }
 
@@ -65,7 +67,7 @@ export default function RedefinirSenhaPage() {
             <li>O e-mail pode aparecer como enviado pelo Supabase.</li>
             <li>Abra o e-mail e clique no botão ou link “Redefinir senha”.</li>
             <li>Será levado para esta página para criar uma nova senha.</li>
-            <li>Crie uma senha com pelo menos 8 caracteres.</li>
+            <li>Crie uma senha com pelo menos 10 caracteres.</li>
             <li>Depois de guardar, volte à página de login e entre com a nova senha.</li>
           </ol>
           <p className="mt-3 text-sm text-neutral-600 dark:text-cream-text">
@@ -90,7 +92,7 @@ export default function RedefinirSenhaPage() {
               onChange={(e) => setSenha(e.target.value)}
               className="w-full px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
               required
-              minLength={8}
+              minLength={SENHA_MINIMA}
               disabled={isLoading}
             />
           </div>
@@ -105,7 +107,7 @@ export default function RedefinirSenhaPage() {
               onChange={(e) => setConfirmarSenha(e.target.value)}
               className="w-full px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
               required
-              minLength={8}
+              minLength={SENHA_MINIMA}
               disabled={isLoading}
             />
           </div>

@@ -1,5 +1,7 @@
 "use client"
 
+import { SENHA_MAXIMA, SENHA_MINIMA } from '@/lib/senha'
+
 import * as React from "react"
 import type { User } from "@supabase/supabase-js"
 import Link from "next/link"
@@ -124,8 +126,8 @@ export default function CadastrarEmpresaPage() {
     e.preventDefault()
     setAccountError(null)
 
-    if (account.password.length < 8) {
-      setAccountError("A palavra-passe deve ter pelo menos 8 caracteres.")
+    if (account.password.length < SENHA_MINIMA || account.password.length > SENHA_MAXIMA) {
+      setAccountError(`A palavra-passe deve ter entre ${SENHA_MINIMA} e ${SENHA_MAXIMA} caracteres.`)
       return
     }
     if (account.password !== account.confirm) {
@@ -381,7 +383,7 @@ export default function CadastrarEmpresaPage() {
                   name="password"
                   value={account.password}
                   onChange={handleAccountChange}
-                  minLength={8}
+                  minLength={SENHA_MINIMA}
                   className="w-full px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
                   required
                 />
@@ -393,7 +395,7 @@ export default function CadastrarEmpresaPage() {
                   name="confirm"
                   value={account.confirm}
                   onChange={handleAccountChange}
-                  minLength={8}
+                  minLength={SENHA_MINIMA}
                   className="w-full px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
                   required
                 />
