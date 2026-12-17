@@ -414,15 +414,18 @@ export async function guardarPerfilConta(form: FormData): Promise<void> {
       try { portfolio = JSON.parse(portfolioRaw) } catch { redirect('/conta/perfil?erro=portfolio') }
       if (!validPortfolioItems(portfolio, 'profissionais-portfolio', user.id)) redirect('/conta/perfil?erro=portfolio')
     }
-    const { data: owned } = await supabase.from('profissionais').select('id,nome,categoria_id,provincia,municipio,experiencia_faixa,bio,telefone,whatsapp').eq('user_id', user.id).maybeSingle()
+    const { data: owned } = await supabase.from('profissionais').select('id,nome,categoria_id,provincia,municipio,experiencia_faixa,bio,whatsapp').eq('user_id', user.id).maybeSingle()
     if (!owned) redirect('/conta/perfil?erro=sem-perfil')
+    // telefone é privado: só o dono lê via RPC (a coluna já não tem SELECT para authenticated).
+    const { data: contactoProprio } = await supabase.rpc('get_my_professional_account')
+    const telefoneAtual = contactoProprio?.[0]?.telefone ?? null
     const categoriaId = field(form, 'categoria_id') || null
     const provincia = field(form, 'provincia') || null
     const municipio = field(form, 'municipio') || null
     if (!provincia || !municipio) redirect('/conta/perfil?erro=localizacao')
     const experiencia = field(form, 'experiencia_faixa') || null
     const bio = field(form, 'bio') || null
-    const requiredChanged = owned.nome !== nome || owned.categoria_id !== categoriaId || owned.provincia !== provincia || owned.municipio !== municipio || owned.experiencia_faixa !== experiencia || owned.bio !== bio || owned.telefone !== (telefone || null) || owned.whatsapp !== (whatsapp || null)
+    const requiredChanged = owned.nome !== nome || owned.categoria_id !== categoriaId || owned.provincia !== provincia || owned.municipio !== municipio || owned.experiencia_faixa !== experiencia || owned.bio !== bio || telefoneAtual !== (telefone || null) || owned.whatsapp !== (whatsapp || null)
     const { data: actualizado, error } = await supabase.from('profissionais').update({
       nome, telefone: telefone || null, whatsapp: whatsapp || null, bio,
       provincia, municipio, bairro: field(form, 'bairro') || null,
