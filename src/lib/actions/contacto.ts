@@ -9,18 +9,20 @@ export type ContactoResult = {
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-// Cliente sem sessão: a política de INSERT de contact_submissions é apenas para o papel anon.
-// Com a sessão de um utilizador autenticado, o insert seria recusado pela RLS.
-function clienteAnonimo() {
+// Cliente com chave de serviço, só no servidor. Desde a migração 20261217130000, os papéis
+// anon e authenticated não têm privilégios de escrita em contact_submissions.
+function clienteServico() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  if (!url || !anonKey) {
+  const chave = process.env.SUPABASE_SERVICE_ROLE_KEY
+  if (!url || !chave) {
     throw new Error('Variáveis do Supabase em falta')
   }
-  return createClient(url, anonKey, {
+  return createClient(url, chave, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   })
 }
+
+const LIMITE_POR_EMAIL_HORA = 3
 
 export async function enviarContacto(formData: FormData): Promise<ContactoResult> {
   // Campo de isco (honeypot): preenchido só por robôs. Responde como sucesso sem gravar.
@@ -46,11 +48,28 @@ export async function enviarContacto(formData: FormData): Promise<ContactoResult
     return { success: false, error: 'A mensagem deve ter entre 10 e 2000 caracteres.' }
   }
 
-  const supabase = clienteAnonimo()
-  // Sem .select(): o papel anon não tem política de SELECT nesta tabela.
+  const emailNormalizado = email.toLowerCase()
+  const supabase = clienteServico()
+
+  // Limite simples por correio eletrónico: evita rajadas do mesmo remetente.
+  const desde = new Date(Date.now() - 60 * 60 * 1000).toISOString()
+  const { count, error: erroContagem } = await supabase
+    .from('contact_submissions')
+    .select('id', { count: 'exact', head: true })
+    .eq('email', emailNormalizado)
+    .gte('created_at', desde)
+
+  if (erroContagem) {
+    console.error('Erro ao verificar limite de contacto. Código:', erroContagem.code)
+    return { success: false, error: 'Não foi possível enviar a mensagem. Tente novamente mais tarde.' }
+  }
+  if ((count ?? 0) >= LIMITE_POR_EMAIL_HORA) {
+    return { success: false, error: 'Já recebemos várias mensagens deste correio eletrónico. Tente mais tarde.' }
+  }
+
   const { error } = await supabase.from('contact_submissions').insert({
     name: nome,
-    email,
+    email: emailNormalizado,
     phone: telefone || null,
     message: mensagem,
   })
