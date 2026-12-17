@@ -3,6 +3,7 @@ import { Inter, Space_Grotesk } from 'next/font/google';
 import './globals.css';
 import { AdminBottomBar } from '@/components/layout/AdminBottomBar';
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics';
+import { ConsentimentoCookies } from '@/components/analytics/ConsentimentoCookies';
 import { OG_IMAGE_PATH, OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT } from '@/lib/og';
 import { TEMA_SCRIPT } from '@/lib/tema';
 import { ToastProvider } from '@/components/ui/ToastProvider';
@@ -146,6 +147,7 @@ export default function RootLayout({
           </a>
           {children}
           <GoogleAnalytics />
+          <ConsentimentoCookies />
           <AdminBottomBar />
         </ToastProvider>
       </body>

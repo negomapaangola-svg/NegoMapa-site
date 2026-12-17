@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { PaginaLegal, Seccao } from '@/components/legal/PaginaLegal';
+import { AlterarEscolhaCookies } from '@/components/analytics/AlterarEscolhaCookies';
 
 export const metadata: Metadata = {
   title: 'Política de Cookies | NegóMapa',
@@ -57,6 +58,11 @@ export default function CookiesPage() {
         <p>
           O Google Analytics pode utilizar cookies e tecnologias semelhantes para recolher estas informações.
         </p>
+        <p>
+          Estes cookies só são instalados se o utilizador aceitar expressamente. Se recusar, o Google Analytics
+          não é carregado e nenhum destes dados é recolhido. A escolha pode ser alterada a qualquer momento
+          na secção 7.
+        </p>
       </Seccao>
 
       <Seccao titulo="5. Cookies relacionados com o login com Google">
@@ -90,6 +96,13 @@ export default function CookiesPage() {
           A bloqueação dos cookies técnicos pode impedir o funcionamento correto de áreas que exigem início de
           sessão, como a conta, painéis, formulários protegidos e outras funcionalidades reservadas.
         </p>
+        <p>
+          Pode também alterar a sua escolha sobre o Google Analytics a qualquer momento. Ao alterar, o banner
+          de cookies volta a aparecer na próxima visita.
+        </p>
+        <div>
+          <AlterarEscolhaCookies />
+        </div>
       </Seccao>
 
       <Seccao titulo="8. Alterações a esta política">
