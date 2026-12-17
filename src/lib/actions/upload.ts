@@ -97,6 +97,11 @@ export async function uploadFile(
     return { error: 'Utilizador não autenticado' }
   }
 
+  // Limite de envios por utilizador (60 por hora), aplicado na base de dados (migração 20261217150000).
+  const { data: dentroDoLimite, error: erroLimite } = await supabase.rpc('registar_evento_limite', { p_acao: 'upload' })
+  if (erroLimite) return { error: 'Não foi possível enviar o ficheiro. Tente mais tarde.' }
+  if (dentroDoLimite !== true) return { error: 'Envio de ficheiros demasiado frequente. Tente mais tarde.' }
+
   const extension = getExtension(file.type)
   const uniqueName = `${randomUUID()}.${extension}`
   const path = `${user.id}/${folder}/${uniqueName}`
