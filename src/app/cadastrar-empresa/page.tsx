@@ -366,9 +366,10 @@ export default function CadastrarEmpresaPage() {
 
             <form onSubmit={handleAccountSubmit} className="space-y-4 bg-white rounded-[4px] p-6 shadow dark:bg-neutral-800">
               <div>
-                <label className="block text-sm font-medium text-ink dark:text-cream mb-2">Email</label>
+                <label htmlFor="empresa-email" className="block text-sm font-medium text-ink dark:text-cream mb-2">Email</label>
                 <input
                   type="email"
+                  id="empresa-email"
                   name="email"
                   value={account.email}
                   onChange={handleAccountChange}
@@ -377,9 +378,10 @@ export default function CadastrarEmpresaPage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-ink dark:text-cream mb-2">Senha</label>
+                <label htmlFor="empresa-senha" className="block text-sm font-medium text-ink dark:text-cream mb-2">Senha</label>
                 <input
                   type="password"
+                  id="empresa-senha"
                   name="password"
                   value={account.password}
                   onChange={handleAccountChange}
@@ -389,9 +391,10 @@ export default function CadastrarEmpresaPage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-ink dark:text-cream mb-2">Confirmar palavra-passe</label>
+                <label htmlFor="empresa-confirmar" className="block text-sm font-medium text-ink dark:text-cream mb-2">Confirmar palavra-passe</label>
                 <input
                   type="password"
+                  id="empresa-confirmar"
                   name="confirm"
                   value={account.confirm}
                   onChange={handleAccountChange}

@@ -375,10 +375,10 @@ export function ProfileForm({ initialData, categorias, defaultData }: ProfileFor
             </div>
 
             <div id="disponibilidade">
-              <label className="block text-sm font-medium text-ink dark:text-cream mb-2">
+              <p id="dias-disponibilidade-titulo" className="block text-sm font-medium text-ink dark:text-cream mb-2">
                 Dias de Disponibilidade
-              </label>
-              <div className="flex flex-wrap gap-3 mt-1">
+              </p>
+              <div role="group" aria-labelledby="dias-disponibilidade-titulo" className="flex flex-wrap gap-3 mt-1">
                 {['seg', 'ter', 'qua', 'qui', 'sex', 'sab', 'dom'].map(day => (
                   <label key={day} className="inline-flex items-center gap-2 cursor-pointer">
                     <input
@@ -396,10 +396,10 @@ export function ProfileForm({ initialData, categorias, defaultData }: ProfileFor
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-ink dark:text-cream mb-2">
+              <p id="horarios-disponibilidade-titulo" className="block text-sm font-medium text-ink dark:text-cream mb-2">
                 Horários de Disponibilidade
-              </label>
-              <div className="flex flex-wrap gap-3 mt-1">
+              </p>
+              <div role="group" aria-labelledby="horarios-disponibilidade-titulo" className="flex flex-wrap gap-3 mt-1">
                 {[
                   { key: 'manha', label: 'Manhã' },
                   { key: 'tarde', label: 'Tarde' },
@@ -422,9 +422,9 @@ export function ProfileForm({ initialData, categorias, defaultData }: ProfileFor
 
             <div id="portfolio">
               <div className="flex items-center justify-between mb-2">
-                <label className="block text-sm font-medium text-ink dark:text-cream">
+                <p className="block text-sm font-medium text-ink dark:text-cream">
                   Portfolio
-                </label>
+                </p>
                 <button
                   type="button"
                   onClick={handlePortfolioAdd}

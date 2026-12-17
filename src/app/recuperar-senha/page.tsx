@@ -60,10 +60,11 @@ export default function RecuperarSenhaPage() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-ink dark:text-cream mb-2">
+            <label htmlFor="recuperar-email" className="block text-sm font-medium text-ink dark:text-cream mb-2">
               Email
             </label>
             <input
+              id="recuperar-email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
