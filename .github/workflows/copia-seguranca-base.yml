@@ -1,0 +1,61 @@
+name: Cópia de segurança da base de dados
+
+# Gera uma cópia diária da base de dados do Supabase, cifrada com AES-256.
+# O repositório é público: a cópia nunca é guardada em claro.
+# Segredos necessários (Settings > Secrets and variables > Actions):
+#   SUPABASE_DB_URL     — URL de ligação PostgreSQL (pooler de sessão, porta 5432), com a senha da base.
+#   BACKUP_PASSPHRASE   — senha de cifra da cópia. Guardar também num gestor de senhas.
+# Restauro: ver docs/copias-seguranca.md.
+
+on:
+  schedule:
+    - cron: '30 2 * * *'   # 02:30 UTC = 03:30 em Luanda
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  copia:
+    name: Gerar cópia cifrada
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Verificar segredos
+        run: |
+          if [ -z "$DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "Faltam os segredos SUPABASE_DB_URL ou BACKUP_PASSPHRASE."
+            exit 1
+          fi
+
+      - name: Exportar esquemas (cliente PostgreSQL 17)
+        run: |
+          docker run --rm --network host -e DB_URL postgres:17 \
+            sh -c 'pg_dump "$DB_URL" --no-owner --no-acl --format=plain \
+              --schema=public --schema=negomapa_private --schema=auth' > copia.sql
+          test -s copia.sql
+          if [ "$(wc -c < copia.sql)" -lt 100000 ]; then
+            echo "Cópia demasiado pequena; possível falha na exportação."
+            exit 1
+          fi
+
+      - name: Comprimir e cifrar
+        run: |
+          gzip -9 copia.sql
+          openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt \
+            -in copia.sql.gz -out copia-base.sql.gz.enc -pass env:BACKUP_PASSPHRASE
+          rm -f copia.sql.gz
+          sha256sum copia-base.sql.gz.enc > copia-base.sha256
+
+      - name: Guardar artefacto cifrado (14 dias)
+        uses: actions/upload-artifact@v4
+        with:
+          name: copia-base-${{ github.run_id }}
+          path: |
+            copia-base.sql.gz.enc
+            copia-base.sha256
+          retention-days: 14
+          if-no-files-found: error
