@@ -1,0 +1,39 @@
+name: Testes RLS por papel
+
+on:
+  pull_request:
+    paths:
+      - 'supabase/**'
+      - '.github/workflows/rls-testes.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verificar segredo
+        run: |
+          if [ -z "$DB_URL" ]; then
+            echo "::warning::SUPABASE_DB_URL não configurado. Testes RLS não executados. Ver docs/monitorizacao.md."
+            exit 0
+          fi
+
+      - name: Instalar cliente PostgreSQL
+        if: env.DB_URL != ''
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+
+      - name: Correr testes de permissões (só leitura)
+        if: env.DB_URL != ''
+        run: psql "$DB_URL" -v ON_ERROR_STOP=1 -X -q -f supabase/tests/rls_por_papel.sql
