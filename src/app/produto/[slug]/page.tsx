@@ -91,7 +91,7 @@ export default async function ProdutoPage({ params }: { params: Promise<{ slug: 
   const localizacaoLoja = [produto.empresa_bairro, produto.municipio, produto.provincia].filter(Boolean).join(', ');
 
   return (
-    <MainLayout>
+    <MainLayout hideHeader>
       <section className="bg-cream pb-10 pt-0 dark:bg-navy-dark lg:pb-16" aria-labelledby="produto-titulo">
         <div className="mx-auto max-w-5xl px-0 pb-28 sm:px-6 lg:px-8">
           <Card variant="liquid" padding="none" className="overflow-hidden border-card-border">
