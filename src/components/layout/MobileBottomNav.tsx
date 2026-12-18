@@ -3,7 +3,7 @@ import Link from 'next/link';
 const ITEMS = [
   { href: '/', label: 'Início', icon: '⌂' },
   { href: '/descobrir?tipo=produtos', label: 'Produtos', icon: '▦' },
-  { href: '/mapa', label: 'Mapa', icon: '⌖' },
+  { href: 'https://www.google.com/maps/search/?api=1&query=lojas+perto+de+mim', label: 'Mapa', icon: '⌖' },
   { href: '/pedidos', label: 'Pedidos', icon: '▤' },
   { href: '/conta/perfil', label: 'Perfil', icon: '○' },
 ];
