@@ -76,8 +76,9 @@ jobs:
           for r in anon authenticated service_role supabase_admin; do
             psql -h localhost -U postgres -d restauro -c "create role $r nologin" || true
           done
-          psql -h localhost -U postgres -d restauro -v ON_ERROR_STOP=1 -c 'create extension if not exists pgcrypto; create extension if not exists "uuid-ossp";'
+          # Extensões só depois do dump: criá-las antes instala-as no esquema public e o dump falha
           psql -h localhost -U postgres -d restauro -v ON_ERROR_STOP=1 -q -f restauro.sql
+          psql -h localhost -U postgres -d restauro -v ON_ERROR_STOP=1 -c 'create extension if not exists pgcrypto; create extension if not exists "uuid-ossp";'
           PROFILES=$(psql -h localhost -U postgres -d restauro -tA -c 'select count(*) from public.profiles')
           PROFISSIONAIS=$(psql -h localhost -U postgres -d restauro -tA -c 'select count(*) from public.profissionais')
           echo "Linhas restauradas: profiles=$PROFILES profissionais=$PROFISSIONAIS" >> "$GITHUB_STEP_SUMMARY"
