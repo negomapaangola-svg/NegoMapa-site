@@ -33,4 +33,5 @@ porque precisa de dois segredos. Enquanto não estiverem configurados, não há 
 
 ## Histórico de testes de restauro
 
-- Ainda não realizado.
+- 2026-12-18 — Restauro automático no workflow (execução 50312823006, commit `de91e56`): **passou**. Cópia gerada, cifrada, restaurada numa base descartável dentro do contentor e verificada (`profiles` com linhas). Os erros "role already exists" e "reserved" nos registos são esperados: os papéis criam-se com `|| true`.
+- Pendente: o restauro automático confirma que o ficheiro cifrado se descifra e carrega. Não substitui um teste manual trimestral, com revisão das contagens de tabelas.
