@@ -1,0 +1,35 @@
+name: Regenerar lockfile (temporário)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  regenerar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: chore/override-source-map-js
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Regenerar package-lock.json
+        run: npm install --package-lock-only --ignore-scripts
+      - name: Ver alterações
+        run: git diff --stat
+      - name: Confirmar e enviar
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if git diff --cached --quiet; then echo "Sem alterações ao lockfile"; exit 0; fi
+          git commit -m "chore(deps): regenerar lockfile com override source-map-js (auditoria A1)
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_0117Agoy9Myp5aYudxEMDGXz"
+          git push origin HEAD:chore/override-source-map-js
