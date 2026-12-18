@@ -28,8 +28,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add package-lock.json
           if git diff --cached --quiet; then echo "Sem alterações ao lockfile"; exit 0; fi
-          git commit -m "chore(deps): regenerar lockfile com override source-map-js (auditoria A1)
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_0117Agoy9Myp5aYudxEMDGXz"
+          git commit -m "chore(deps): regenerar lockfile com override source-map-js (auditoria A1)" -m "Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>" -m "Claude-Session: https://claude.ai/code/session_0117Agoy9Myp5aYudxEMDGXz"
           git push origin HEAD:chore/override-source-map-js
