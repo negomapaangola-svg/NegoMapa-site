@@ -6,7 +6,6 @@ import { MainLayout } from '@/components/layout/MainLayout';
 import { Card } from '@/components/ui/Card';
 import { createSupabaseServerClient } from '@/lib/supabase-server';
 import { formatCurrency } from '@/lib/utils';
-import { IMAGENS } from '@/lib/imagens';
 
 interface ProdutoRaw {
   id: string;
@@ -94,27 +93,14 @@ export default async function ProdutoPage({ params }: { params: Promise<{ slug: 
   return (
     <MainLayout>
       <section className="bg-cream pb-10 pt-0 dark:bg-navy-dark lg:pb-16" aria-labelledby="produto-titulo">
-        <div className="mx-auto max-w-5xl px-4 pb-28 sm:px-6 lg:px-8">
-          <Link href="/descobrir?tipo=produtos" className="inline-flex items-center gap-1 text-sm text-neutral-500 hover:text-orange-500 dark:text-cream-text/70 dark:hover:text-orange-300">
-            ← Voltar aos produtos
-          </Link>
-          <Card variant="liquid" padding="lg" className="mt-6 border-card-border">
-            <div className="grid gap-8 md:grid-cols-2">
-              <div className="space-y-3">
-                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-neutral-100 dark:bg-neutral-700">
-                  <Image src={produto.imagens[0] ?? IMAGENS.servicoPadrao} alt={produto.titulo} width={1200} height={900} priority sizes="(max-width: 768px) 100vw, 50vw" className="h-full w-full object-cover" />
-                </div>
-                {produto.imagens.length > 1 && (
-                  <div className="grid grid-cols-3 gap-3">
-                    {produto.imagens.slice(1, 6).map((url, indice) => (
-                      <div key={url} className="relative aspect-square overflow-hidden rounded-xl bg-neutral-100 dark:bg-neutral-700">
-                        <Image src={url} alt={`${produto.titulo} — imagem ${indice + 2}`} width={400} height={400} loading="lazy" sizes="(max-width: 768px) 33vw, 150px" className="h-full w-full object-cover" />
-                      </div>
-                    ))}
-                  </div>
-                )}
+        <div className="mx-auto max-w-5xl px-0 pb-28 sm:px-6 lg:px-8">
+          <Card variant="liquid" padding="none" className="overflow-hidden border-card-border">
+            <div className="flex flex-col">
+              <div className="relative aspect-[16/9] w-full overflow-hidden bg-neutral-100 dark:bg-neutral-700">
+                <Image src={produto.imagens[0]} alt={produto.titulo} fill priority sizes="100vw" className="object-cover" />
+                <Link href="/descobrir?tipo=produtos" className="absolute left-4 top-4 inline-flex min-h-11 items-center rounded-full bg-white/95 px-4 text-sm font-bold text-ink shadow-md">← Voltar</Link>
               </div>
-              <div>
+              <div className="p-5 sm:p-8">
                 {produto.categoria && <span className="inline-flex rounded-full bg-orange-100 px-3 py-1 text-sm font-medium text-orange-700 dark:bg-orange-900/30 dark:text-orange-300">{produto.categoria.nome}</span>}
                 <h1 id="produto-titulo" className="mt-3 text-3xl font-bold text-ink dark:text-cream">{produto.titulo}</h1>
                 {produto.resumo && <p className="mt-2 text-sm text-neutral-600 dark:text-cream-text">{produto.resumo}</p>}
@@ -141,10 +127,10 @@ export default async function ProdutoPage({ params }: { params: Promise<{ slug: 
           </Card>
         </div>
       </section>
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-card-border bg-white/95 p-3 backdrop-blur dark:bg-neutral-900/95">
-        <div className="mx-auto grid max-w-5xl grid-cols-2 gap-3">
-          <Link href={`/produto/${produto.slug}/pedido`} className="rounded-xl bg-orange-500 px-4 py-3 text-center font-bold text-ink">Fazer Pedido</Link>
-          {whatsapp ? <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer" className="rounded-xl border border-green-600 px-4 py-3 text-center font-bold text-green-700 dark:text-green-300">WhatsApp</a> : <span className="rounded-xl border border-card-border px-4 py-3 text-center text-sm text-neutral-600 dark:text-neutral-400">WhatsApp indisponível</span>}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-card-border bg-white/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur dark:bg-neutral-900/95">
+        <div className="mx-auto flex max-w-5xl items-center gap-3">
+          {whatsapp ? <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer" aria-label="Contactar loja por WhatsApp" className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-green-600 text-green-700 dark:text-green-300"><span aria-hidden="true" className="text-2xl">◉</span></a> : <span className="h-14 w-14 shrink-0" />}
+          <Link href={`/produto/${produto.slug}/pedido`} className="inline-flex min-h-14 flex-1 items-center justify-center rounded-xl bg-orange-500 px-5 text-center font-bold text-white shadow-sm hover:bg-orange-600">Fazer Pedido</Link>
         </div>
       </div>
     </MainLayout>
