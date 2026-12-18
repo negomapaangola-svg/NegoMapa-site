@@ -147,7 +147,8 @@ export async function criarPedidoProduto(form: FormData): Promise<void> {
   if (!user) redirect('/login?redirectTo=/pedidos/produtos')
 
   const { data: profile } = await supabase.from('profiles').select('account_type,is_active,nome,telefone').eq('id', user.id).maybeSingle()
-  if (profile?.account_type !== 'cliente' || profile.is_active !== true) throw new Error('Apenas clientes activos podem fazer pedidos.')
+  if (!profile || profile.is_active !== true) throw new Error('É necessário ter uma conta activa para fazer pedidos.')
+  if (!['cliente', 'profissional', 'empresa'].includes(profile.account_type)) throw new Error('O tipo de conta não está autorizado a fazer pedidos.')
 
   // Limite de pedidos por cliente (10 por hora), aplicado na base de dados (migração 20261217140000).
   const { data: dentroDoLimite, error: erroLimite } = await supabase.rpc('registar_evento_limite', { p_acao: 'pedido_produto' })
@@ -165,11 +166,11 @@ export async function criarPedidoProduto(form: FormData): Promise<void> {
   if (telefone.length < 9 || telefone.length > 30) throw new Error('Indique um telefone válido.')
 
   const { data: produto, error: produtoError } = await supabase.from('produtos')
-    .select('id,company_id,titulo,preco,preco_promocional,quantidade_stock,disponibilidade,faz_entrega,custo_entrega,permite_levantamento,estado_aprovacao')
+    .select('id,slug,company_id,titulo,preco,preco_promocional,quantidade_stock,disponibilidade,faz_entrega,custo_entrega,permite_levantamento,estado_aprovacao')
     .eq('id', produtoId).eq('estado_aprovacao', 'aprovado').maybeSingle()
   if (produtoError || !produto) throw new Error('Este produto já não está disponível.')
 
-  if (produto.disponibilidade === 'esgotado' || (produto.disponibilidade !== 'por_encomenda' && produto.quantidade_stock !== null && produto.quantidade_stock < quantidade)) throw new Error('Stock insuficiente.')
+  if (produto.disponibilidade === 'esgotado' || (produto.disponibilidade !== 'por_encomenda' && produto.quantidade_stock !== null && produto.quantidade_stock < quantidade)) redirect('/produto/' + encodeURIComponent(produto.slug) + '/pedido?erro=stock')
   if (modo === 'entrega' && produto.faz_entrega !== true) throw new Error('Este produto não tem entrega.')
   if (modo === 'levantamento' && produto.permite_levantamento !== true) throw new Error('Levantamento indisponível.')
 
