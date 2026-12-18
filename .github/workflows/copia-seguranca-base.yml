@@ -73,9 +73,10 @@ jobs:
           # Base nova e descartável; o esquema public que já existe por defeito é removido, porque o dump o recria
           psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c 'create database restauro template template0'
           psql -h localhost -U postgres -d restauro -v ON_ERROR_STOP=1 -c 'drop schema public cascade'
-          # Papéis que as políticas RLS referenciam (o dump não os inclui)
-          for r in anon authenticated service_role supabase_admin; do
-            psql -h localhost -U postgres -d restauro -c "create role $r nologin" || true
+          # Papéis referenciados no dump (donos, GRANT, políticas): criam-se vazios para o restauro poder correr
+          ROLES=$(grep -ohE '(OWNER TO|TO|FROM|ROLE) [A-Za-z_][A-Za-z0-9_]*' restauro.sql | awk '{print $NF}' | sort -u)
+          for r in $ROLES anon authenticated service_role supabase_admin; do
+            psql -h localhost -U postgres -d restauro -c "create role \"$r\" nologin" >/dev/null 2>&1 || true
           done
           # Extensões só depois do dump: criá-las antes instala-as no esquema public e o dump falha
           psql -h localhost -U postgres -d restauro -v ON_ERROR_STOP=1 -q -f restauro.sql
