@@ -89,6 +89,8 @@ export default async function ProdutoPage({ params }: { params: Promise<{ slug: 
   const precoTexto = produto.preco_tipo === 'sob_consulta' ? 'Sob consulta' : formatCurrency(precoActual ?? 0);
   const whatsapp = produto.empresa_whatsapp?.replace(/\D/g, '') ?? '';
   const localizacaoLoja = [produto.empresa_bairro, produto.municipio, produto.provincia].filter(Boolean).join(', ');
+  const totalAvaliacoes = produto.avaliacoes.length;
+  const mediaAvaliacoes = totalAvaliacoes ? produto.avaliacoes.reduce((soma: number, item: { nota: number }) => soma + Number(item.nota), 0) / totalAvaliacoes : 0;
 
   return (
     <MainLayout hideHeader>
@@ -101,27 +103,32 @@ export default async function ProdutoPage({ params }: { params: Promise<{ slug: 
                 <Link href="/descobrir?tipo=produtos" className="absolute left-4 top-4 inline-flex min-h-11 items-center rounded-full bg-white/95 px-4 text-sm font-bold text-ink shadow-md">← Voltar</Link>
               </div>
               <div className="p-5 sm:p-8">
-                {produto.categoria && <span className="inline-flex rounded-full bg-orange-100 px-3 py-1 text-sm font-medium text-orange-700 dark:bg-orange-900/30 dark:text-orange-300">{produto.categoria.nome}</span>}
-                <h1 id="produto-titulo" className="mt-3 text-3xl font-bold text-ink dark:text-cream">{produto.titulo}</h1>
+                <h1 id="produto-titulo" className="text-3xl font-bold text-ink dark:text-cream">{produto.titulo}</h1>
                 {produto.resumo && <p className="mt-2 text-sm text-neutral-600 dark:text-cream-text">{produto.resumo}</p>}
-                <p className="mt-3 text-2xl font-bold text-orange-600 dark:text-orange-400">{precoTexto}</p>
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-2xl font-extrabold text-orange-600 dark:text-orange-400">{precoTexto}</p>
+                  <span className="inline-flex items-center gap-2 text-sm font-semibold"><span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${produto.disponibilidade === 'esgotado' ? 'bg-neutral-400' : 'bg-green-500'}`} />{produto.disponibilidade === 'esgotado' ? 'Esgotado' : produto.disponibilidade === 'por_encomenda' ? 'Só por encomenda' : 'Disponível hoje'}</span>
+                </div>
                 {produto.preco_promocional !== null && produto.preco !== null && <p className="text-sm text-neutral-500 line-through">{formatCurrency(produto.preco)}</p>}
-                <p className="mt-3 text-sm font-semibold">{produto.disponibilidade === 'esgotado' ? 'Esgotado' : produto.disponibilidade === 'por_encomenda' ? 'Só por encomenda' : 'Disponível hoje'}{produto.quantidade_stock !== null ? ` · ${produto.quantidade_stock} em stock` : ''}</p>
-                <p className="mt-2 text-sm text-neutral-600 dark:text-cream-text">Loja: {produto.empresa_nome}{produto.empresa_bairro ? ` · ${produto.empresa_bairro}` : ''}</p>
+                <p className="mt-3 text-sm font-semibold text-amber-600">★ {mediaAvaliacoes ? mediaAvaliacoes.toFixed(1).replace('.', ',') : 'Sem avaliação'} <span className="font-normal text-neutral-500">{totalAvaliacoes ? `e ${totalAvaliacoes} avaliações` : ''}</span></p>
+                <div className="mt-5 rounded-xl bg-neutral-50 p-4 dark:bg-neutral-800">
+                  <p className="font-bold text-ink dark:text-cream">{produto.empresa_nome}</p>
+                  <p className="mt-1 text-sm text-neutral-600 dark:text-cream-text">{localizacaoLoja || localizacao}</p>
+                  {produto.horario_atendimento && <p className="mt-1 text-sm text-neutral-600 dark:text-cream-text">{produto.horario_atendimento}</p>}
+                </div>
                 <dl className="mt-6 space-y-3 text-sm">
                   <div><dt className="font-semibold text-ink dark:text-cream">Localização</dt><dd className="text-neutral-600 dark:text-cream-text">{localizacao}</dd></div>
                   <div><dt className="font-semibold text-ink dark:text-cream">Estado</dt><dd className="text-neutral-600 dark:text-cream-text">{produto.estado_produto === 'novo' ? 'Novo' : 'Usado'}</dd></div>
-                  <div><dt className="font-semibold text-ink dark:text-cream">Entrega</dt><dd className="text-neutral-600 dark:text-cream-text">{produto.faz_entrega ? `${rotulosEntrega[produto.entrega] ?? 'Disponível'}${produto.custo_entrega !== null ? ` · ${formatCurrency(produto.custo_entrega)} Kz` : ''}` : 'Não disponível'}</dd></div>
+                  <div><dt className="font-semibold text-ink dark:text-cream">Entrega</dt><dd className="text-neutral-600 dark:text-cream-text">{produto.faz_entrega ? `${rotulosEntrega[produto.entrega] ?? 'Disponível'}${produto.custo_entrega !== null ? ` · ${formatCurrency(produto.custo_entrega)}` : ''}` : 'Não disponível'}</dd></div>
                   <div><dt className="font-semibold text-ink dark:text-cream">Tempo de entrega</dt><dd className="text-neutral-600 dark:text-cream-text">{produto.tempo_entrega ?? 'A combinar com a loja'}</dd></div>
                   {produto.bairros_entrega?.length ? <div><dt className="font-semibold text-ink dark:text-cream">Bairros de entrega</dt><dd className="text-neutral-600 dark:text-cream-text">{produto.bairros_entrega.join(', ')}</dd></div> : null}
                   <div><dt className="font-semibold text-ink dark:text-cream">Formas de pagamento</dt><dd className="text-neutral-600 dark:text-cream-text">Multicaixa Express · TPA · Cash · Transferência</dd></div>
                   <div><dt className="font-semibold text-ink dark:text-cream">Levantamento</dt><dd className="text-neutral-600 dark:text-cream-text">{produto.permite_levantamento ? [produto.empresa_bairro, produto.municipio, produto.provincia].filter(Boolean).join(' · ') || 'Confirmar endereço com a loja' : 'Não disponível'}</dd></div>
-                  {produto.horario_atendimento && <div><dt className="font-semibold text-ink dark:text-cream">Horário da loja</dt><dd className="text-neutral-600 dark:text-cream-text">{produto.horario_atendimento}</dd></div>}
                   {localizacaoLoja && <div><dt className="font-semibold text-ink dark:text-cream">Mapa aproximado da loja</dt><dd className="mt-2 overflow-hidden rounded-xl border border-card-border"><iframe title={'Mapa aproximado de '+produto.empresa_nome} src={`https://www.google.com/maps?q=${encodeURIComponent(localizacaoLoja)}&output=embed`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-48 w-full border-0" /></dd><dd className="mt-2"><a className="font-semibold text-orange-600 underline" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(localizacaoLoja)}`} target="_blank" rel="noreferrer">Como chegar</a></dd></div>}
                 </dl>
                 {produto.descricao && <div className="mt-6"><h2 className="text-lg font-semibold text-ink dark:text-cream">Descrição completa</h2><p className="mt-2 whitespace-pre-wrap text-neutral-700 dark:text-neutral-300">{produto.descricao}</p></div>}
                 <section className="mt-7" aria-labelledby="avaliacoes-produto"><h2 id="avaliacoes-produto" className="text-lg font-semibold text-ink dark:text-cream">Avaliações da loja</h2>{produto.avaliacoes.length ? <ul className="mt-3 space-y-3">{produto.avaliacoes.map((a: { nota:number; comentario:string|null; created_at:string }, i:number) => <li key={i} className="rounded-xl border border-card-border bg-white p-3 dark:bg-neutral-800"><p className="font-semibold text-orange-600">{'★'.repeat(a.nota)}{'☆'.repeat(5-a.nota)}</p>{a.comentario && <p className="mt-1 text-sm text-neutral-700 dark:text-cream-text">{a.comentario}</p>}<time className="mt-1 block text-xs text-neutral-500">{new Date(a.created_at).toLocaleDateString('pt-AO')}</time></li>)}</ul> : <p className="mt-2 text-sm text-neutral-500">Ainda não existem avaliações públicas desta loja.</p>}</section>
-                {produto.outrosProdutos.length > 0 && <section className="mt-7" aria-labelledby="outros-produtos"><h2 id="outros-produtos" className="text-lg font-semibold text-ink dark:text-cream">Outros produtos da mesma loja</h2><ul className="mt-3 grid grid-cols-2 gap-3">{produto.outrosProdutos.map((item: {id:string;slug:string;titulo:string;preco:number|null;preco_promocional:number|null}) => <li key={item.id} className="rounded-xl border border-card-border bg-white p-3 dark:bg-neutral-800"><Link href={'/produto/'+item.slug} className="font-semibold text-ink hover:text-orange-600 dark:text-cream">{item.titulo}</Link><p className="mt-1 text-sm font-bold text-orange-600">{formatCurrency(item.preco_promocional ?? item.preco ?? 0)}</p></li>)}</ul></section>}
+
               </div>
             </div>
           </Card>
