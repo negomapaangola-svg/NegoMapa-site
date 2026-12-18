@@ -223,7 +223,7 @@ export function ReviewForm({ alvo, userId, className }: ReviewFormProps) {
 
         <div className="space-y-2">
           <label htmlFor="nota" className="block text-sm font-medium text-neutral-700 dark:text-neutral-300">
-            Nota <span className="text-orange-500">*</span>
+            Nota <span className="text-orange-700 dark:text-orange-300">*</span>
           </label>
           <div className="flex items-center gap-3">
             {renderStars(true)}

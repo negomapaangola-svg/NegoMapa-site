@@ -12,7 +12,7 @@ export function EmptyState({ title, description, action, className, ...props }: 
   return (
     <div
       className={cn(
-        'rounded-2xl border border-dashed border-neutral-200 bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-800 p-10 text-center',
+        'rounded-xl border border-dashed border-neutral-200 bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-800 p-10 text-center',
         className
       )}
       {...props}

@@ -9,7 +9,7 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   hover?: boolean;
 }
 
-const baseStyles = 'rounded-2xl transition-all duration-200 ease-out';
+const baseStyles = 'rounded-xl transition-all duration-200 ease-out';
 
 const variants = {
   default: `

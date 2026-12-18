@@ -100,11 +100,11 @@ export function PesquisaGlobal() {
         onFocus={() => termo.trim().length >= 2 && setAberto(true)}
         placeholder="Pesquisar empresas, profissionais, serviços ou vagas"
         aria-label="Pesquisa global"
-        className="w-full min-h-11 rounded-md border border-card-border bg-white px-4 text-sm text-navy placeholder:text-neutral-500 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-navy-dark dark:text-cream dark:placeholder:text-cream-text/60"
+        className="w-full min-h-11 rounded-lg border border-card-border bg-white px-4 text-sm text-navy placeholder:text-neutral-500 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-navy-dark dark:text-cream dark:placeholder:text-cream-text/60"
       />
 
       {aberto && (
-        <div className="absolute inset-x-0 top-full z-300 mt-2 max-h-[70vh] overflow-y-auto rounded-md border border-card-border bg-white p-2 shadow-xl dark:bg-navy-dark">
+        <div className="absolute inset-x-0 top-full z-300 mt-2 max-h-[70vh] overflow-y-auto rounded-lg border border-card-border bg-white p-2 shadow-xl dark:bg-navy-dark">
           {carregando && <p className="px-3 py-2 text-sm text-neutral-500">A pesquisar…</p>}
           {!carregando && erro && <p role="alert" className="px-3 py-2 text-sm text-red-700 dark:text-red-300">{erro}</p>}
           {!carregando && !erro && total === 0 && <p className="px-3 py-2 text-sm text-neutral-500">Nenhum resultado encontrado.</p>}
@@ -113,8 +113,8 @@ export function PesquisaGlobal() {
             <div className="mb-2">
               <p className="px-3 py-1 text-xs font-semibold uppercase text-neutral-500">Empresas</p>
               {resultados.empresas.map((empresa) => (
-                <div key={empresa.id} className="flex items-center gap-2 rounded-md pr-2 hover:bg-cream dark:hover:bg-white/5">
-                  <button type="button" onClick={() => selecionar(`/empresa/${empresa.slug}`)} className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-md px-3 py-2 text-left">
+                <div key={empresa.id} className="flex items-center gap-2 rounded-lg pr-2 hover:bg-cream dark:hover:bg-white/5">
+                  <button type="button" onClick={() => selecionar(`/empresa/${empresa.slug}`)} className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-lg px-3 py-2 text-left">
                     <span className="truncate text-sm font-medium text-navy dark:text-cream">{empresa.name}</span>
                     <span className="shrink-0 text-xs text-neutral-500">{empresa.sector ?? empresa.province ?? ''}</span>
                   </button>
@@ -128,7 +128,7 @@ export function PesquisaGlobal() {
             <div className="mb-2">
               <p className="px-3 py-1 text-xs font-semibold uppercase text-neutral-500">Profissionais</p>
               {resultados.profissionais.map((profissional) => (
-                <button key={profissional.id} type="button" onClick={() => selecionar(`/profissional/${profissional.slug}`)} className="flex w-full items-center justify-between gap-3 rounded-md px-3 py-2 text-left hover:bg-cream dark:hover:bg-white/5">
+                <button key={profissional.id} type="button" onClick={() => selecionar(`/profissional/${profissional.slug}`)} className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left hover:bg-cream dark:hover:bg-white/5">
                   <span className="text-sm font-medium text-navy dark:text-cream">{profissional.nome}</span>
                   <span className="text-xs text-neutral-500">{profissional.categoria?.nome ?? profissional.provincia ?? ''}</span>
                 </button>
@@ -140,7 +140,7 @@ export function PesquisaGlobal() {
             <div className="mb-2">
               <p className="px-3 py-1 text-xs font-semibold uppercase text-neutral-500">Serviços</p>
               {resultados.servicos.map((servico) => (
-                <button key={servico.id} type="button" onClick={() => selecionar(`/servico/${servico.slug}`)} className="flex w-full items-center justify-between gap-3 rounded-md px-3 py-2 text-left hover:bg-cream dark:hover:bg-white/5">
+                <button key={servico.id} type="button" onClick={() => selecionar(`/servico/${servico.slug}`)} className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left hover:bg-cream dark:hover:bg-white/5">
                   <span className="text-sm font-medium text-navy dark:text-cream">{servico.titulo}</span>
                   <span className="text-xs text-neutral-500">{servico.categoria?.nome ?? servico.provincia ?? ''}</span>
                 </button>
@@ -152,7 +152,7 @@ export function PesquisaGlobal() {
             <div>
               <p className="px-3 py-1 text-xs font-semibold uppercase text-neutral-500">Vagas</p>
               {resultados.vagas.map((vaga) => (
-                <button key={vaga.id} type="button" onClick={() => selecionar(`/vaga/${vaga.slug}`)} className="flex w-full items-center justify-between gap-3 rounded-md px-3 py-2 text-left hover:bg-cream dark:hover:bg-white/5">
+                <button key={vaga.id} type="button" onClick={() => selecionar(`/vaga/${vaga.slug}`)} className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left hover:bg-cream dark:hover:bg-white/5">
                   <span className="text-sm font-medium text-navy dark:text-cream">{vaga.titulo}</span>
                   <span className="text-xs text-neutral-500">{vaga.categoria ?? vaga.provincia ?? ''}</span>
                 </button>

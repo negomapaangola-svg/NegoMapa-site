@@ -30,7 +30,7 @@ export default async function ProfissionalPainelPage() {
   const user = await getUser()
   if (!user) redirect('/login?redirectTo=/profissional/painel')
   const perfil = await obterPerfilProfissionalDoUtilizador()
-  if (!perfil) return <MainLayout><section className="bg-cream px-4 py-12 dark:bg-navy-dark"><div className="mx-auto max-w-3xl"><Card variant="liquid" padding="lg"><CardHeader><CardTitle as="h1">Painel do profissional</CardTitle><p className="text-sm text-neutral-600 dark:text-cream-text">Ainda não existe um perfil profissional associado a esta conta.</p></CardHeader><CardContent><Link href="/cadastrar-profissional" className="inline-flex min-h-11 items-center rounded-xl bg-orange-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-orange-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500">Concluir registo</Link></CardContent></Card></div></section></MainLayout>
+  if (!perfil) return <MainLayout><section className="bg-cream px-4 py-12 dark:bg-navy-dark"><div className="mx-auto max-w-3xl"><Card variant="liquid" padding="lg"><CardHeader><CardTitle as="h1">Painel do profissional</CardTitle><p className="text-sm text-neutral-600 dark:text-cream-text">Ainda não existe um perfil profissional associado a esta conta.</p></CardHeader><CardContent><Link href="/cadastrar-profissional" className="inline-flex min-h-11 items-center rounded-xl bg-orange-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-orange-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500">Concluir registo</Link></CardContent></Card></div></section></MainLayout>
 
   const supabase = await createSupabaseServerClient()
   let categoriaNome: string | null = null
@@ -60,7 +60,7 @@ export default async function ProfissionalPainelPage() {
           <div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-orange-700 dark:text-orange-300">Área profissional</p><h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink dark:text-cream sm:text-3xl">O seu painel</h1><p className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">Estado, actividade e gestão do seu trabalho.</p></div>
           <Link href={'/profissionais/' + perfil.slug} className="inline-flex min-h-10 w-fit items-center rounded-lg border border-neutral-300 px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:border-neutral-700 dark:text-cream dark:hover:bg-neutral-800">Ver perfil público</Link>
         </header>
-        <section className="rounded-2xl bg-white p-4 shadow-sm dark:bg-neutral-900 sm:p-5" aria-labelledby="estado-profissional">
+        <section className="rounded-xl bg-white p-4 shadow-sm dark:bg-neutral-900 sm:p-5" aria-labelledby="estado-profissional">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <Avatar src={perfil.avatar_url} alt={perfil.nome} name={perfil.nome} width={56} height={56} className="h-14 w-14" />
             <div className="min-w-0 flex-1"><p className="text-xs font-medium text-neutral-500 dark:text-neutral-400">Estado do perfil</p><h2 id="estado-profissional" className="mt-0.5 text-xl font-semibold text-ink dark:text-cream">{perfil.nome}</h2><p className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">{[categoriaNome, localizacao].filter(Boolean).join(' · ')}</p></div>
@@ -74,9 +74,9 @@ export default async function ProfissionalPainelPage() {
             <DashboardMetric label="Mensagens por ler" value={mensagensPorLer ?? '—'} />
           </dl> : <p role="status" className="mt-3 rounded-lg bg-amber-50 px-3 py-2.5 text-sm text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">A aprovação do perfil desbloqueia a publicação de serviços e a gestão de pedidos e mensagens.</p>}
         </section>
-        <section className="rounded-2xl bg-white p-4 shadow-sm dark:bg-neutral-900 sm:p-5" aria-labelledby="acoes-profissional">
+        <section className="rounded-xl bg-white p-4 shadow-sm dark:bg-neutral-900 sm:p-5" aria-labelledby="acoes-profissional">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><div><h2 id="acoes-profissional" className="text-base font-semibold text-ink dark:text-cream">Acções principais</h2><p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">As tarefas mais importantes ficam aqui.</p></div>
-            <Link href="/cadastrar-servico" aria-disabled={!aprovado} className={'inline-flex min-h-10 items-center justify-center rounded-lg px-4 py-2 text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 ' + (aprovado ? 'bg-orange-600 hover:bg-orange-700' : 'pointer-events-none bg-neutral-400')}>Publicar serviço</Link>
+            <Link href="/cadastrar-servico" aria-disabled={!aprovado} className={'inline-flex min-h-10 items-center justify-center rounded-lg px-4 py-2 text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 ' + (aprovado ? 'bg-orange-700 hover:bg-orange-700' : 'pointer-events-none bg-neutral-400')}>Publicar serviço</Link>
           </div>
           <nav className="mt-3 grid gap-1 sm:grid-cols-2" aria-label="Acções principais do profissional">
             <Link className={acaoSecundaria} href="/servicos">Gerir e consultar serviços <span aria-hidden="true" className="text-neutral-600 dark:text-neutral-400">→</span></Link>
@@ -87,19 +87,19 @@ export default async function ProfissionalPainelPage() {
           {!aprovado && <p className="mt-2 text-xs text-neutral-500 dark:text-neutral-400">A publicação de serviços fica bloqueada até à aprovação.</p>}
         </section>
         <section className="grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,0.85fr)]" aria-label="Histórico e dados complementares">
-          <div className="rounded-2xl bg-white p-4 shadow-sm dark:bg-neutral-900 sm:p-5">
+          <div className="rounded-xl bg-white p-4 shadow-sm dark:bg-neutral-900 sm:p-5">
             <div className="flex items-center justify-between gap-3"><div><h2 className="text-base font-semibold text-ink dark:text-cream">Histórico recente</h2><p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Os últimos pedidos recebidos.</p></div><Link href="/profissional/painel/pedidos" className="text-xs font-semibold text-orange-700 underline underline-offset-2 dark:text-orange-300">Ver tudo</Link></div>
             {pedidos?.success ? pedidosRecentes.length ? <ul className="mt-3 divide-y divide-neutral-100 dark:divide-neutral-800">{pedidosRecentes.map((pedido) => <li key={pedido.id} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><p className="truncate text-sm font-medium text-ink dark:text-neutral-100">{pedido.titulo}</p><p className="text-xs text-neutral-500 dark:text-neutral-400">{dataLegivel(pedido.criada_em)}</p></div><span className="w-fit rounded-full bg-neutral-100 px-2.5 py-1 text-xs text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">{pedido.estado.replaceAll('_', ' ')}</span></li>)}</ul> : <p className="mt-3 text-sm text-neutral-500 dark:text-neutral-400">Ainda não existem pedidos registados.</p> : <p role="status" className="mt-3 text-sm text-neutral-500 dark:text-neutral-400">Não foi possível carregar o histórico neste momento.</p>}
           </div>
           <div className="space-y-4">
-            <section className="rounded-2xl bg-white p-4 shadow-sm dark:bg-neutral-900 sm:p-5" aria-labelledby="dados-complementares">
+            <section className="rounded-xl bg-white p-4 shadow-sm dark:bg-neutral-900 sm:p-5" aria-labelledby="dados-complementares">
               <h2 id="dados-complementares" className="text-base font-semibold text-ink dark:text-cream">Dados complementares</h2>
               <dl className="mt-3 space-y-2.5"><div><dt className="text-xs text-neutral-500 dark:text-neutral-400">Categoria</dt><dd className="text-sm font-medium text-ink dark:text-neutral-100">{categoriaNome ?? 'Não indicada'}</dd></div><div><dt className="text-xs text-neutral-500 dark:text-neutral-400">Localização</dt><dd className="text-sm font-medium text-ink dark:text-neutral-100">{localizacao}</dd></div><div><dt className="text-xs text-neutral-500 dark:text-neutral-400">Portfólio</dt><dd className="text-sm font-medium text-ink dark:text-neutral-100">{portfolio.length} {portfolio.length === 1 ? 'item' : 'itens'}</dd></div><div><dt className="text-xs text-neutral-500 dark:text-neutral-400">Perfil avaliado em</dt><dd className="text-sm font-medium text-ink dark:text-neutral-100">{dataLegivel(perfil.avaliado_em)}</dd></div></dl>
             </section>
-            <section className="rounded-2xl bg-white p-4 shadow-sm dark:bg-neutral-900 sm:p-5" aria-labelledby="config-profissional"><h2 id="config-profissional" className="text-base font-semibold text-ink dark:text-cream">Configurações</h2><p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Preferências, notificações e privacidade da conta.</p><Link href="/configuracoes" className="mt-3 inline-flex min-h-9 items-center text-sm font-semibold text-orange-700 underline underline-offset-2 dark:text-orange-300">Abrir configurações</Link></section>
+            <section className="rounded-xl bg-white p-4 shadow-sm dark:bg-neutral-900 sm:p-5" aria-labelledby="config-profissional"><h2 id="config-profissional" className="text-base font-semibold text-ink dark:text-cream">Configurações</h2><p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Preferências, notificações e privacidade da conta.</p><Link href="/configuracoes" className="mt-3 inline-flex min-h-9 items-center text-sm font-semibold text-orange-700 underline underline-offset-2 dark:text-orange-300">Abrir configurações</Link></section>
           </div>
         </section>
-        {aprovado && <section id="localizacao-profissional" className="rounded-2xl bg-white p-4 shadow-sm dark:bg-neutral-900 sm:p-5" aria-labelledby="localizacao-heading"><h2 id="localizacao-heading" className="mb-3 text-base font-semibold text-ink dark:text-cream">Localização de atendimento</h2><LocalizacaoPrestadorForm tipo="profissional" entidadeId={perfil.id} /></section>}
+        {aprovado && <section id="localizacao-profissional" className="rounded-xl bg-white p-4 shadow-sm dark:bg-neutral-900 sm:p-5" aria-labelledby="localizacao-heading"><h2 id="localizacao-heading" className="mb-3 text-base font-semibold text-ink dark:text-cream">Localização de atendimento</h2><LocalizacaoPrestadorForm tipo="profissional" entidadeId={perfil.id} /></section>}
       </div>
     </main>
   </MainLayout>

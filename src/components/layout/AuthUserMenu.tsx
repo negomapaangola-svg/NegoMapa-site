@@ -54,7 +54,7 @@ export function AuthUserMenu({ variante = 'cabecalho', onNavigate }: { variante?
   if (!contexto) return null
   const lista = variante === 'lista'
   const classeLink = lista
-    ? 'flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-navy hover:bg-cream hover:text-orange-600 dark:text-cream dark:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500'
+    ? 'flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-navy hover:bg-cream hover:text-orange-600 dark:text-cream dark:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500'
     : 'inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium text-navy hover:text-orange-600 dark:text-cream dark:hover:text-orange-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500'
   const link = (item: ItemNavegacao) => <Link key={item.id} href={item.rota} onClick={() => { setAberto(false); onNavigate?.() }} aria-label={item.rotulo} aria-current={pathname === item.rota || (item.rota !== '/' && pathname.startsWith(item.rota + '/')) ? 'page' : undefined} className={classeLink}>{item.rotulo}</Link>
 
@@ -63,7 +63,7 @@ export function AuthUserMenu({ variante = 'cabecalho', onNavigate }: { variante?
     const itemPerfil = ITENS_NAVEGACAO.find((i) => i.id === 'perfil')!
     return <div className="relative shrink-0">
       <button type="button" onClick={() => setAberto((valor) => !valor)} aria-expanded={aberto} aria-haspopup="true" aria-label="Abrir menu da conta" title="A minha conta" className="inline-flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-card-border bg-white/70 text-navy transition-colors hover:border-orange-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:bg-navy-dark/70 dark:text-cream"><IconePerfil /></button>
-      {aberto && <div aria-label="Menu da conta" className="absolute right-0 top-14 z-[250] w-64 rounded-2xl border border-card-border bg-white p-3 shadow-xl dark:bg-neutral-900">
+      {aberto && <div aria-label="Menu da conta" className="absolute right-0 top-14 z-[250] w-64 rounded-xl border border-card-border bg-white p-3 shadow-xl dark:bg-neutral-900">
         <div className="px-3 pb-2 text-xs text-neutral-500">A minha conta</div>
         <div className="space-y-1">
           {!contexto.administrador && <Link href={itemPerfil.rota} onClick={() => setAberto(false)} className="block rounded-lg px-3 py-2 text-sm font-medium hover:bg-cream dark:hover:bg-white/10">Perfil</Link>}

@@ -28,7 +28,7 @@ export function PesquisaPrincipal({ params }: { params: ParamsDescobrir }) {
         Pesquisar {params.tipo === 'produtos' ? 'produtos' : 'serviços'}
       </h2>
 
-      <form role="search" onSubmit={pesquisar} className="flex flex-col gap-2 rounded-2xl border border-card-border bg-white/80 p-2 shadow-sm backdrop-blur dark:bg-neutral-800/80 sm:flex-row">
+      <form role="search" onSubmit={pesquisar} className="flex flex-col gap-2 rounded-xl border border-card-border bg-white/80 p-2 shadow-sm backdrop-blur dark:bg-neutral-800/80 sm:flex-row">
         <label htmlFor="pesquisa-descobrir" className="sr-only">O que procura hoje?</label>
         <input
           id="pesquisa-descobrir"

@@ -33,15 +33,15 @@ export default async function ContaConfiguracoesPage({ searchParams }: { searchP
     {params.pedido && <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">Pedido de eliminação criado. Confirme abaixo para eliminar definitivamente.</p>}
     {params.pedido_tipo === 'criado' && <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">Pedido de mudança de tipo enviado. A sua conta continua como cliente até à aprovação do administrador.</p>}
 
-    <section id="localizacao" className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+    <section id="localizacao" className="space-y-3 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
       <div><h2 className="font-semibold">Localização</h2><p className="text-sm text-slate-500">Actualize a província, município e bairro na secção de conta. A localização GPS é opcional e depende do seu consentimento.</p></div>
       <a href="/conta/perfil#localizacao-preferencias" className="inline-flex min-h-11 items-center text-sm font-semibold text-orange-700 hover:underline dark:text-orange-300">Gerir localização e preferências</a>
     </section>
 
-    <section id="mensagens" className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"><div><h2 className="font-semibold">Mensagens</h2><p className="text-sm text-slate-500">As conversas e mensagens são privadas e apenas os participantes podem aceder-lhes.</p></div><a href="/conta/mensagens" className="inline-flex min-h-11 items-center text-sm font-semibold text-orange-700">Abrir mensagens</a></section>
+    <section id="mensagens" className="space-y-3 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"><div><h2 className="font-semibold">Mensagens</h2><p className="text-sm text-slate-500">As conversas e mensagens são privadas e apenas os participantes podem aceder-lhes.</p></div><a href="/conta/mensagens" className="inline-flex min-h-11 items-center text-sm font-semibold text-orange-700">Abrir mensagens</a></section>
 
     {accountType === 'cliente' && (
-      <section id="conversao-conta" className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+      <section id="conversao-conta" className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         <div><h2 className="font-semibold">Mudar de conta</h2><p className="text-sm text-slate-500">Como cliente, pode pedir a mudança para profissional ou empresa. A sua conta só muda depois da aprovação administrativa; o perfil profissional ou empresarial continua sujeito à respectiva avaliação.</p></div>
         <form action={converterContaCliente} className="space-y-3">
           <label className="block space-y-1.5 text-sm font-medium">Nome de apresentação<input name="nome" required minLength={2} maxLength={160} className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 dark:border-slate-700 dark:bg-slate-950" /></label>
@@ -55,15 +55,15 @@ export default async function ContaConfiguracoesPage({ searchParams }: { searchP
       </section>
     )}
 
-    <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+    <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
       <div id="notificacoes"><h2 className="font-semibold">Notificações</h2><p className="text-sm text-slate-500">Escolha como pretende receber actualizações.</p></div>
       <form action={guardarNotificacoesConta} className="space-y-3">
-        {(['plataforma','email','whatsapp'] as const).map((key) => <label key={key} className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" name={key} defaultChecked={Boolean(pref[key])} className="h-5 w-5 rounded border-slate-300 accent-orange-700" /><span>{key === 'plataforma' ? 'Notificações na plataforma' : key === 'email' ? 'Email' : 'WhatsApp'}</span></label>)}
+        {(['plataforma','email','whatsapp'] as const).map((key) => <label key={key} className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" name={key} defaultChecked={Boolean(pref[key])} className="h-5 w-5 rounded-lg border-slate-300 accent-orange-700" /><span>{key === 'plataforma' ? 'Notificações na plataforma' : key === 'email' ? 'Email' : 'WhatsApp'}</span></label>)}
         <button className="inline-flex min-h-11 items-center rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white hover:bg-slate-700 dark:bg-white dark:text-slate-900">Guardar notificações</button>
       </form>
     </section>
 
-    <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+    <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
       <div id="seguranca"><h2 className="font-semibold">Segurança</h2><p className="text-sm text-slate-500">O email de autenticação não pode ser alterado nesta fase.</p></div>
       <form action={alterarPalavraPasse} className="grid gap-3 sm:grid-cols-2">
         <label className="space-y-1.5 text-sm font-medium sm:col-span-2">Palavra-passe actual<input name="current_password" type="password" autoComplete="current-password" required className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 dark:border-slate-700 dark:bg-slate-950" /></label>
@@ -74,7 +74,7 @@ export default async function ContaConfiguracoesPage({ searchParams }: { searchP
       <div className="border-t border-slate-100 pt-4 dark:border-slate-800"><h3 className="font-medium">Sessões</h3><p className="mt-1 text-sm text-slate-500">Pode terminar todas as sessões activas, incluindo esta.</p><form action={terminarTodasSessoes} className="mt-3"><button className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 px-4 text-sm font-semibold hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">Terminar todas as sessões</button></form></div>
     </section>
 
-    <section id="estado-conta" className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+    <section id="estado-conta" className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
       <div><h2 className="font-semibold">Estado da conta</h2><p className="text-sm text-slate-500">Estado actual: <strong>{status === 'active' ? 'Activa' : status === 'deactivated' ? 'Desactivada' : status === 'suspended' ? 'Suspensa' : status === 'pending_deletion' ? 'Eliminação pendente' : 'Eliminada'}</strong>.</p></div>
       {status === 'active' && <form action={desativarContaPropria}><button className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 px-4 text-sm font-semibold hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">Desactivar conta</button></form>}
       {status === 'deactivated' && <form action={reativarContaPropria}><button className="inline-flex min-h-11 items-center rounded-xl bg-emerald-700 px-4 text-sm font-semibold text-white hover:bg-emerald-800">Reactivar conta</button></form>}
@@ -82,12 +82,12 @@ export default async function ContaConfiguracoesPage({ searchParams }: { searchP
       {status === 'active' && <form action={suspenderContaPropria} className="space-y-3 border-t border-slate-100 pt-4 dark:border-slate-800"><label className="block space-y-1.5 text-sm font-medium">Motivo da suspensão<textarea name="motivo" required minLength={10} maxLength={1000} rows={3} className="w-full rounded-xl border border-slate-300 bg-white px-3 py-3 dark:border-slate-700 dark:bg-slate-950" /></label><button className="inline-flex min-h-11 items-center rounded-xl border border-amber-500 px-4 text-sm font-semibold text-amber-700 hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-amber-950/30">Suspender conta</button></form>}
     </section>
 
-    <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+    <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
       <div id="contactar-administrador"><h2 className="font-semibold">Contactar administrador</h2><p className="text-sm text-slate-500">Para apoio ou dúvidas sobre a conta, envie uma mensagem à equipa NegóMapa.</p></div>
       <a href="/mensagens/administracao" className="inline-flex min-h-11 items-center text-sm font-semibold text-orange-700 hover:underline dark:text-orange-300">Contactar administrador</a>
     </section>
 
-    <section id="apagar-conta" className="space-y-3 rounded-2xl border border-red-300 bg-white p-5 dark:border-red-900 dark:bg-slate-900">
+    <section id="apagar-conta" className="space-y-3 rounded-xl border border-red-300 bg-white p-5 dark:border-red-900 dark:bg-slate-900">
       <div><h2 className="font-semibold text-red-700 dark:text-red-300">Zona de perigo</h2><p className="text-sm text-slate-600 dark:text-slate-300">A eliminação é permanente e não pode ser desfeita. Primeiro peça a eliminação e depois confirme escrevendo exactamente ELIMINAR. Os perfis, conteúdos e ficheiros associados serão removidos; as avaliações serão preservadas, sem referências às entidades ou à conta eliminadas.</p></div>
       {status !== 'pending_deletion' && status !== 'deleted' && <form action={pedirEliminacaoPropria}><button className="inline-flex min-h-11 items-center rounded-xl border border-red-300 px-4 text-sm font-semibold text-red-700 hover:bg-red-50 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950/30">Eliminar minha conta</button></form>}
       {status === 'pending_deletion' && <form action={confirmarEliminacaoPropria} className="space-y-3"><label className="block space-y-1.5 text-sm font-medium">Escreva ELIMINAR para confirmar<input name="confirmacao" required autoComplete="off" className="min-h-11 w-full rounded-xl border border-red-300 bg-white px-3 dark:border-red-900 dark:bg-slate-950" /></label><button className="inline-flex min-h-11 items-center rounded-xl bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-800">Confirmar eliminação permanente</button></form>}

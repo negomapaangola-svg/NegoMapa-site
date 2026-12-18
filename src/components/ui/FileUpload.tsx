@@ -229,7 +229,7 @@ export function FileUpload({ bucket, folder, onUpload, label, accept, currentUrl
               {status === 'loading' && (
                 <div className="flex flex-col items-center gap-3">
                   <svg
-                    className="animate-spin w-8 h-8 text-orange-500"
+                    className="animate-spin w-8 h-8 text-orange-700 dark:text-orange-300"
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
                     viewBox="0 0 24 24"

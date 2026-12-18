@@ -16,7 +16,7 @@ export function EstadoSemResultados({ params, categorias }: EstadoSemResultadosP
   const outrasCategorias = categorias.filter((c) => c.slug !== params.categoria).slice(0, 6);
 
   return (
-    <div className="rounded-2xl border border-dashed border-card-border bg-white/70 p-6 text-center shadow-sm dark:bg-neutral-800/70 sm:p-10">
+    <div className="rounded-xl border border-dashed border-card-border bg-white/70 p-6 text-center shadow-sm dark:bg-neutral-800/70 sm:p-10">
       <h2 className="text-xl font-semibold text-ink dark:text-cream">
         Não encontrámos resultados para {pesquisa} em {local}.
       </h2>

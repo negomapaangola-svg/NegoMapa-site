@@ -16,12 +16,12 @@ export default async function NovoProdutoPage({ searchParams }: { searchParams: 
   return <MainLayout>
     <section className="min-h-screen bg-cream px-4 py-8 pb-28 dark:bg-navy-dark">
       <div className="mx-auto max-w-2xl">
-        <Link href="/empresa/painel/conteudos" className="text-sm font-semibold text-orange-600">← Voltar</Link>
+        <Link href="/empresa/painel/conteudos" className="text-sm font-semibold text-orange-700 dark:text-orange-300">← Voltar</Link>
         <h1 className="mt-4 text-3xl font-bold text-ink dark:text-cream">Adicionar produto</h1>
         <p className="mt-1 text-sm text-neutral-600 dark:text-cream-text">{company.name}</p>
         <form action={publicarProduto} className="mt-6 space-y-5">
           <input type="hidden" name="empresa" value={company.id} />
-          <label className="block rounded-2xl border-2 border-dashed border-card-border bg-white p-6 text-center dark:bg-neutral-800">
+          <label className="block rounded-xl border-2 border-dashed border-card-border bg-white p-6 text-center dark:bg-neutral-800">
             <span className="block text-sm font-semibold">Foto do produto</span>
             <input className="mt-3 block w-full text-sm" type="file" name="foto" accept="image/png,image/jpeg,image/webp" required />
             <span className="mt-2 block text-xs text-neutral-500">JPG, PNG ou WebP · máximo 5 MB</span>

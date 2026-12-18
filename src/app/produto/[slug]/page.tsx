@@ -100,7 +100,7 @@ export default async function ProdutoPage({ params }: { params: Promise<{ slug: 
           <Card variant="liquid" padding="lg" className="mt-6 border-card-border">
             <div className="grid gap-8 md:grid-cols-2">
               <div className="space-y-3">
-                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-neutral-100 dark:bg-neutral-700">
+                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-neutral-100 dark:bg-neutral-700">
                   <Image src={produto.imagens[0] ?? IMAGENS.servicoPadrao} alt={produto.titulo} width={1200} height={900} priority sizes="(max-width: 768px) 100vw, 50vw" className="h-full w-full object-cover" />
                 </div>
                 {produto.imagens.length > 1 && (

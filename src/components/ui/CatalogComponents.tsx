@@ -31,7 +31,7 @@ export function SearchBar({ action = '/descobrir', defaultValue = '', placeholde
     const data = new FormData(event.currentTarget);
     onSearch(String(data.get('q') ?? '').trim());
   }
-  return <form role="search" action={action} method="get" onSubmit={submit} className={cn('flex flex-col gap-2 rounded-2xl border border-card-border bg-white/90 p-2 shadow-sm dark:bg-neutral-900 sm:flex-row', className)}>
+  return <form role="search" action={action} method="get" onSubmit={submit} className={cn('flex flex-col gap-2 rounded-xl border border-card-border bg-white/90 p-2 shadow-sm dark:bg-neutral-900 sm:flex-row', className)}>
     <label className="sr-only" htmlFor="catalog-search">Pesquisar</label>
     <input id="catalog-search" name="q" type="search" defaultValue={defaultValue} placeholder={placeholder} maxLength={100}
       className="min-h-11 min-w-0 flex-1 rounded-xl bg-transparent px-3 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:text-cream" />
@@ -45,11 +45,11 @@ export function FilterChips({ items, value, onChange, className }: {
   return <div className={cn('flex flex-wrap gap-2', className)} aria-label="Filtros rápidos">
     {items.map((item) => item.href ? <Link key={item.value} href={item.href} aria-current={value === item.value ? 'page' : undefined}
       className={cn('inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500',
-        value === item.value ? 'border-orange-500 bg-orange-500 text-white' : 'border-card-border bg-white text-ink hover:border-orange-400 dark:bg-neutral-900 dark:text-cream')}>
+        value === item.value ? 'border-orange-500 bg-orange-700 text-white' : 'border-card-border bg-white text-ink hover:border-orange-400 dark:bg-neutral-900 dark:text-cream')}>
       {item.label}
     </Link> : <button key={item.value} type="button" aria-pressed={value === item.value} onClick={() => onChange?.(item.value)}
       className={cn('inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500',
-        value === item.value ? 'border-orange-500 bg-orange-500 text-white' : 'border-card-border bg-white text-ink hover:border-orange-400 dark:bg-neutral-900 dark:text-cream')}>
+        value === item.value ? 'border-orange-500 bg-orange-700 text-white' : 'border-card-border bg-white text-ink hover:border-orange-400 dark:bg-neutral-900 dark:text-cream')}>
       {item.label}
     </button>)}
   </div>;
@@ -61,7 +61,7 @@ export function SettingsSheet({ title = 'Filtros', activeCount = 0, children, cl
   return <details className={cn('group rounded-xl border border-card-border bg-white dark:bg-neutral-900', className)}>
     <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-ink marker:hidden hover:bg-cream/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:text-cream dark:hover:bg-neutral-800">
       <span>{title}{activeCount > 0 && <span className="ml-2 rounded-full bg-orange-100 px-2 py-0.5 text-xs font-semibold text-orange-800 dark:bg-orange-900/40 dark:text-orange-200">({activeCount})</span>}</span>
-      <span aria-hidden="true" className="text-orange-600 transition-transform group-open:rotate-180">⌄</span>
+      <span aria-hidden="true" className="text-orange-700 dark:text-orange-300 transition-transform group-open:rotate-180">⌄</span>
     </summary>
     <div className="border-t border-card-border p-4">{children}</div>
   </details>;
@@ -213,9 +213,9 @@ export function ProfessionalCard({ professional }: { professional: ProfessionalC
 
 export function LoadingSkeleton({ count = 3, className }: { count?: number; className?: string }) {
   return <div className={cn('grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3', className)} aria-label="A carregar resultados" aria-busy="true">
-    {Array.from({ length: Math.max(1, Math.min(count, 12)) }, (_, index) => <div key={index} className="overflow-hidden rounded-2xl border border-card-border bg-white dark:bg-neutral-900">
+    {Array.from({ length: Math.max(1, Math.min(count, 12)) }, (_, index) => <div key={index} className="overflow-hidden rounded-xl border border-card-border bg-white dark:bg-neutral-900">
       <div className="aspect-[4/3] animate-pulse bg-neutral-200 dark:bg-neutral-800" />
-      <div className="space-y-3 p-4"><div className="h-4 w-3/4 animate-pulse rounded bg-neutral-200 dark:bg-neutral-800" /><div className="h-3 w-full animate-pulse rounded bg-neutral-100 dark:bg-neutral-800" /><div className="h-3 w-1/2 animate-pulse rounded bg-neutral-100 dark:bg-neutral-800" /></div>
+      <div className="space-y-3 p-4"><div className="h-4 w-3/4 animate-pulse rounded-lg bg-neutral-200 dark:bg-neutral-800" /><div className="h-3 w-full animate-pulse rounded-lg bg-neutral-100 dark:bg-neutral-800" /><div className="h-3 w-1/2 animate-pulse rounded-lg bg-neutral-100 dark:bg-neutral-800" /></div>
     </div>)}
   </div>;
 }
@@ -223,7 +223,7 @@ export function LoadingSkeleton({ count = 3, className }: { count?: number; clas
 export function ErrorState({ title = 'Não foi possível carregar os resultados', description = 'Verifique a ligação e tente novamente.', onRetry, className }: {
   title?: string; description?: string; onRetry?: () => void; className?: string;
 }) {
-  return <div role="alert" className={cn('rounded-2xl border border-red-200 bg-red-50 p-6 text-center dark:border-red-900 dark:bg-red-950/20', className)}>
+  return <div role="alert" className={cn('rounded-xl border border-red-200 bg-red-50 p-6 text-center dark:border-red-900 dark:bg-red-950/20', className)}>
     <h3 className="font-semibold text-red-900 dark:text-red-200">{title}</h3>
     <p className="mt-1 text-sm text-red-800 dark:text-red-300">{description}</p>
     {onRetry && <Button type="button" variant="outline" className="mt-4 min-h-11" onClick={onRetry}>Tentar novamente</Button>}

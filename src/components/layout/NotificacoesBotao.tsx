@@ -52,12 +52,12 @@ export function NotificacoesBotao() {
     <Link
       href="/notificacoes"
       aria-label={naoLidas > 0 ? `Ver ${naoLidas} notificações não lidas` : 'Ver notificações'}
-      className="relative inline-flex min-h-11 items-center gap-2 rounded-md border border-card-border bg-white px-3 text-sm font-semibold text-navy hover:border-orange-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:bg-navy-dark dark:text-cream"
+      className="relative inline-flex min-h-11 items-center gap-2 rounded-lg border border-card-border bg-white px-3 text-sm font-semibold text-navy hover:border-orange-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:bg-navy-dark dark:text-cream"
     >
       <IconeSino />
       <span className="hidden sm:inline">Notificações</span>
       {naoLidas > 0 && (
-        <span className="absolute -right-1 -top-1 inline-flex min-w-5 items-center justify-center rounded-full bg-orange-500 px-1.5 py-0.5 text-xs font-bold text-white">
+        <span className="absolute -right-1 -top-1 inline-flex min-w-5 items-center justify-center rounded-full bg-orange-700 px-1.5 py-0.5 text-xs font-bold text-white">
           {naoLidas > 99 ? '99+' : naoLidas}
         </span>
       )}

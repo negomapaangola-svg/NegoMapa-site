@@ -25,6 +25,21 @@
   --color-cream-text: #CFE0E8;
   --color-card-border: #E7E0D4;
 
+  /* Laranja da marca: escala única (auditoria T14). 500 é a cor da marca.
+     Texto sobre branco usa 700 (6,2:1); texto sobre fundo escuro usa 300 ou 400.
+     Botões com texto branco usam 700 (6,2:1). */
+  --color-orange-50: #FFF4F1;
+  --color-orange-100: #FFE4DC;
+  --color-orange-200: #FFC4B3;
+  --color-orange-300: #FF9A80;
+  --color-orange-400: #FF7A5C;
+  --color-orange-500: #FF5A36;
+  --color-orange-600: #D9401C;
+  --color-orange-700: #B3330F;
+  --color-orange-800: #8A2810;
+  --color-orange-900: #5E1C0B;
+  --color-orange-950: #3A1006;
+
   --color-primary-50: #f0f7ff;
   --color-primary-100: #e0efff;
   --color-primary-200: #badeff;

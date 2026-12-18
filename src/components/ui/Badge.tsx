@@ -11,7 +11,7 @@ const variants = {
   approved: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300',
   rejected: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
   whatsapp: 'bg-green-600 text-white',
-  primary: 'bg-orange-500 text-white',
+  primary: 'bg-orange-700 text-white',
 };
 
 export function Badge({ className, variant = 'neutral', children, ...props }: BadgeProps) {

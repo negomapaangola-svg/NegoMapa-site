@@ -240,7 +240,7 @@ export default async function ServicoPage({ params }: { params: Promise<{ slug: 
                     </span>
                   </div>
 
-                  <div className="mt-7 rounded-2xl border border-orange-200/80 bg-orange-50/80 p-4 dark:border-orange-400/20 dark:bg-orange-950/25 sm:p-5">
+                  <div className="mt-7 rounded-xl border border-orange-200/80 bg-orange-50/80 p-4 dark:border-orange-400/20 dark:bg-orange-950/25 sm:p-5">
                     <p className="text-sm font-medium text-neutral-600 dark:text-cream-text">Preço</p>
                     <p className="mt-1 break-words text-2xl font-bold text-orange-700 dark:text-orange-300 sm:text-3xl">{preco}</p>
                     {service.preco_tipo && service.preco_tipo !== 'fixo' && service.preco_tipo !== 'sob_consulta' && (
@@ -365,7 +365,7 @@ export default async function ServicoPage({ params }: { params: Promise<{ slug: 
                         <p className="text-sm text-neutral-600 dark:text-cream-text">Entre na sua conta ou crie uma para pedir orçamento ou enviar mensagem.</p>
                         <Link
                           href={`/registar?redirectTo=${encodeURIComponent(`/servico/${slug}`)}`}
-                          className="inline-flex min-h-[48px] w-full items-center justify-center rounded-xl bg-orange-500 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
+                          className="inline-flex min-h-[48px] w-full items-center justify-center rounded-xl bg-orange-700 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-orange-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
                         >
                           Entrar ou criar conta
                         </Link>
@@ -398,7 +398,7 @@ export default async function ServicoPage({ params }: { params: Promise<{ slug: 
             {relacionados.length > 0 ? (
               <div className="grid min-w-0 grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
                 {relacionados.map((relacionado) => (
-                  <Link key={relacionado.id} href={`/servico/${relacionado.slug}`} className="group block min-w-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500">
+                  <Link key={relacionado.id} href={`/servico/${relacionado.slug}`} className="group block min-w-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500">
                     <Card variant="liquid" padding="md" hover className="h-full min-w-0 border border-white/60 shadow-md shadow-slate-900/5 dark:border-white/10 dark:shadow-black/20">
                       <h3 className="break-words text-lg font-semibold text-ink group-hover:text-orange-700 dark:text-cream dark:group-hover:text-orange-300">{relacionado.titulo}</h3>
                       <p className="mt-3 break-words text-sm font-semibold text-orange-700 dark:text-orange-300">
@@ -413,7 +413,7 @@ export default async function ServicoPage({ params }: { params: Promise<{ slug: 
                 ))}
               </div>
             ) : (
-              <p className="rounded-2xl border border-dashed border-card-border bg-white/60 p-6 text-sm text-neutral-600 dark:bg-white/5 dark:text-cream-text">
+              <p className="rounded-xl border border-dashed border-card-border bg-white/60 p-6 text-sm text-neutral-600 dark:bg-white/5 dark:text-cream-text">
                 Ainda não existem outros serviços aprovados nesta categoria.
               </p>
             )}

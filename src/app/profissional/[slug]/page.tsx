@@ -144,7 +144,7 @@ export default async function ProfissionalPublicoPage({ params }: { params: Para
                   width={112}
                   height={112}
                   priority
-                  className="h-24 w-24 shrink-0 rounded-2xl border-4 border-white shadow-lg dark:border-neutral-900 sm:-mt-16 sm:h-28 sm:w-28"
+                  className="h-24 w-24 shrink-0 rounded-xl border-4 border-white shadow-lg dark:border-neutral-900 sm:-mt-16 sm:h-28 sm:w-28"
                 />
                 <div className="min-w-0 flex-1">
                   <h1 id="profissional-nome" className="break-words text-3xl font-bold tracking-tight text-ink dark:text-cream sm:text-4xl">
@@ -163,7 +163,7 @@ export default async function ProfissionalPublicoPage({ params }: { params: Para
                     )}
                   </div>
                 </div>
-                <div className="rounded-2xl border border-card-border bg-white/75 px-4 py-3 dark:bg-white/5">
+                <div className="rounded-xl border border-card-border bg-white/75 px-4 py-3 dark:bg-white/5">
                   <Rating media={resumo.media} total={resumo.total} size="md" />
                 </div>
               </div>
@@ -182,7 +182,7 @@ export default async function ProfissionalPublicoPage({ params }: { params: Para
               </div>
 
               {!user && (
-                <div className="mt-4 rounded-2xl border border-card-border bg-neutral-50/80 p-4 dark:bg-white/5 sm:flex sm:items-center sm:justify-between sm:gap-4">
+                <div className="mt-4 rounded-xl border border-card-border bg-neutral-50/80 p-4 dark:bg-white/5 sm:flex sm:items-center sm:justify-between sm:gap-4">
                   <p className="text-sm text-neutral-700 dark:text-cream-text">
                     Crie uma conta gratuita para enviar mensagens através do NegóMapa.
                   </p>
@@ -281,7 +281,7 @@ export default async function ProfissionalPublicoPage({ params }: { params: Para
                   <Link
                     key={servico.id}
                     href={`/servico/${servico.slug}`}
-                    className="group block min-w-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-navy-dark"
+                    className="group block min-w-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-navy-dark"
                     aria-label={`Ver serviço ${servico.titulo}`}
                   >
                     <Card variant="liquid" padding="lg" hover className="h-full min-w-0 border border-white/70 shadow-sm dark:border-white/10">
@@ -320,7 +320,7 @@ export default async function ProfissionalPublicoPage({ params }: { params: Para
             {relacionados.length > 0 ? (
               <div className="grid min-w-0 grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
                 {relacionados.map((servico) => (
-                  <Link key={servico.id} href={`/servico/${servico.slug}`} className="group block min-w-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500">
+                  <Link key={servico.id} href={`/servico/${servico.slug}`} className="group block min-w-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500">
                     <Card variant="liquid" padding="md" hover className="h-full min-w-0 border border-white/70 shadow-sm dark:border-white/10">
                       <h3 className="break-words text-lg font-semibold text-ink group-hover:text-orange-700 dark:text-cream dark:group-hover:text-orange-300">{servico.titulo}</h3>
                       <p className="mt-3 break-words text-sm font-semibold text-orange-700 dark:text-orange-300">{precoServico(servico.preco, servico.preco_tipo)}</p>

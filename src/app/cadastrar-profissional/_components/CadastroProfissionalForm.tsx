@@ -30,7 +30,7 @@ export function CadastroProfissionalForm({ categorias }: { categorias: ReadonlyA
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           <Link
             href="/perfil"
-            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-orange-500 px-5 text-sm font-semibold text-white transition-colors hover:bg-orange-600"
+            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-orange-700 px-5 text-sm font-semibold text-white transition-colors hover:bg-orange-800"
           >
             Completar perfil
           </Link>

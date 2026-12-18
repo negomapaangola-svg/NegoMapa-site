@@ -70,7 +70,7 @@ export function DescobrirPage({ params, categorias, municipios, totalPaginas, se
               </li>
             ))}
           </ul>
-        ) : <EmptyState title={ehProdutos ? 'Nenhum produto encontrado.' : 'Nenhum serviço encontrado.'} description="Experimente alterar a pesquisa ou remover os filtros aplicados." action={<Link href={`/descobrir?tipo=${params.tipo}`} className="text-sm font-semibold text-orange-600 underline">Remover filtros</Link>} />}
+        ) : <EmptyState title={ehProdutos ? 'Nenhum produto encontrado.' : 'Nenhum serviço encontrado.'} description="Experimente alterar a pesquisa ou remover os filtros aplicados." action={<Link href={`/descobrir?tipo=${params.tipo}`} className="text-sm font-semibold text-orange-700 dark:text-orange-300 underline">Remover filtros</Link>} />}
         <PaginacaoDescobrir params={params} totalPaginas={totalPaginas} />
       </div>
     </section>

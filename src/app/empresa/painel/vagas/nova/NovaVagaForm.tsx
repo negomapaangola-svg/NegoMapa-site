@@ -230,7 +230,7 @@ export function NovaVagaForm({ companyId }: { companyId: string }) {
             </h1>
             <div className="bg-white rounded-[4px] p-6 shadow dark:bg-neutral-800 border-l-4 border-orange-500">
               <div className="flex items-center justify-center gap-2 mb-4">
-                <svg className="h-6 w-6 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <svg className="h-6 w-6 text-orange-700 dark:text-orange-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
                 <span className="text-xl font-semibold text-orange-700 dark:text-orange-300">Empresa não aprovada</span>
@@ -265,7 +265,7 @@ export function NovaVagaForm({ companyId }: { companyId: string }) {
             <div className="mb-6 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-[4px] text-green-700 dark:text-green-400">
               Vaga criada com sucesso! Estado: <strong>pendente</strong> (aguarda aprovação).
               <br />
-              <a href={`/empresa/painel/vagas?empresa=${encodeURIComponent(companyId)}`} className="mt-2 inline-block text-orange-500 hover:underline">
+              <a href={`/empresa/painel/vagas?empresa=${encodeURIComponent(companyId)}`} className="mt-2 inline-block text-orange-700 dark:text-orange-300 hover:underline">
                 Ver as minhas vagas
               </a>
             </div>

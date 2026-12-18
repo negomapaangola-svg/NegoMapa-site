@@ -163,7 +163,7 @@ export function ImageUpload({bucket,folder,value,onChange,multiple=false,label}:
       {pending.map((item,i)=><div key={item.id} className="overflow-hidden rounded-xl border"><img src={item.url} alt={'Nova imagem '+(i+1)} className="h-32 w-full object-cover"/><button type="button" className="min-h-11 w-full px-3 text-sm text-red-700" onClick={()=>removePending(item.id)}>Remover</button></div>)}
     </div>}
     {pending.length>0&&<button type="button" onClick={()=>void confirm()} disabled={busy} className="min-h-11 w-full rounded-lg bg-orange-700 px-4 text-sm font-semibold text-white disabled:opacity-50">{busy?'A carregar…':'Confirmar upload'}</button>}
-    {busy&&<div role="status" className="space-y-1"><div className="h-2 rounded bg-slate-200"><div className="h-2 rounded bg-orange-600" style={{width:progress+'%'}}/></div><p className="text-xs text-slate-500">Progresso: {progress}%</p></div>}
+    {busy&&<div role="status" className="space-y-1"><div className="h-2 rounded-lg bg-slate-200"><div className="h-2 rounded-lg bg-orange-600" style={{width:progress+'%'}}/></div><p className="text-xs text-slate-500">Progresso: {progress}%</p></div>}
     {error&&<p role="alert" className="text-sm text-red-700">{error}</p>}
     {notice&&<p role="status" className="text-sm text-emerald-700">{notice}</p>}
   </section>

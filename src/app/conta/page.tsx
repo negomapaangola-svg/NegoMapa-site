@@ -42,7 +42,7 @@ export default async function ContaPage() {
   const profileCompletedAt = data.accountType === 'profissional' ? data.professional?.profile_completed_at : data.accountType === 'empresa' ? data.company?.profile_completed_at : null
   const profileIncomplete = (data.accountType === 'profissional' || data.accountType === 'empresa') && (!profileCompletedAt || missingFields.some(Boolean))
   return <section className="space-y-6">
-    <header className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center">
+    <header className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center">
       <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-slate-100 text-xl font-semibold text-slate-500 dark:bg-slate-800">
         {avatar ? <img src={avatar} alt="" className="h-full w-full object-cover" /> : (name?.[0] ?? 'N').toUpperCase()}
       </div>
@@ -54,13 +54,13 @@ export default async function ContaPage() {
       <Link href="/conta/perfil" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:bg-white dark:text-slate-900">Editar conta</Link>
     </header>
 
-    {profileIncomplete&&<section className="flex flex-col gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-5 dark:border-amber-700 dark:bg-amber-950/30"><div><h2 className="font-semibold text-amber-950 dark:text-amber-100">Perfil incompleto</h2><p className="mt-1 text-sm text-amber-900 dark:text-amber-200">Conclua os campos obrigatórios para enviar o seu perfil para análise. A publicação continua dependente da aprovação da administração.</p></div><Link href="/conta/perfil" className="inline-flex min-h-11 w-fit items-center justify-center rounded-xl bg-orange-700 px-4 text-sm font-semibold text-white hover:bg-orange-800">Concluir perfil</Link></section>}
+    {profileIncomplete&&<section className="flex flex-col gap-3 rounded-xl border border-amber-300 bg-amber-50 p-5 dark:border-amber-700 dark:bg-amber-950/30"><div><h2 className="font-semibold text-amber-950 dark:text-amber-100">Perfil incompleto</h2><p className="mt-1 text-sm text-amber-900 dark:text-amber-200">Conclua os campos obrigatórios para enviar o seu perfil para análise. A publicação continua dependente da aprovação da administração.</p></div><Link href="/conta/perfil" className="inline-flex min-h-11 w-fit items-center justify-center rounded-xl bg-orange-700 px-4 text-sm font-semibold text-white hover:bg-orange-800">Concluir perfil</Link></section>}
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <article className="flex min-h-36 flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <article className="flex min-h-36 flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <p className="text-sm font-medium text-slate-500">Tipo de conta</p>
         <div><p className="text-2xl font-semibold">{typeLabel}</p><p className="mt-1 text-sm text-slate-500">Tipo associado ao seu registo NegóMapa</p></div>
       </article>
-      <article className="flex min-h-36 flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <article className="flex min-h-36 flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <p className="text-sm font-medium text-slate-500">Estado da conta</p>
         <div><p className="text-2xl font-semibold">{statusLabel}</p><p className="mt-1 text-sm text-slate-500">Estado actual da sua conta na plataforma</p></div>
       </article>
@@ -69,7 +69,7 @@ export default async function ContaPage() {
     <section aria-labelledby="atalhos-title" className="space-y-3">
       <div><h2 id="atalhos-title" className="text-lg font-semibold">Acesso rápido</h2><p className="text-sm text-slate-500">Encontre as áreas principais da sua conta.</p></div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {shortcuts.map(([label, href, description]) => <Link key={href} href={href} className="group flex min-h-24 flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-orange-400 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:border-slate-800 dark:bg-slate-900">
+        {shortcuts.map(([label, href, description]) => <Link key={href} href={href} className="group flex min-h-24 flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 transition hover:border-orange-400 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:border-slate-800 dark:bg-slate-900">
           <span className="font-semibold group-hover:text-orange-700 dark:group-hover:text-orange-300">{label}</span>
           <span className="text-sm text-slate-500">{description}</span>
         </Link>)}

@@ -19,7 +19,7 @@ export default async function ContaLayout({ children }: { children: React.ReactN
   return <MainLayout hideGlobalSearch>
     <div className="min-h-[70vh] bg-slate-50 px-4 py-6 text-slate-900 dark:bg-slate-950 dark:text-slate-100 sm:px-6 lg:py-10">
       <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
-        <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <aside className="h-fit rounded-xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">A minha conta</p>
           <nav aria-label="Navegação da conta" className="flex gap-1 overflow-x-auto lg:flex-col">
             {links.map(item => <Link key={item.href} href={item.href}

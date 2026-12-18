@@ -41,7 +41,7 @@ export function PedidosTipoContaList({ pedidos, historico }: { pedidos: PedidoMu
       {pedidos.length === 0
         ? <p className="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">Não existem pedidos pendentes.</p>
         : pedidos.map((pedido) => (
-        <article key={pedido.id} className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+        <article key={pedido.id} className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="font-semibold">{pedido.display_name}</h2>

@@ -268,7 +268,7 @@ function LoginForm() {
 export default function LoginPage() {
   return (
     <div className="min-h-screen p-4 sm:p-8 bg-cream dark:bg-navy-dark flex items-center justify-center">
-      <React.Suspense fallback={<div className="w-full max-w-2xl bg-white rounded-[4px] p-6 sm:p-10 shadow dark:bg-neutral-800 border border-card-border animate-pulse"><div className="h-8 bg-neutral-200 dark:bg-neutral-700 rounded w-3/4 mx-auto mb-6"></div><div className="space-y-4"><div className="h-10 bg-neutral-200 dark:bg-neutral-700 rounded"></div><div className="h-10 bg-neutral-200 dark:bg-neutral-700 rounded"></div><div className="h-12 bg-neutral-200 dark:bg-neutral-700 rounded"></div></div></div>}>
+      <React.Suspense fallback={<div className="w-full max-w-2xl bg-white rounded-[4px] p-6 sm:p-10 shadow dark:bg-neutral-800 border border-card-border animate-pulse"><div className="h-8 bg-neutral-200 dark:bg-neutral-700 rounded-lg w-3/4 mx-auto mb-6"></div><div className="space-y-4"><div className="h-10 bg-neutral-200 dark:bg-neutral-700 rounded-lg"></div><div className="h-10 bg-neutral-200 dark:bg-neutral-700 rounded-lg"></div><div className="h-12 bg-neutral-200 dark:bg-neutral-700 rounded-lg"></div></div></div>}>
         <LoginForm />
       </React.Suspense>
     </div>

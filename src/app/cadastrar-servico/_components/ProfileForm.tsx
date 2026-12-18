@@ -386,7 +386,7 @@ export function ProfileForm({ initialData, categorias, defaultData }: ProfileFor
                       name={`disponibilidade_dias.${day}`}
                       checked={formData.disponibilidade_dias.includes(day)}
                       onChange={handleChange}
-                      className="w-4 h-4 rounded border-card-border text-orange-500 focus:ring-orange-500"
+                      className="w-4 h-4 rounded-lg border-card-border text-orange-700 dark:text-orange-300 focus:ring-orange-500"
                     />
                     <span className="text-sm text-ink dark:text-cream capitalize">{day === 'seg' ? 'Segunda' : day === 'ter' ? 'Terça' : day === 'qua' ? 'Quarta' : day === 'qui' ? 'Quinta' : day === 'sex' ? 'Sexta' : day === 'sab' ? 'Sábado' : 'Domingo'}</span>
                   </label>
@@ -411,7 +411,7 @@ export function ProfileForm({ initialData, categorias, defaultData }: ProfileFor
                       name={`disponibilidade_horarios.${horario.key}`}
                       checked={formData.disponibilidade_horarios[horario.key as 'manha' | 'tarde' | 'noite']}
                       onChange={handleChange}
-                      className="w-4 h-4 rounded border-card-border text-orange-500 focus:ring-orange-500"
+                      className="w-4 h-4 rounded-lg border-card-border text-orange-700 dark:text-orange-300 focus:ring-orange-500"
                     />
                     <span className="text-sm text-ink dark:text-cream">{horario.label}</span>
                   </label>
@@ -428,7 +428,7 @@ export function ProfileForm({ initialData, categorias, defaultData }: ProfileFor
                 <button
                   type="button"
                   onClick={handlePortfolioAdd}
-                  className="text-sm text-orange-500 hover:underline"
+                  className="text-sm text-orange-700 dark:text-orange-300 hover:underline"
                   disabled={status === 'submitting'}
                 >
                   + Adicionar item

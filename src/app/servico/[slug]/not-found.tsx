@@ -14,7 +14,7 @@ export default function ServicoNotFound() {
           </p>
           <Link
             href="/servicos"
-            className="mt-7 inline-flex min-h-[48px] items-center justify-center rounded-xl bg-orange-500 px-6 py-3 font-semibold text-white transition-colors hover:bg-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
+            className="mt-7 inline-flex min-h-[48px] items-center justify-center rounded-xl bg-orange-700 px-6 py-3 font-semibold text-white transition-colors hover:bg-orange-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
           >
             Explorar serviços
           </Link>
