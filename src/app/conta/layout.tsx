@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import { MainLayout } from '@/components/layout/MainLayout'
 import { isAdmin, getUser } from '@/lib/auth'
 import { redirect } from 'next/navigation'
