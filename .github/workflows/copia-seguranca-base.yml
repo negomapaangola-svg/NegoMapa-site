@@ -70,8 +70,8 @@ jobs:
           set -e
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in copia-base.sql.gz.enc -out restauro.sql.gz -pass env:BACKUP_PASSPHRASE
           gunzip -f restauro.sql.gz
-          # Base nova e vazia: o dump cria o esquema public, que já existe na base por defeito
-          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c 'create database restauro'
+          # Base nova a partir de template0 (vazia): o dump cria o esquema public, que já existe no template1
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c 'create database restauro template template0'
           # Papéis que as políticas RLS referenciam (o dump não os inclui)
           for r in anon authenticated service_role supabase_admin; do
             psql -h localhost -U postgres -d restauro -c "create role $r nologin" || true
