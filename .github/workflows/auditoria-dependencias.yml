@@ -1,0 +1,35 @@
+name: Auditoria de dependências
+
+# Só corre a pedido (workflow_dispatch). Verifica vulnerabilidades em produção
+# e as versões de next e sharp instaladas.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  auditoria:
+    name: npm audit e versões
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências (npm ci)
+        run: npm ci
+
+      - name: Versões instaladas
+        run: npm ls next sharp eslint-config-next
+
+      - name: npm audit em produção (nível alto)
+        run: npm audit --omit=dev --audit-level=high
