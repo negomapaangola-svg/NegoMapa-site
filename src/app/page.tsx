@@ -20,6 +20,7 @@ export default async function Home() {
   const localizacao = await obterLocalizacaoCliente();
   const resultado = await buscarProdutosDescobrir(params, localizacao);
   const produtos = resultado.produtos.filter((item) => Boolean(item.imagem)).sort((a, b) => Number(a.disponibilidade === 'esgotado') - Number(b.disponibilidade === 'esgotado')).slice(0, 6);
+  const localizacaoLabel = [localizacao?.bairro, localizacao?.municipio].filter(Boolean).join(', ') || 'Definir localização';
 
   return (
     <MainLayout hideGlobalSearch>
@@ -33,7 +34,7 @@ export default async function Home() {
 
         <div className="mt-4">
           <Link href="/conta/perfil" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-orange-50 px-4 text-sm font-semibold text-orange-800 dark:bg-orange-950/40 dark:text-orange-200">
-            <span aria-hidden="true">📍</span> Viana, São José <span aria-hidden="true">⌄</span>
+            <span aria-hidden="true">📍</span> {localizacaoLabel} <span aria-hidden="true">⌄</span>
           </Link>
         </div>
 
