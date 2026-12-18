@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/Card';
 import { createSupabaseServerClient } from '@/lib/supabase-server';
 import { formatCurrency } from '@/lib/utils';
 import { obterDistanciasAproximadas } from '@/lib/actions/proximidade';
+import { getMediaAvaliacoes } from '@/lib/actions/avaliacoes';
 
 interface ProdutoRaw {
   id: string;
@@ -90,10 +91,13 @@ export default async function ProdutoPage({ params }: { params: Promise<{ slug: 
   const precoTexto = produto.preco_tipo === 'sob_consulta' || precoActual === null ? 'Sob consulta' : formatCurrency(precoActual);
   const whatsapp = produto.empresa_whatsapp?.replace(/\D/g, '') ?? '';
   const localizacaoLoja = [produto.empresa_bairro, produto.municipio, produto.provincia].filter(Boolean).join(', ');
-  const distancias = await obterDistanciasAproximadas('produto', [produto.id]);
+  const [distancias, resumoAvaliacoes] = await Promise.all([
+    obterDistanciasAproximadas('produto', [produto.id]),
+    getMediaAvaliacoes({ tipo: 'empresa', id: produto.company_id }),
+  ]);
   const distanciaLoja = distancias[produto.id];
-  const totalAvaliacoes = produto.avaliacoes.length;
-  const mediaAvaliacoes = totalAvaliacoes ? produto.avaliacoes.reduce((soma: number, item: { nota: number }) => soma + Number(item.nota), 0) / totalAvaliacoes : 0;
+  const totalAvaliacoes = resumoAvaliacoes.total;
+  const mediaAvaliacoes = resumoAvaliacoes.media;
 
   return (
     <MainLayout hideHeader>
@@ -131,7 +135,7 @@ export default async function ProdutoPage({ params }: { params: Promise<{ slug: 
                   {localizacaoLoja && <div><dt className="font-semibold text-ink dark:text-cream">Mapa aproximado da loja</dt><dd className="mt-2 overflow-hidden rounded-xl border border-card-border"><iframe title={'Mapa aproximado de '+produto.empresa_nome} src={`https://www.google.com/maps?q=${encodeURIComponent(localizacaoLoja)}&output=embed`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-48 w-full border-0" /></dd><dd className="mt-2"><a className="font-semibold text-orange-600 underline" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(localizacaoLoja)}`} target="_blank" rel="noreferrer">Como chegar</a></dd></div>}
                 </dl>
                 {produto.descricao && <div className="mt-6"><h2 className="text-lg font-semibold text-ink dark:text-cream">Descrição completa</h2><p className="mt-2 whitespace-pre-wrap text-neutral-700 dark:text-neutral-300">{produto.descricao}</p></div>}
-                <section className="mt-7" aria-labelledby="avaliacoes-produto"><h2 id="avaliacoes-produto" className="text-lg font-semibold text-ink dark:text-cream">Avaliações da loja</h2>{produto.avaliacoes.length ? <ul className="mt-3 space-y-3">{produto.avaliacoes.map((a: { nota:number; comentario:string|null; created_at:string }, i:number) => <li key={i} className="rounded-xl border border-card-border bg-white p-3 dark:bg-neutral-800"><p className="font-semibold text-orange-600">{'★'.repeat(a.nota)}{'☆'.repeat(5-a.nota)}</p>{a.comentario && <p className="mt-1 text-sm text-neutral-700 dark:text-cream-text">{a.comentario}</p>}<time className="mt-1 block text-xs text-neutral-500">{new Date(a.created_at).toLocaleDateString('pt-AO')}</time></li>)}</ul> : <p className="mt-2 text-sm text-neutral-500">Ainda não existem avaliações públicas desta loja.</p>}</section>
+                <section className="mt-7" aria-labelledby="avaliacoes-produto"><h2 id="avaliacoes-produto" className="text-lg font-semibold text-ink dark:text-cream">Avaliações</h2>{produto.avaliacoes.length ? <ul className="mt-3 space-y-3">{produto.avaliacoes.map((a: { nota:number; comentario:string|null; created_at:string }, i:number) => <li key={i} className="rounded-xl border border-card-border bg-white p-3 dark:bg-neutral-800"><p className="font-semibold text-orange-600">{'★'.repeat(a.nota)}{'☆'.repeat(5-a.nota)}</p>{a.comentario && <p className="mt-1 text-sm text-neutral-700 dark:text-cream-text">{a.comentario}</p>}<time className="mt-1 block text-xs text-neutral-500">{new Date(a.created_at).toLocaleDateString('pt-AO')}</time></li>)}</ul> : <p className="mt-2 text-sm text-neutral-500">Ainda não existem avaliações públicas desta loja.</p>}</section>
 
               </div>
             </div>
