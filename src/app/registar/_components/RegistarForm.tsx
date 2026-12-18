@@ -174,7 +174,7 @@ export function RegistarForm({ destino, tipoInicial }: Props) {
         </p>
         <ol className="list-decimal pl-5 space-y-2 text-neutral-600 dark:text-cream-text">
           <li>Abra o email e clique no link de confirmação.</li>
-          <li>Será levado de volta à NegóMapa para continuar o registo como ${tipo === 'cliente' ? 'cliente' : tipo === 'profissional' ? 'profissional' : 'empresa'}.</li>
+          <li>Será levado de volta à NegóMapa para continuar o registo como {tipo === 'cliente' ? 'cliente' : tipo === 'profissional' ? 'profissional' : 'empresa'}.</li>
         </ol>
         <p className="text-sm text-neutral-500 dark:text-cream-text/70">Não recebeu o email? Verifique a pasta de spam.</p>
       </div>
