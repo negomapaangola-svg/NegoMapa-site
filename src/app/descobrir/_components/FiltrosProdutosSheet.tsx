@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useTransition, type MouseEvent } from 'react';
+import { useState, useTransition, type MouseEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { SettingsSheet } from '@/components/ui/CatalogComponents';
 import { OPCOES_DISPONIBILIDADE, OPCOES_PRECO, OPCOES_FAZ_ENTREGA, hrefDescobrir, type ParamsDescobrir } from '@/lib/descobrir/params';
@@ -14,13 +14,6 @@ export function FiltrosProdutosSheet({ params, categorias }: { params: ParamsDes
   const [preco, setPreco] = useState(params.preco);
   const [disponibilidade, setDisponibilidade] = useState(params.disponibilidade);
   const [fazEntrega, setFazEntrega] = useState(params.faz_entrega);
-  useEffect(() => {
-    setCategoria(params.categoria);
-    setBairro(params.bairro);
-    setPreco(params.preco);
-    setDisponibilidade(params.disponibilidade);
-    setFazEntrega(params.faz_entrega);
-  }, [params.categoria, params.bairro, params.preco, params.disponibilidade, params.faz_entrega]);
   const ativos = [params.categoria, params.bairro, params.preco, params.disponibilidade, params.faz_entrega].filter(Boolean).length;
 
   function aplicar(event: MouseEvent<HTMLButtonElement>) {
