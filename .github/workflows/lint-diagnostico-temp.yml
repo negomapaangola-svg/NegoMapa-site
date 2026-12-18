@@ -1,0 +1,26 @@
+name: Diagnóstico de lint (temporário)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lint completo (ficheiros do branch vs main)
+        run: |
+          git diff --name-only origin/main...HEAD -- '*.ts' '*.tsx' > changed.txt
+          cat changed.txt
+          npx eslint -f unix $(cat changed.txt) || true
