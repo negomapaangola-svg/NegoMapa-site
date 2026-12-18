@@ -3,12 +3,13 @@ import type { CategoriaDescobrir, ResultadoDescobrir } from '@/lib/descobrir/bus
 import type { ResultadoProdutos } from '@/lib/descobrir/buscar-produtos';
 import { SeparadoresTipo } from './SeparadoresTipo';
 import { FiltrosDescobrir } from './FiltrosDescobrir';
+import { FiltrosProdutosSheet } from './FiltrosProdutosSheet';
 import Link from 'next/link';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PaginacaoDescobrir } from './PaginacaoDescobrir';
 import { RecomendacoesCliente } from './RecomendacoesCliente';
 import type { RecomendacaoDescobrir } from '@/lib/descobrir/recomendacoes';
-import { PageHeader, SearchBar, FilterChips, SettingsSheet, ResultsHeader, ProductCard, ServiceCard } from '@/components/ui/CatalogComponents';
+import { PageHeader, SearchBar, FilterChips, ResultsHeader, ProductCard, ServiceCard } from '@/components/ui/CatalogComponents';
 import { formatCurrency } from '@/lib/utils';
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
 
@@ -50,12 +51,10 @@ export function DescobrirPage({ params, categorias, municipios, totalPaginas, se
         <div className="mt-5 space-y-4">
           {ehProdutos ? (
             <div className="flex items-center gap-3 overflow-x-auto pb-2">
-              <SettingsSheet title="Filtrar" activeCount={[params.categoria, params.bairro, params.preco, params.disponibilidade, params.faz_entrega, params.provincia].filter(Boolean).length}>
-                <FiltrosDescobrir params={params} categorias={categorias} municipios={municipios} showApply />
-              </SettingsSheet>
+              <FiltrosProdutosSheet params={params} categorias={categorias} />
               <Link href={hrefDescobrir(params, { disponibilidade: params.disponibilidade === 'disponivel_hoje' ? '' : 'disponivel_hoje', pagina: 1 })} className="inline-flex min-h-12 shrink-0 items-center rounded-full border border-card-border bg-white px-5 text-sm font-semibold dark:bg-neutral-900">Disponível hoje</Link>
               <Link href={hrefDescobrir(params, { faz_entrega: params.faz_entrega === 'sim' ? '' : 'sim', pagina: 1 })} className="inline-flex min-h-12 shrink-0 items-center rounded-full border border-card-border bg-white px-5 text-sm font-semibold dark:bg-neutral-900">Com entrega</Link>
-              <span className="inline-flex min-h-12 shrink-0 items-center rounded-full border border-card-border bg-white px-5 text-sm font-semibold dark:bg-neutral-900">Perto de mim</span>
+              <Link href="/conta/perfil" title="Definir a localização para ordenar produtos próximos" className="inline-flex min-h-12 shrink-0 items-center rounded-full border border-card-border bg-white px-5 text-sm font-semibold dark:bg-neutral-900">Perto de mim</Link>
             </div>
           ) : <FilterChips items={categoriasRapidas} value={params.categoria} />}
         </div>
