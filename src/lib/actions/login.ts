@@ -9,6 +9,7 @@ export async function loginAction(formData: FormData) {
   const email = formData.get('email') as string
   const password = formData.get('password') as string
   const redirectTo = redirectSeguro(formData.get('redirectTo') as string | null)
+  const captchaToken = (formData.get('captchaToken') as string | null) || undefined
 
   if (!email || !password) {
     return { error: 'Email e senha são obrigatórios' }
@@ -20,6 +21,7 @@ export async function loginAction(formData: FormData) {
   const { data, error } = await supabase.auth.signInWithPassword({
     email: cleanEmail,
     password,
+    options: { captchaToken },
   })
 
   if (error) {

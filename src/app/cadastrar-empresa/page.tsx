@@ -13,6 +13,7 @@ import { buildEtapas, dadosVazios, type CategoriaOpcao, type DadosEmpresa } from
 import { criarEmpresaPendente, verificarPodeCriarEmpresa } from "@/lib/actions/conversao-conta"
 import { escolherTipoConta } from "@/lib/actions/perfil-pessoal"
 import { useToast } from "@/components/ui/ToastProvider"
+import { TurnstileWidget, TURNSTILE_ATIVO } from "@/components/auth/TurnstileWidget"
 
 // Limites e tipos dos ficheiros (alinhados com src/lib/actions/upload.ts)
 const LOGOTIPO = {
@@ -56,6 +57,8 @@ export default function CadastrarEmpresaPage() {
   const [accountError, setAccountError] = React.useState<string | null>(null)
   const [accountStatus, setAccountStatus] = React.useState<"idle" | "submitting">("idle")
   const [pendingEmail, setPendingEmail] = React.useState<string | null>(null)
+  const [captchaToken, setCaptchaToken] = React.useState<string | null>(null)
+  const [captchaReset, setCaptchaReset] = React.useState(0)
   const { toast } = useToast()
 
   React.useEffect(() => {
@@ -135,6 +138,11 @@ export default function CadastrarEmpresaPage() {
       return
     }
 
+    if (TURNSTILE_ATIVO && !captchaToken) {
+      setAccountError("Confirme a verificação de segurança antes de criar a conta.")
+      return
+    }
+
     setAccountStatus("submitting")
     const email = account.email.trim().toLowerCase()
     const supabase = createBrowserSupabaseClient()
@@ -143,12 +151,14 @@ export default function CadastrarEmpresaPage() {
       password: account.password,
       options: {
         emailRedirectTo: `${window.location.origin}/auth/callback?next=/cadastrar-empresa`,
+        captchaToken: captchaToken ?? undefined,
       },
     })
     setAccountStatus("idle")
 
     if (error) {
       setAccountError(error.message)
+      setCaptchaReset((valor) => valor + 1)
       return
     }
     // Email já registado: o Supabase não devolve utilizador novo
@@ -406,6 +416,8 @@ export default function CadastrarEmpresaPage() {
               {accountError && (
                 <p className="text-sm text-red-600 dark:text-red-400">{accountError}</p>
               )}
+              <TurnstileWidget onToken={setCaptchaToken} resetSignal={captchaReset} />
+
               <Button type="submit" className="w-full" disabled={accountStatus === "submitting"}>
                 {accountStatus === "submitting" ? "A criar conta..." : "Criar conta"}
               </Button>

@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/Button"
 import Link from "next/link"
 import { loginAction } from "@/lib/actions/login"
+import { TurnstileWidget, TURNSTILE_ATIVO } from "@/components/auth/TurnstileWidget"
 import { redirectSeguro } from "@/lib/redirect-seguro"
 import { createBrowserSupabaseClient } from "@/lib/supabase-browser"
 import { useToast } from '@/components/ui/ToastProvider'
@@ -72,6 +73,8 @@ function LoginForm() {
   const [error, setError] = React.useState<string | null>(null)
   const [isLoading, setIsLoading] = React.useState(false)
   const [isGoogleLoading, setIsGoogleLoading] = React.useState(false)
+  const [captchaToken, setCaptchaToken] = React.useState<string | null>(null)
+  const [captchaReset, setCaptchaReset] = React.useState(0)
   const searchParams = useSearchParams()
   const { toast } = useToast()
 
@@ -101,16 +104,25 @@ function LoginForm() {
 
     const cleanEmail = email.trim().toLowerCase()
 
+    if (TURNSTILE_ATIVO && !captchaToken) {
+      setIsLoading(false)
+      setError('Confirme a verificação de segurança antes de entrar.')
+      return
+    }
+
     const formData = new FormData()
     formData.append('email', cleanEmail)
     formData.append('password', password)
     formData.append('redirectTo', redirectTo)
+    formData.append('captchaToken', captchaToken ?? '')
 
     const result = await loginAction(formData)
     setIsLoading(false)
 
     if (result?.error) {
       setError(result.error)
+      // O token é de uso único: pedir um novo para a próxima tentativa.
+      setCaptchaReset((valor) => valor + 1)
     }
   }
 
@@ -197,6 +209,8 @@ function LoginForm() {
             </button>
           </div>
         </div>
+
+        <TurnstileWidget onToken={setCaptchaToken} resetSignal={captchaReset} />
 
         <Button type="submit" className="w-full" disabled={isLoading}>
           {isLoading ? 'A entrar...' : 'Entrar'}

@@ -25,11 +25,12 @@ const nextConfig: NextConfig = {
     // CSP em modo report-only: regista violações sem bloquear nada até ser validada.
     const cspReportOnly = [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com data:",
       "img-src 'self' data: blob: https://sjelyaewgcmmtnudcgem.supabase.co",
-      "connect-src 'self' https://sjelyaewgcmmtnudcgem.supabase.co wss://sjelyaewgcmmtnudcgem.supabase.co",
+      "connect-src 'self' https://sjelyaewgcmmtnudcgem.supabase.co wss://sjelyaewgcmmtnudcgem.supabase.co https://challenges.cloudflare.com",
+      "frame-src https://challenges.cloudflare.com",
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",

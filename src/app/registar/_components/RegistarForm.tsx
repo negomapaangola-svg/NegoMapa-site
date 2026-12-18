@@ -7,6 +7,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/Button"
 import { createBrowserSupabaseClient } from "@/lib/supabase-browser"
+import { TurnstileWidget, TURNSTILE_ATIVO } from "@/components/auth/TurnstileWidget"
 
 type Props = {
   /** Destino interno já validado no servidor (redirectSeguro). */
@@ -106,6 +107,8 @@ export function RegistarForm({ destino }: Props) {
   const [erro, setErro] = React.useState<string | null>(null)
   const [a_submeter, setASubmeter] = React.useState(false)
   const [emailPendente, setEmailPendente] = React.useState<string | null>(null)
+  const [captchaToken, setCaptchaToken] = React.useState<string | null>(null)
+  const [captchaReset, setCaptchaReset] = React.useState(0)
 
   const loginHref = `/login?redirectTo=${encodeURIComponent(destino)}`
 
@@ -123,6 +126,11 @@ export function RegistarForm({ destino }: Props) {
       return
     }
 
+    if (TURNSTILE_ATIVO && !captchaToken) {
+      setErro("Confirme a verificação de segurança antes de criar a conta.")
+      return
+    }
+
     setASubmeter(true)
     const supabase = createBrowserSupabaseClient()
     const { data, error } = await supabase.auth.signUp({
@@ -130,12 +138,14 @@ export function RegistarForm({ destino }: Props) {
       password: palavraPasse,
       options: {
         emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent('/escolher-tipo')}`,
+        captchaToken: captchaToken ?? undefined,
       },
     })
     setASubmeter(false)
 
     if (error) {
       setErro("Não foi possível criar a conta. Tente novamente.")
+      setCaptchaReset((valor) => valor + 1)
       return
     }
     // Email já registado: o Supabase não devolve um utilizador novo.
@@ -220,6 +230,8 @@ export function RegistarForm({ destino }: Props) {
           alternarVisibilidade={() => setMostrarConfirmacao((valor) => !valor)}
           desativado={a_submeter}
         />
+
+        <TurnstileWidget onToken={setCaptchaToken} resetSignal={captchaReset} />
 
         <Button type="submit" className="w-full" disabled={a_submeter}>
           {a_submeter ? "A criar conta…" : "Criar conta"}

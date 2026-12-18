@@ -4,16 +4,25 @@ import * as React from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/Button"
 import { createBrowserSupabaseClient } from "@/lib/supabase-browser"
+import { TurnstileWidget, TURNSTILE_ATIVO } from "@/components/auth/TurnstileWidget"
 
 export default function RecuperarSenhaPage() {
   const [email, setEmail] = React.useState("")
   const [isLoading, setIsLoading] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
   const [sucesso, setSucesso] = React.useState(false)
+  const [captchaToken, setCaptchaToken] = React.useState<string | null>(null)
+  const [captchaReset, setCaptchaReset] = React.useState(0)
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setError(null)
+
+    if (TURNSTILE_ATIVO && !captchaToken) {
+      setError('Confirme a verificação de segurança antes de continuar.')
+      return
+    }
+
     setIsLoading(true)
 
     try {
@@ -22,15 +31,18 @@ export default function RecuperarSenhaPage() {
 
       const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
         redirectTo,
+        captchaToken: captchaToken ?? undefined,
       })
 
       if (error) {
         setError('Não foi possível enviar o link de recuperação. Tente novamente.')
+        setCaptchaReset((valor) => valor + 1)
       } else {
         setSucesso(true)
       }
     } catch {
       setError('Não foi possível enviar o link de recuperação. Tente novamente.')
+      setCaptchaReset((valor) => valor + 1)
     } finally {
       setIsLoading(false)
     }
@@ -73,6 +85,8 @@ export default function RecuperarSenhaPage() {
               disabled={isLoading}
             />
           </div>
+
+          <TurnstileWidget onToken={setCaptchaToken} resetSignal={captchaReset} />
 
           <Button type="submit" className="w-full" disabled={isLoading}>
             {isLoading ? 'A enviar...' : 'Enviar link de recuperação'}
