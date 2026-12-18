@@ -51,7 +51,7 @@ export function DescobrirPage({ params, categorias, municipios, totalPaginas, se
           {ehProdutos ? (
             <div className="flex items-center gap-3 overflow-x-auto pb-2">
               <SettingsSheet title="Filtrar" activeCount={[params.categoria, params.bairro, params.preco, params.disponibilidade, params.faz_entrega, params.provincia].filter(Boolean).length}>
-                <FiltrosDescobrir params={params} categorias={categorias} municipios={municipios} />
+                <FiltrosDescobrir params={params} categorias={categorias} municipios={municipios} showApply />
               </SettingsSheet>
               <Link href={hrefDescobrir(params, { disponibilidade: params.disponibilidade === 'disponivel_hoje' ? '' : 'disponivel_hoje', pagina: 1 })} className="inline-flex min-h-12 shrink-0 items-center rounded-full border border-card-border bg-white px-5 text-sm font-semibold dark:bg-neutral-900">Disponível hoje</Link>
               <Link href={hrefDescobrir(params, { faz_entrega: params.faz_entrega === 'sim' ? '' : 'sim', pagina: 1 })} className="inline-flex min-h-12 shrink-0 items-center rounded-full border border-card-border bg-white px-5 text-sm font-semibold dark:bg-neutral-900">Com entrega</Link>
