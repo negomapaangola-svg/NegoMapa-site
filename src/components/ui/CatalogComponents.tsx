@@ -114,7 +114,7 @@ export interface ProductCardData {
   whatsapp?: string | null; distanceKm?: number | null; mapHref?: string; rating?: { media: number; total: number } | null;
 }
 
-export function ProductCard({ product }: { product: ProductCardData }) {
+export function ProductCard({ product, variant = 'catalog' }: { product: ProductCardData; variant?: 'home' | 'catalog' }) {
   const price = product.priceLabel ?? (product.priceType === 'sob_consulta' || product.price == null ? 'Sob consulta' : formatCurrency(product.price));
   const available = !product.fulfilment?.toLowerCase().includes('esgotado');
   const distance = typeof product.distanceKm === 'number' ? `${product.distanceKm.toLocaleString('pt-AO', { maximumFractionDigits: 1 })} km` : null;
@@ -126,15 +126,18 @@ export function ProductCard({ product }: { product: ProductCardData }) {
         </div>
         <div className="space-y-2 p-4">
           <h3 className="text-lg font-bold text-ink dark:text-cream">{product.name}</h3>
-          <p className="text-xl font-extrabold text-orange-700 dark:text-orange-300">{price}</p>
-          {product.companyName && <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400">{product.companyName}</p>}
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-xl font-extrabold text-orange-700 dark:text-orange-300">{price}</p>
+            {variant === 'home' && product.rating ? <span className="text-sm font-semibold text-amber-600">★ {product.rating.media.toFixed(1).replace('.', ',')}</span> : null}
+          </div>
+          {variant === 'catalog' && product.companyName && <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400">{product.companyName}</p>}
           {product.location && <p className="text-sm text-neutral-600 dark:text-cream-text">{product.location}{distance ? ` · ${distance}` : ''}</p>}
           <div className="flex items-center justify-between gap-3 border-t border-card-border pt-2">
             <span className="inline-flex items-center gap-2 text-sm font-semibold">
               <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${available ? 'bg-green-500' : 'bg-neutral-400'}`} />
               {product.fulfilment?.toLowerCase().includes('esgotado') ? 'Esgotado' : 'Disponível hoje'}
             </span>
-            {product.rating ? <span className="text-sm font-semibold text-amber-600" aria-label={`${product.rating.media.toFixed(1)} estrelas, ${product.rating.total} avaliações`}>★ {product.rating.media.toFixed(1).replace('.', ',')} <span className="text-neutral-500">({product.rating.total})</span></span> : <span className="text-sm text-neutral-500">Sem avaliações</span>}
+            {variant === 'catalog' && (product.rating ? <span className="text-sm font-semibold text-amber-600" aria-label={`${product.rating.media.toFixed(1)} estrelas, ${product.rating.total} avaliações`}>★ {product.rating.media.toFixed(1).replace('.', ',')} <span className="text-neutral-500">({product.rating.total})</span></span> : <span className="text-sm text-neutral-500">Sem avaliações</span>)}
           </div>
         </div>
       </Link>
