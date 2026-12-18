@@ -66,7 +66,7 @@ export function DescobrirPage({ params, categorias, municipios, totalPaginas, se
           )}
         </div>
         <div className="mt-6">
-          <ResultsHeader count={ehProdutos ? produtosComFoto.length : total} label={ehProdutos ? 'produtos' : 'serviços'}>
+          <ResultsHeader count={total} label={ehProdutos ? 'produtos' : 'serviços'}>
             {limitado && <span className="text-xs text-neutral-500">Avaliação aplicada aos primeiros 300 serviços</span>}
           </ResultsHeader>
         </div>
