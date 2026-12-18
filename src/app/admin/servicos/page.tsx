@@ -6,6 +6,7 @@ import { isAdmin, getUser } from '@/lib/auth';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { ServiceFilters } from './_components/ServiceFilters';
 import { ServiceListClient } from './_components/ServiceListClient';
+import { registarErro } from '@/lib/log-seguro'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -124,7 +125,7 @@ async function getServices(params: {
   const { data, error, count } = await query;
 
   if (error) {
-    console.error('Erro ao buscar serviços:', error);
+    registarErro('Erro ao buscar serviços:', error)
     return { services: [], total: 0 };
   }
 
