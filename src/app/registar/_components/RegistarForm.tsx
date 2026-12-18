@@ -181,6 +181,7 @@ export function RegistarForm({ destino }: Props) {
 
   return (
     <div className="w-full max-w-2xl bg-white rounded-[4px] p-6 sm:p-10 shadow dark:bg-neutral-800 border border-card-border">
+      <div className="mb-6 flex justify-center"><img src="/identidade/logo-negomapa-fundo-claro.svg" alt="NegóMapa" width="280" height="60" className="h-auto w-56 dark:hidden" /><img src="/identidade/logo-negomapa-fundo-escuro.svg" alt="NegóMapa" width="280" height="60" className="hidden h-auto w-56 dark:block" /></div>
       <h1 className="text-2xl sm:text-3xl font-bold text-center mb-2 text-ink dark:text-cream">Criar conta</h1>
       <p className="text-center text-neutral-600 dark:text-cream-text mb-6">
         Crie a sua conta e escolha se pretende usar a NegóMapa como cliente, profissional ou empresa.
@@ -233,7 +234,7 @@ export function RegistarForm({ destino }: Props) {
 
         <TurnstileWidget onToken={setCaptchaToken} resetSignal={captchaReset} />
 
-        <Button type="submit" className="w-full" disabled={a_submeter}>
+        <Button type="submit" className="w-full" loading={a_submeter} disabled={a_submeter}>
           {a_submeter ? "A criar conta…" : "Criar conta"}
         </Button>
       </form>
