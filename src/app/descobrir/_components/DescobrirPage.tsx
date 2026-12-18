@@ -2,7 +2,7 @@ import { hrefDescobrir, type ParamsDescobrir } from '@/lib/descobrir/params';
 import type { CategoriaDescobrir, ResultadoDescobrir } from '@/lib/descobrir/buscar-servicos';
 import type { ResultadoProdutos } from '@/lib/descobrir/buscar-produtos';
 import { SeparadoresTipo } from './SeparadoresTipo';
-import { FiltrosDescobrir, FiltrosProdutosLinha } from './FiltrosDescobrir';
+import { FiltrosDescobrir } from './FiltrosDescobrir';
 import Link from 'next/link';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PaginacaoDescobrir } from './PaginacaoDescobrir';
@@ -10,6 +10,7 @@ import { RecomendacoesCliente } from './RecomendacoesCliente';
 import type { RecomendacaoDescobrir } from '@/lib/descobrir/recomendacoes';
 import { PageHeader, SearchBar, FilterChips, SettingsSheet, ResultsHeader, ProductCard, ServiceCard } from '@/components/ui/CatalogComponents';
 import { formatCurrency } from '@/lib/utils';
+import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
 
 interface DescobrirPageProps {
   params: ParamsDescobrir;
@@ -34,8 +35,10 @@ export function DescobrirPage({ params, categorias, municipios, totalPaginas, se
   }));
 
   return (
+    <>
     <section className="bg-cream py-10 dark:bg-navy-dark lg:py-16" aria-labelledby="descobrir-titulo">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 pb-20 pt-4 sm:px-6 lg:px-8">
+        {ehProdutos && <Link href="/" className="mb-3 inline-flex min-h-11 items-center text-sm font-semibold text-neutral-600 dark:text-neutral-300">← Voltar</Link>}
         <PageHeader title={ehProdutos ? "Produtos" : "Descobrir"} description={ehProdutos
           ? 'Encontre produtos de empresas angolanas por pesquisa, categoria, província, preço e estado.'
           : 'Encontre serviços em Angola por pesquisa, categoria, província, preço e avaliação.'} />
@@ -82,5 +85,7 @@ export function DescobrirPage({ params, categorias, municipios, totalPaginas, se
         <PaginacaoDescobrir params={params} totalPaginas={totalPaginas} />
       </div>
     </section>
+    {ehProdutos && <MobileBottomNav active="products" />}
+    </>
   );
 }
