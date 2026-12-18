@@ -31,8 +31,17 @@ export function ReviewForm({ alvo, userId, className }: ReviewFormProps) {
   }
 
   useEffect(() => {
-    if (userId) {
-      carregarAvaliacaoExistente()
+    if (!userId) return
+    let ativo = true
+    getAvaliacaoDoUsuario(alvo, userId!).then((avaliacao) => {
+      if (ativo && avaliacao) {
+        setAvaliacaoExistente(avaliacao)
+        setNota(avaliacao.nota)
+        setComentario(avaliacao.comentario || '')
+      }
+    })
+    return () => {
+      ativo = false
     }
   }, [userId, alvo])
 
