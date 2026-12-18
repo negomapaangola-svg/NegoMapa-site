@@ -47,7 +47,7 @@ export default async function EscolherTipoPage({ searchParams }: { searchParams:
   if (!user) redirect('/login?redirectTo=' + encodeURIComponent('/escolher-tipo?tipo=' + (tipo ?? '')))
   if (tipo === 'profissional') redirect('/cadastrar-profissional')
   if (tipo === 'empresa') redirect('/cadastrar-empresa')
-  if (tipo === 'cliente') redirect('/perfil')
+  if (tipo === 'cliente') redirect('/cadastrar-cliente')
 
   const supabase = await createSupabaseServerClient()
   const { data: perfil, error } = await supabase
