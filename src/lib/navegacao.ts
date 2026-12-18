@@ -27,6 +27,7 @@ export const ITENS_NAVEGACAO: ItemNavegacao[] = [
  {id:'preferencias',rotulo:'Preferências de notificação',rota:'/preferencias-notificacoes',regras:['utilizador'],locais:['menu_mobile']},
  {id:'painel-profissional',rotulo:'Painel do profissional',rota:'/profissional/painel',regras:['profissional'],locais:['menu_mobile']},
  {id:'painel-empresa',rotulo:'Painel da empresa',rota:'/empresa/painel',regras:['empresa'],locais:['menu_mobile']},
+ {id:'pedidos-empresa',rotulo:'Pedidos da empresa',rota:'/empresa/painel/pedidos',regras:['empresa'],locais:['menu_mobile']},
  {id:'administracao',rotulo:'Administração',rota:'/admin',regras:['administrador'],locais:['menu_mobile']},
  {id:'eliminar-conta',rotulo:'Gerir contas',rota:'/admin/contas',regras:['administrador'],locais:['menu_mobile']},
  {id:'sair',rotulo:'Sair',rota:'#sair',regras:['autenticado'],locais:['menu_mobile']},
@@ -59,7 +60,7 @@ export function podeVerItem(item: ItemNavegacao, c: ContextoNavegacao): boolean 
 export const GRUPOS_MENU_MOBILE = [
  {id:'explorar',titulo:'Explorar',itens:['inicio','descobrir','servicos','profissionais','empresas','produtos','vagas']},
  {id:'publicar',titulo:'Publicar',itens:['publicar-servico','publicar-vaga','cadastrar-empresa','cadastrar-profissional']},
- {id:'conta',titulo:'A minha conta',itens:['perfil','candidaturas','mensagens','pedidos','painel-profissional','painel-empresa','administracao','eliminar-conta','entrar','registar','sair']},
+ {id:'conta',titulo:'A minha conta',itens:['perfil','candidaturas','mensagens','pedidos','painel-profissional','painel-empresa','pedidos-empresa','administracao','eliminar-conta','entrar','registar','sair']},
  {id:'configuracoes',titulo:'Configurações',itens:['configuracoes','notificacoes','preferencias']},
  {id:'apoio',titulo:'Apoio',itens:['contacto','termos','privacidade','cookies','regras-empresas','regras-profissionais']},
 ] as const
