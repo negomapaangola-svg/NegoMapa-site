@@ -65,7 +65,7 @@ export default async function Home() {
                     image: item.imagem,
                     price: item.preco_promocional ?? item.preco,
                     priceType: item.preco_tipo,
-                    location: [item.empresa_bairro, item.municipio].filter(Boolean).join(', ') || item.provincia,
+                    location: item.empresa_bairro || item.municipio || item.provincia,
                     distanceKm: item.distancia_km,
                     fulfilment: item.disponibilidade === 'esgotado' ? 'Esgotado' : 'Disponível hoje',
                     rating: item.avaliacao ? { media: item.avaliacao.media, total: item.avaliacao.total } : null,
