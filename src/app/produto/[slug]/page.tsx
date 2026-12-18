@@ -86,7 +86,7 @@ export default async function ProdutoPage({ params }: { params: Promise<{ slug: 
 
   const localizacao = [produto.provincia, produto.municipio].filter(Boolean).join(', ') || 'Angola';
   const precoActual = produto.preco_promocional ?? produto.preco;
-  const precoTexto = produto.preco_tipo === 'sob_consulta' ? 'Sob consulta' : `${formatCurrency(precoActual ?? 0)} Kz`;
+  const precoTexto = produto.preco_tipo === 'sob_consulta' ? 'Sob consulta' : formatCurrency(precoActual ?? 0);
   const whatsapp = produto.empresa_whatsapp?.replace(/\D/g, '') ?? '';
   const localizacaoLoja = [produto.empresa_bairro, produto.municipio, produto.provincia].filter(Boolean).join(', ');
 
@@ -105,7 +105,7 @@ export default async function ProdutoPage({ params }: { params: Promise<{ slug: 
                 <h1 id="produto-titulo" className="mt-3 text-3xl font-bold text-ink dark:text-cream">{produto.titulo}</h1>
                 {produto.resumo && <p className="mt-2 text-sm text-neutral-600 dark:text-cream-text">{produto.resumo}</p>}
                 <p className="mt-3 text-2xl font-bold text-orange-600 dark:text-orange-400">{precoTexto}</p>
-                {produto.preco_promocional !== null && produto.preco !== null && <p className="text-sm text-neutral-500 line-through">{formatCurrency(produto.preco)} Kz</p>}
+                {produto.preco_promocional !== null && produto.preco !== null && <p className="text-sm text-neutral-500 line-through">{formatCurrency(produto.preco)}</p>}
                 <p className="mt-3 text-sm font-semibold">{produto.disponibilidade === 'esgotado' ? 'Esgotado' : produto.disponibilidade === 'por_encomenda' ? 'Só por encomenda' : 'Disponível hoje'}{produto.quantidade_stock !== null ? ` · ${produto.quantidade_stock} em stock` : ''}</p>
                 <p className="mt-2 text-sm text-neutral-600 dark:text-cream-text">Loja: {produto.empresa_nome}{produto.empresa_bairro ? ` · ${produto.empresa_bairro}` : ''}</p>
                 <dl className="mt-6 space-y-3 text-sm">
@@ -121,7 +121,7 @@ export default async function ProdutoPage({ params }: { params: Promise<{ slug: 
                 </dl>
                 {produto.descricao && <div className="mt-6"><h2 className="text-lg font-semibold text-ink dark:text-cream">Descrição completa</h2><p className="mt-2 whitespace-pre-wrap text-neutral-700 dark:text-neutral-300">{produto.descricao}</p></div>}
                 <section className="mt-7" aria-labelledby="avaliacoes-produto"><h2 id="avaliacoes-produto" className="text-lg font-semibold text-ink dark:text-cream">Avaliações da loja</h2>{produto.avaliacoes.length ? <ul className="mt-3 space-y-3">{produto.avaliacoes.map((a: { nota:number; comentario:string|null; created_at:string }, i:number) => <li key={i} className="rounded-xl border border-card-border bg-white p-3 dark:bg-neutral-800"><p className="font-semibold text-orange-600">{'★'.repeat(a.nota)}{'☆'.repeat(5-a.nota)}</p>{a.comentario && <p className="mt-1 text-sm text-neutral-700 dark:text-cream-text">{a.comentario}</p>}<time className="mt-1 block text-xs text-neutral-500">{new Date(a.created_at).toLocaleDateString('pt-AO')}</time></li>)}</ul> : <p className="mt-2 text-sm text-neutral-500">Ainda não existem avaliações públicas desta loja.</p>}</section>
-                {produto.outrosProdutos.length > 0 && <section className="mt-7" aria-labelledby="outros-produtos"><h2 id="outros-produtos" className="text-lg font-semibold text-ink dark:text-cream">Outros produtos da mesma loja</h2><ul className="mt-3 grid grid-cols-2 gap-3">{produto.outrosProdutos.map((item: {id:string;slug:string;titulo:string;preco:number|null;preco_promocional:number|null}) => <li key={item.id} className="rounded-xl border border-card-border bg-white p-3 dark:bg-neutral-800"><Link href={'/produto/'+item.slug} className="font-semibold text-ink hover:text-orange-600 dark:text-cream">{item.titulo}</Link><p className="mt-1 text-sm font-bold text-orange-600">{formatCurrency(item.preco_promocional ?? item.preco ?? 0)} Kz</p></li>)}</ul></section>}
+                {produto.outrosProdutos.length > 0 && <section className="mt-7" aria-labelledby="outros-produtos"><h2 id="outros-produtos" className="text-lg font-semibold text-ink dark:text-cream">Outros produtos da mesma loja</h2><ul className="mt-3 grid grid-cols-2 gap-3">{produto.outrosProdutos.map((item: {id:string;slug:string;titulo:string;preco:number|null;preco_promocional:number|null}) => <li key={item.id} className="rounded-xl border border-card-border bg-white p-3 dark:bg-neutral-800"><Link href={'/produto/'+item.slug} className="font-semibold text-ink hover:text-orange-600 dark:text-cream">{item.titulo}</Link><p className="mt-1 text-sm font-bold text-orange-600">{formatCurrency(item.preco_promocional ?? item.preco ?? 0)}</p></li>)}</ul></section>}
               </div>
             </div>
           </Card>
