@@ -40,10 +40,14 @@ const opcoes = [
   },
 ]
 
-export default async function EscolherTipoPage() {
+export default async function EscolherTipoPage({ searchParams }: { searchParams: Promise<{ tipo?: string }> }) {
+  const { tipo } = await searchParams
   if (await isAdmin()) redirect('/admin')
   const user = await getUser()
-  if (!user) redirect('/login?redirectTo=/escolher-tipo')
+  if (!user) redirect('/login?redirectTo=' + encodeURIComponent('/escolher-tipo?tipo=' + (tipo ?? '')))
+  if (tipo === 'profissional') redirect('/cadastrar-profissional')
+  if (tipo === 'empresa') redirect('/cadastrar-empresa')
+  if (tipo === 'cliente') redirect('/perfil')
 
   const supabase = await createSupabaseServerClient()
   const { data: perfil, error } = await supabase
