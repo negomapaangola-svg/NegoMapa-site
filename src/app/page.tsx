@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
 import { ProductCard } from '@/components/ui/CatalogComponents';
-import { buscarProdutosDescobrir } from '@/lib/descobrir/buscar-produtos';
+import { buscarProdutosDescobrir, obterCategoriasProdutos } from '@/lib/descobrir/buscar-produtos';
 import { lerParametros } from '@/lib/descobrir/params';
 import { obterLocalizacaoCliente } from '@/lib/actions/perfil-pessoal';
 
@@ -18,7 +18,7 @@ const CATEGORIAS = [
 export default async function Home() {
   const params = lerParametros({ tipo: 'produtos' });
   const localizacao = await obterLocalizacaoCliente();
-  const resultado = await buscarProdutosDescobrir(params, localizacao);
+  const [resultado, categoriasDisponiveis] = await Promise.all([buscarProdutosDescobrir(params, localizacao), obterCategoriasProdutos()]);
   const produtos = resultado.produtos.filter((item) => Boolean(item.imagem)).sort((a, b) => Number(a.disponibilidade === 'esgotado') - Number(b.disponibilidade === 'esgotado')).slice(0, 6);
   const localizacaoLabel = [localizacao?.bairro, localizacao?.municipio].filter(Boolean).join(', ') || 'Definir localização';
 
@@ -42,7 +42,7 @@ export default async function Home() {
           <h1 id="categorias-title" className="text-xl font-bold text-ink dark:text-cream">Categorias</h1>
           <div className="mt-3 grid grid-cols-3 gap-3">
             {CATEGORIAS.map((categoria) => (
-              <Link key={categoria.nome} href={`/descobrir?tipo=produtos&q=${encodeURIComponent(categoria.nome)}`} className="flex aspect-square flex-col items-center justify-center gap-2 rounded-2xl border border-card-border bg-white p-2 text-center shadow-sm transition-colors hover:border-orange-400 dark:bg-neutral-900">
+              <Link key={categoria.nome} href={(() => { const encontrada = categoriasDisponiveis.find((item) => item.nome.trim().toLocaleLowerCase() === categoria.nome.toLocaleLowerCase()); return encontrada ? `/descobrir?tipo=produtos&categoria=${encodeURIComponent(encontrada.slug)}` : `/descobrir?tipo=produtos&q=${encodeURIComponent(categoria.nome)}`; })()} className="flex aspect-square flex-col items-center justify-center gap-2 rounded-2xl border border-card-border bg-white p-2 text-center shadow-sm transition-colors hover:border-orange-400 dark:bg-neutral-900">
                 <span aria-hidden="true" className="text-3xl">{categoria.icon}</span>
                 <span className="text-sm font-semibold text-ink dark:text-cream">{categoria.nome}</span>
               </Link>
