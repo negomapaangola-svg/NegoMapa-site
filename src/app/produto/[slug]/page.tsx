@@ -6,6 +6,7 @@ import { MainLayout } from '@/components/layout/MainLayout';
 import { Card } from '@/components/ui/Card';
 import { createSupabaseServerClient } from '@/lib/supabase-server';
 import { formatCurrency } from '@/lib/utils';
+import { obterDistanciasAproximadas } from '@/lib/actions/proximidade';
 
 interface ProdutoRaw {
   id: string;
@@ -89,6 +90,8 @@ export default async function ProdutoPage({ params }: { params: Promise<{ slug: 
   const precoTexto = produto.preco_tipo === 'sob_consulta' || precoActual === null ? 'Sob consulta' : formatCurrency(precoActual);
   const whatsapp = produto.empresa_whatsapp?.replace(/\D/g, '') ?? '';
   const localizacaoLoja = [produto.empresa_bairro, produto.municipio, produto.provincia].filter(Boolean).join(', ');
+  const distancias = await obterDistanciasAproximadas('produto', [produto.id]);
+  const distanciaLoja = distancias[produto.id];
   const totalAvaliacoes = produto.avaliacoes.length;
   const mediaAvaliacoes = totalAvaliacoes ? produto.avaliacoes.reduce((soma: number, item: { nota: number }) => soma + Number(item.nota), 0) / totalAvaliacoes : 0;
 
@@ -114,6 +117,7 @@ export default async function ProdutoPage({ params }: { params: Promise<{ slug: 
                 <div className="mt-5 rounded-xl bg-neutral-50 p-4 dark:bg-neutral-800">
                   <p className="font-bold text-ink dark:text-cream">{produto.empresa_nome}</p>
                   <p className="mt-1 text-sm text-neutral-600 dark:text-cream-text">{localizacaoLoja || localizacao}</p>
+                  {typeof distanciaLoja === "number" && <p className="mt-1 text-sm text-neutral-600 dark:text-cream-text">{distanciaLoja.toLocaleString("pt-AO")} km de ti</p>}
                   {produto.horario_atendimento && <p className="mt-1 text-sm text-neutral-600 dark:text-cream-text">{produto.horario_atendimento}</p>}
                 </div>
                 <dl className="mt-6 space-y-3 text-sm">
