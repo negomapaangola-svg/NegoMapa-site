@@ -11,6 +11,7 @@ export function formatCurrency(value: number, _currency = 'AOA'): string {
     maximumFractionDigits: 0,
   }).format(value)} Kz`;
 }
+
 export function formatDate(date: Date | string, locale = 'pt-AO'): string {
   return new Intl.DateTimeFormat(locale, {
     day: '2-digit',
