@@ -73,7 +73,7 @@ export function DescobrirPage({ params, categorias, municipios, totalPaginas, se
             {ehProdutos ? produtosComFoto.map((item) => (
               <li key={item.id}>
                 <ProductCard product={{ name: item.titulo, description: item.resumo ?? (item.empresa_nome ? 'Loja: ' + item.empresa_nome : item.descricao), href: `/produto/${item.slug}`, price: item.preco_promocional ?? item.preco, priceLabel: item.preco_tipo === 'sob_consulta' || (item.preco_promocional ?? item.preco) === null ? 'Sob consulta' : formatCurrency(item.preco_promocional ?? item.preco ?? 0),
-                  priceType: item.preco_tipo, fulfilment: item.disponibilidade === 'esgotado' ? 'Esgotado' : 'Disponível hoje', location: [item.empresa_bairro, item.municipio, item.provincia].filter(Boolean).join(', ') || 'Angola',
+                  priceType: item.preco_tipo, fulfilment: item.disponibilidade === 'esgotado' ? 'Esgotado' : item.disponibilidade === 'por_encomenda' ? 'Só por encomenda' : 'Disponível hoje', location: [item.empresa_bairro, item.municipio, item.provincia].filter(Boolean).join(', ') || 'Angola',
                   image: item.imagem, whatsapp: item.empresa_whatsapp, companyName: item.empresa_nome ?? undefined, distanceKm: item.distancia_km, rating: item.avaliacao, mapHref: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([item.empresa_bairro, item.municipio, item.provincia].filter(Boolean).join(', ')) }} />
               </li>
             )) : (servicos?.servicos ?? []).map((item) => (
