@@ -116,26 +116,30 @@ export interface ProductCardData {
 
 export function ProductCard({ product }: { product: ProductCardData }) {
   const price = product.priceLabel ?? (product.priceType === 'sob_consulta' || product.price == null ? 'Sob consulta' : formatCurrency(product.price));
-  return <Card padding="none" className="flex h-full flex-col overflow-hidden">
-    <Link href={product.href} className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500">
-      <div className="aspect-[4/3] overflow-hidden bg-neutral-100 dark:bg-neutral-800">
-        <AppImage src={product.image} alt={product.name} width={800} height={600} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" fallback={<span className="flex h-full items-center justify-center text-4xl text-neutral-600 dark:text-neutral-400" aria-hidden="true">🛒</span>} />
-      </div>
-    </Link>
-    <div className="flex flex-1 flex-col gap-2 p-4">
-      <h3 className="line-clamp-2 text-base font-bold text-ink dark:text-cream"><Link href={product.href} className="hover:text-orange-600">{product.name}</Link></h3>
-      {product.description && <p className="line-clamp-2 text-sm text-neutral-600 dark:text-cream-text">{product.description}</p>}
-      <p className="text-lg font-bold text-orange-700 dark:text-orange-300">{price}</p>
-      {product.location && <p className="text-sm text-neutral-600 dark:text-cream-text">⌖ {product.location}</p>}
-      {typeof product.distanceKm === 'number' && <p className="text-sm font-semibold text-orange-700 dark:text-orange-300">Aproximadamente {product.distanceKm} km</p>}
-      {product.fulfilment && <InfoChip>{product.fulfilment}</InfoChip>}
-      {product.rating ? <p className="text-sm text-amber-600" aria-label={product.rating.media.toFixed(1) + ' de 5 estrelas, ' + product.rating.total + ' avaliações'}>{'★'.repeat(Math.round(product.rating.media))}{'☆'.repeat(5-Math.round(product.rating.media))} <span className="text-neutral-500">({product.rating.total})</span></p> : <p className="text-sm text-neutral-500">Sem avaliações</p>}
-      <div className="mt-auto space-y-3 border-t border-card-border pt-3">
-        {product.companyName ? (product.companyHref ? <Link href={product.companyHref} className="inline-flex min-h-8 items-center text-sm font-semibold text-ink hover:text-orange-600 dark:text-cream">{product.companyName}</Link> : <span className="inline-flex min-h-8 text-sm font-semibold text-ink dark:text-cream">{product.companyName}</span>) : null}
-        <div className="grid grid-cols-3 gap-2"><ContactCTA whatsapp={product.whatsapp} message={`Olá! Tenho interesse em ${product.name}.`} className="w-full px-1 text-center text-xs" />{product.mapHref && <a href={product.mapHref} target="_blank" rel="noreferrer" className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-card-border px-1 text-center text-xs font-semibold">Ver no mapa</a>}<Link href={product.href} className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-orange-500 px-1 text-center text-xs font-bold text-ink">Ver detalhes</Link></div>
-      </div>
-    </div>
-  </Card>;
+  const available = !product.fulfilment?.toLowerCase().includes('esgotado');
+  const distance = typeof product.distanceKm === 'number' ? `${product.distanceKm.toLocaleString('pt-AO', { maximumFractionDigits: 1 })} km` : null;
+  return (
+    <Card padding="none" className="overflow-hidden transition-shadow hover:shadow-lg">
+      <Link href={product.href} aria-label={`${product.name}, ${price}. Ver detalhes`} className="group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500">
+        <div className="aspect-[16/9] w-full overflow-hidden bg-neutral-100 dark:bg-neutral-800">
+          {product.image ? <AppImage src={product.image} alt={product.name} width={1200} height={675} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" /> : null}
+        </div>
+        <div className="space-y-2 p-4">
+          <h3 className="text-lg font-bold text-ink dark:text-cream">{product.name}</h3>
+          <p className="text-xl font-extrabold text-orange-700 dark:text-orange-300">{price}</p>
+          {product.companyName && <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400">{product.companyName}</p>}
+          {product.location && <p className="text-sm text-neutral-600 dark:text-cream-text">{product.location}{distance ? ` · ${distance}` : ''}</p>}
+          <div className="flex items-center justify-between gap-3 border-t border-card-border pt-2">
+            <span className="inline-flex items-center gap-2 text-sm font-semibold">
+              <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${available ? 'bg-green-500' : 'bg-neutral-400'}`} />
+              {product.fulfilment?.toLowerCase().includes('esgotado') ? 'Esgotado' : 'Disponível hoje'}
+            </span>
+            {product.rating ? <span className="text-sm font-semibold text-amber-600" aria-label={`${product.rating.media.toFixed(1)} estrelas, ${product.rating.total} avaliações`}>★ {product.rating.media.toFixed(1).replace('.', ',')} <span className="text-neutral-500">({product.rating.total})</span></span> : <span className="text-sm text-neutral-500">Sem avaliações</span>}
+          </div>
+        </div>
+      </Link>
+    </Card>
+  );
 }
 
 export interface ServiceCardData {
