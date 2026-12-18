@@ -70,14 +70,16 @@ jobs:
           set -e
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in copia-base.sql.gz.enc -out restauro.sql.gz -pass env:BACKUP_PASSPHRASE
           gunzip -f restauro.sql.gz
+          # Base nova e vazia: o dump cria o esquema public, que já existe na base por defeito
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c 'create database restauro'
           # Papéis que as políticas RLS referenciam (o dump não os inclui)
           for r in anon authenticated service_role supabase_admin; do
-            psql -h localhost -U postgres -d postgres -c "create role $r nologin" || true
+            psql -h localhost -U postgres -d restauro -c "create role $r nologin" || true
           done
-          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c 'create extension if not exists pgcrypto; create extension if not exists "uuid-ossp";'
-          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -q -f restauro.sql
-          PROFILES=$(psql -h localhost -U postgres -d postgres -tA -c 'select count(*) from public.profiles')
-          PROFISSIONAIS=$(psql -h localhost -U postgres -d postgres -tA -c 'select count(*) from public.profissionais')
+          psql -h localhost -U postgres -d restauro -v ON_ERROR_STOP=1 -c 'create extension if not exists pgcrypto; create extension if not exists "uuid-ossp";'
+          psql -h localhost -U postgres -d restauro -v ON_ERROR_STOP=1 -q -f restauro.sql
+          PROFILES=$(psql -h localhost -U postgres -d restauro -tA -c 'select count(*) from public.profiles')
+          PROFISSIONAIS=$(psql -h localhost -U postgres -d restauro -tA -c 'select count(*) from public.profissionais')
           echo "Linhas restauradas: profiles=$PROFILES profissionais=$PROFISSIONAIS" >> "$GITHUB_STEP_SUMMARY"
           test "$PROFILES" -gt 0
           rm -f restauro.sql
