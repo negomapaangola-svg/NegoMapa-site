@@ -43,7 +43,7 @@ export function DescobrirPage({ params, categorias, municipios, totalPaginas, se
           ? 'Encontre produtos de empresas angolanas por pesquisa, categoria, província, preço e estado.'
           : 'Encontre serviços em Angola por pesquisa, categoria, província, preço e avaliação.'} />
         <div className="mt-5">
-          <SearchBar action={`/descobrir?tipo=${params.tipo}`} defaultValue={params.q} placeholder="O que procura hoje?" />
+          <SearchBar action={`/descobrir?tipo=${params.tipo}`} defaultValue={params.q} placeholder={ehProdutos ? "Pesquisar produto" : "O que procura hoje?"} />
         </div>
         {!ehProdutos && <RecomendacoesCliente itens={recomendacoes} />}
         {!ehProdutos && <SeparadoresTipo params={params} />}
