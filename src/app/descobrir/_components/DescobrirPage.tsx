@@ -9,7 +9,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { PaginacaoDescobrir } from './PaginacaoDescobrir';
 import { RecomendacoesCliente } from './RecomendacoesCliente';
 import type { RecomendacaoDescobrir } from '@/lib/descobrir/recomendacoes';
-import { PageHeader, SearchBar, FilterChips, ResultsHeader, ProductCard, ServiceCard } from '@/components/ui/CatalogComponents';
+import { PageHeader, SearchBar, FilterChips, SettingsSheet, ResultsHeader, ProductCard, ServiceCard } from '@/components/ui/CatalogComponents';
 import { formatCurrency } from '@/lib/utils';
 import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
 
@@ -56,7 +56,14 @@ export function DescobrirPage({ params, categorias, municipios, totalPaginas, se
               <Link href={hrefDescobrir(params, { faz_entrega: params.faz_entrega === 'sim' ? '' : 'sim', pagina: 1 })} className="inline-flex min-h-12 shrink-0 items-center rounded-full border border-card-border bg-white px-5 text-sm font-semibold dark:bg-neutral-900">Com entrega</Link>
               <Link href="/conta/perfil" title="Definir a localização para ordenar produtos próximos" className="inline-flex min-h-12 shrink-0 items-center rounded-full border border-card-border bg-white px-5 text-sm font-semibold dark:bg-neutral-900">Perto de mim</Link>
             </div>
-          ) : <FilterChips items={categoriasRapidas} value={params.categoria} />}
+          ) : (
+            <>
+              <FilterChips items={categoriasRapidas} value={params.categoria} />
+              <SettingsSheet activeCount={[params.q, params.categoria, params.provincia, params.municipio, params.preco, params.avaliacao].filter(Boolean).length}>
+                <FiltrosDescobrir params={params} categorias={categorias} municipios={municipios} />
+              </SettingsSheet>
+            </>
+          )}
         </div>
         <div className="mt-6">
           <ResultsHeader count={ehProdutos ? produtosComFoto.length : total} label={ehProdutos ? 'produtos' : 'serviços'}>
