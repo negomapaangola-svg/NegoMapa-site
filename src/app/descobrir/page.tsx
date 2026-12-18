@@ -48,7 +48,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
     );
   }
 
-  const [resultado, categorias, municipios, recomendacoes] = await Promise.all([
+  const [resultado, categorias, municipios] = await Promise.all([
     buscarServicosDescobrir(params, localizacao),
     obterCategoriasDescobrir(),
     obterMunicipiosDescobrir(params.provincia),
