@@ -4,6 +4,8 @@ import { getContaConteudo } from '@/lib/actions/conta'
 
 export const metadata: Metadata = { title: 'O meu conteúdo | NegóMapa' }
 
+// Os itens têm formas diferentes conforme o tipo de conta (serviços, produtos, pedidos).
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function Section({ title, items, empty, href }: { title: string; items: any[]; empty: string; href: string }) {
   return <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
     <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">{title}</h2><Link href={href} className="inline-flex min-h-11 items-center text-sm font-semibold text-orange-700 hover:underline dark:text-orange-300">Abrir área</Link></div>

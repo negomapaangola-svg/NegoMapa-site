@@ -17,6 +17,7 @@ export function AdminBottomBar() {
 
   useEffect(() => {
     if (!isAdminRoute) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reinício intencional do estado ao mudar de página ou de pesquisa
       setVisible(false)
       return
     }

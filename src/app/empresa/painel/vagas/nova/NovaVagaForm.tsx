@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import type { User } from "@supabase/supabase-js"
 import { createBrowserSupabaseClient } from "@/lib/supabase-browser"
 import { createVaga } from "@/lib/actions/vagas"
 import { Button } from "@/components/ui/Button"
@@ -83,7 +84,7 @@ export function NovaVagaForm({ companyId }: { companyId: string }) {
     is_approved: boolean
   } | null>(null)
   const [loading, setLoading] = React.useState(true)
-  const [user, setUser] = React.useState<any>(null)
+  const [user, setUser] = React.useState<User | null>(null)
 
   React.useEffect(() => {
     async function fetchData() {

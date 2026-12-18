@@ -37,6 +37,7 @@ export function PesquisaGlobal() {
   useEffect(() => {
     const consulta = termo.trim()
     if (consulta.length < 2) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reinício intencional do estado ao mudar de página ou de pesquisa
       setResultados(VAZIO)
       setErro(null)
       setAberto(false)
@@ -73,6 +74,7 @@ export function PesquisaGlobal() {
   useEffect(() => {
     const ids = resultados.empresas.map((empresa) => empresa.id)
     if (!ids.length) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reinício intencional do estado ao mudar de página ou de pesquisa
       setIdsContactaveis(new Set())
       return
     }

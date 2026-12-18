@@ -28,6 +28,7 @@ export function NotificacoesBotao() {
   useEffect(() => {
     let ativo = true;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reinício intencional do estado ao mudar de página ou de pesquisa
     atualizarContador();
 
     const intervalo = setInterval(() => {
@@ -44,6 +45,7 @@ export function NotificacoesBotao() {
 
   useEffect(() => {
     if (pathname === '/notificacoes') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reinício intencional do estado ao mudar de página ou de pesquisa
       atualizarContador();
     }
   }, [pathname, atualizarContador]);

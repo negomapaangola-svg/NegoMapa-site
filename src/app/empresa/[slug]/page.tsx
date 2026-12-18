@@ -56,6 +56,7 @@ function EmpresaContent() {
 
   React.useEffect(() => {
     let activo = true
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reinício intencional do estado ao mudar de página ou de pesquisa
     setCarregando(true)
     setEmpresa(null)
     setAba("")
@@ -84,6 +85,7 @@ function EmpresaContent() {
   React.useEffect(() => {
     if (!empresa) return
     let activo = true
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reinício intencional do estado ao mudar de página ou de pesquisa
     setAvaliacoesCarregando(true)
     Promise.all([
       getMediaAvaliacoes({ tipo: 'empresa', id: empresa.id }),
