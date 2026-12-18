@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getUser } from '@/lib/auth'
 import { alterarPalavraPasse } from '@/lib/actions/conta'
+import { FormSubmitButton } from '@/components/ui/FormSubmitButton'
 
 export const metadata: Metadata = { title: 'Palavra-passe | NegóMapa' }
 
@@ -14,7 +15,7 @@ export default async function PalavraPassePage() {
       <label className="block space-y-1.5 text-sm font-medium">Palavra-passe actual<input name="current_password" type="password" autoComplete="current-password" required className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 dark:border-slate-700 dark:bg-slate-950" /></label>
       <label className="block space-y-1.5 text-sm font-medium">Nova palavra-passe<input name="password" type="password" autoComplete="new-password" required minLength={10} className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 dark:border-slate-700 dark:bg-slate-950" /></label>
       <label className="block space-y-1.5 text-sm font-medium">Confirmar palavra-passe<input name="confirmation" type="password" autoComplete="new-password" required minLength={10} className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 dark:border-slate-700 dark:bg-slate-950" /></label>
-      <button className="inline-flex min-h-11 items-center rounded-xl bg-orange-700 px-4 text-sm font-semibold text-white">Actualizar palavra-passe</button>
+      <FormSubmitButton pendingText="A actualizar…" className="inline-flex min-h-11 items-center rounded-xl bg-orange-700 px-4 text-sm font-semibold text-white">Actualizar palavra-passe</FormSubmitButton>
     </form>
     <Link href="/conta/configuracoes" className="text-sm font-semibold text-orange-700 underline">Voltar às configurações</Link>
   </section>
