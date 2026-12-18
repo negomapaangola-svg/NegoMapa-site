@@ -2,7 +2,7 @@
 
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { redirect } from 'next/navigation'
-import { isAdmin } from '@/lib/auth'
+import { isAdminPapel } from '@/lib/auth'
 import { redirectSeguro } from '@/lib/redirect-seguro'
 
 export async function loginAction(formData: FormData) {
@@ -65,7 +65,7 @@ export async function loginAction(formData: FormData) {
     return { error: 'Não foi possível confirmar o estado da conta. Tente novamente.' }
   }
 
-  const adminCheck = await isAdmin()
+  const adminCheck = await isAdminPapel()
   if (adminCheck && redirectTo === '/') {
     redirect('/admin')
   }

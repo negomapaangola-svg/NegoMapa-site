@@ -26,3 +26,32 @@ export async function isAdmin(): Promise<boolean> {
 
   return data === true
 }
+
+/** Administrador activo, independentemente de a sessão ter MFA. Usar só para decidir se deve pedir o código. */
+export async function isAdminPapel(): Promise<boolean> {
+  const user = await getUser()
+  if (!user) return false
+
+  const supabase = await createSupabaseServerClient()
+  const { data, error } = await supabase.rpc('is_admin_papel')
+
+  if (error) {
+    console.error('[isAdminPapel] Error checking admin role:', error.message)
+    return false
+  }
+
+  return data === true
+}
+
+/** Nível de autenticação da sessão actual: aal1 (palavra-passe) ou aal2 (com código MFA). */
+export async function getNivelAutenticacao(): Promise<{ atual: 'aal1' | 'aal2' | null; proximo: 'aal1' | 'aal2' | null }> {
+  const supabase = await createSupabaseServerClient()
+  const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+
+  if (error || !data) return { atual: null, proximo: null }
+
+  return {
+    atual: data.currentLevel === 'aal2' ? 'aal2' : data.currentLevel === 'aal1' ? 'aal1' : null,
+    proximo: data.nextLevel === 'aal2' ? 'aal2' : data.nextLevel === 'aal1' ? 'aal1' : null,
+  }
+}
