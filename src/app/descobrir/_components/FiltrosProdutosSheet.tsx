@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useState, useTransition, type MouseEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { SettingsSheet } from '@/components/ui/CatalogComponents';
 import { OPCOES_DISPONIBILIDADE, OPCOES_PRECO, OPCOES_FAZ_ENTREGA, hrefDescobrir, type ParamsDescobrir } from '@/lib/descobrir/params';
@@ -16,16 +16,16 @@ export function FiltrosProdutosSheet({ params, categorias }: { params: ParamsDes
   const [fazEntrega, setFazEntrega] = useState(params.faz_entrega);
   const ativos = [params.categoria, params.bairro, params.preco, params.disponibilidade, params.faz_entrega].filter(Boolean).length;
 
-  function aplicar() {
+  function aplicar(event: MouseEvent<HTMLButtonElement>) {
     const href = hrefDescobrir(params, { categoria, bairro: bairro.trim(), preco, disponibilidade, faz_entrega: fazEntrega, pagina: 1 });
     startTransition(() => router.push(href, { scroll: false }));
-    const sheet = document.getElementById('filtros-produtos-sheet') as HTMLDetailsElement | null;
+    const sheet = event.currentTarget.closest('details');
     if (sheet) sheet.open = false;
   }
 
   return (
     <SettingsSheet title="Filtrar" activeCount={ativos} className="shrink-0" >
-      <div id="filtros-produtos-sheet" className="grid gap-4">
+      <div className="grid gap-4">
         <div>
           <label htmlFor="filtro-produto-categoria" className="mb-1 block text-sm font-semibold">Categoria</label>
           <select id="filtro-produto-categoria" value={categoria} onChange={(e) => setCategoria(e.target.value)} className="min-h-12 w-full rounded-xl border border-card-border bg-white px-3 dark:bg-neutral-800">
