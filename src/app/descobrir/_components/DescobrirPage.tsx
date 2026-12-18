@@ -40,9 +40,7 @@ export function DescobrirPage({ params, categorias, municipios, totalPaginas, se
     <section className="bg-cream py-10 dark:bg-navy-dark lg:py-16" aria-labelledby="descobrir-titulo">
       <div className="mx-auto max-w-7xl px-4 pb-20 pt-4 sm:px-6 lg:px-8">
         {ehProdutos && <Link href="/" className="mb-3 inline-flex min-h-11 items-center text-sm font-semibold text-neutral-600 dark:text-neutral-300">← Voltar</Link>}
-        <PageHeader title={ehProdutos ? "Produtos" : "Descobrir"} description={ehProdutos
-          ? 'Encontre produtos de empresas angolanas por pesquisa, categoria, província, preço e estado.'
-          : 'Encontre serviços em Angola por pesquisa, categoria, província, preço e avaliação.'} />
+        <PageHeader title={ehProdutos ? "Produtos" : "Descobrir"} description={ehProdutos ? undefined : 'Encontre serviços em Angola por pesquisa, categoria, província, preço e avaliação.'} />
         <div className="mt-5">
           <SearchBar action={`/descobrir?tipo=${params.tipo}`} defaultValue={params.q} placeholder={ehProdutos ? "Pesquisar produto" : "O que procura hoje?"} />
         </div>
