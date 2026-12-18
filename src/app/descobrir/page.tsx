@@ -38,7 +38,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
     const totalPaginas = Math.max(1, Math.ceil(resultado.total / RESULTADOS_PRODUTOS));
 
     return (
-      <MainLayout>
+      <MainLayout hideHeader={params.tipo === 'produtos'}>
         <DescobrirPage
           params={params}
           categorias={categorias}

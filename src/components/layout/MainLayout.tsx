@@ -11,6 +11,7 @@ interface MainLayoutProps {
   children: ReactNode;
   className?: string;
   hideGlobalSearch?: boolean;
+  hideHeader?: boolean;
 }
 
 const ADMIN_LINKS = [
@@ -24,12 +25,12 @@ const ADMIN_LINKS = [
   { href: '/admin/denuncias', label: 'Denúncias' },
 ];
 
-export function MainLayout({ children, className, hideGlobalSearch = false }: MainLayoutProps) {
+export function MainLayout({ children, className, hideGlobalSearch = false, hideHeader = false }: MainLayoutProps) {
   const pathname = usePathname();
   const isAdminArea = pathname === '/admin' || pathname.startsWith('/admin/');
   return (
     <div className={cn('min-h-screen flex flex-col overflow-x-hidden', className)}>
-      <Header hideGlobalSearch={hideGlobalSearch} />
+      {!hideHeader && <Header hideGlobalSearch={hideGlobalSearch} />}
       {isAdminArea ? (
         <nav aria-label="Navegação administrativa" className="border-b border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-950">
           <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-3 py-2 sm:px-6">
