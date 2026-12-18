@@ -51,7 +51,7 @@ export function DescobrirPage({ params, categorias, municipios, totalPaginas, se
         <div className="mt-5 space-y-4">
           {ehProdutos ? (
             <div className="flex items-center gap-3 overflow-x-auto pb-2">
-              <FiltrosProdutosSheet params={params} categorias={categorias} />
+              <FiltrosProdutosSheet key={[params.categoria, params.bairro, params.preco, params.disponibilidade, params.faz_entrega].join("|")} params={params} categorias={categorias} />
               <Link href={hrefDescobrir(params, { disponibilidade: params.disponibilidade === 'disponivel_hoje' ? '' : 'disponivel_hoje', pagina: 1 })} className="inline-flex min-h-12 shrink-0 items-center rounded-full border border-card-border bg-white px-5 text-sm font-semibold dark:bg-neutral-900">Disponível hoje</Link>
               <Link href={hrefDescobrir(params, { faz_entrega: params.faz_entrega === 'sim' ? '' : 'sim', pagina: 1 })} className="inline-flex min-h-12 shrink-0 items-center rounded-full border border-card-border bg-white px-5 text-sm font-semibold dark:bg-neutral-900">Com entrega</Link>
               <Link href="/conta/perfil" title="Definir a localização para ordenar produtos próximos" className="inline-flex min-h-12 shrink-0 items-center rounded-full border border-card-border bg-white px-5 text-sm font-semibold dark:bg-neutral-900">Perto de mim</Link>
