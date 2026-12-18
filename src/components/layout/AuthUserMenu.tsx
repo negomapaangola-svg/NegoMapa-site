@@ -53,6 +53,8 @@ export function AuthUserMenu({ variante = 'cabecalho', onNavigate }: { variante?
 
   if (!contexto) return null
   const lista = variante === 'lista'
+  // Nas páginas da conta, a navegação geral já disponibiliza estes destinos.
+  if (!lista && pathname.startsWith('/conta')) return null
   const classeLink = lista
     ? 'flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-navy hover:bg-cream hover:text-orange-600 dark:text-cream dark:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500'
     : 'inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium text-navy hover:text-orange-600 dark:text-cream dark:hover:text-orange-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500'
