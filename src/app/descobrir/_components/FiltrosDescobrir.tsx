@@ -19,7 +19,6 @@ interface FiltrosDescobrirProps {
   params: ParamsDescobrir;
   categorias: CategoriaDescobrir[];
   municipios: string[];
-  showApply?: boolean;
 }
 
 type FiltroAtivo = { chave: string; rotulo: string; valor: string; remover: Partial<ParamsDescobrir> };
@@ -85,7 +84,7 @@ export function FiltrosProdutosLinha({ params, categorias }: Pick<FiltrosDescobr
   </div>;
 }
 
-export function FiltrosDescobrir({ params, categorias, municipios, showApply = false }: FiltrosDescobrirProps) {
+export function FiltrosDescobrir({ params, categorias, municipios }: FiltrosDescobrirProps) {
   const router = useRouter();
   const [pendente, startTransition] = useTransition();
   const [maisAberto, setMaisAberto] = useState(Boolean(params.municipio || params.entrega || params.bairro || params.disponibilidade || params.faz_entrega));
@@ -237,7 +236,6 @@ export function FiltrosDescobrir({ params, categorias, municipios, showApply = f
           </button>
         )}
       </div>
-      {showApply && <button type="button" onClick={(event) => { const sheet = event.currentTarget.closest('details'); if (sheet) sheet.open = false; }} className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-orange-500 px-5 font-bold text-white">Aplicar</button>}
     </div>
   );
 }
