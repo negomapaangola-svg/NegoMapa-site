@@ -116,7 +116,8 @@ export interface ProductCardData {
 
 export function ProductCard({ product, variant = 'catalog' }: { product: ProductCardData; variant?: 'home' | 'catalog' }) {
   const price = product.priceLabel ?? (product.priceType === 'sob_consulta' || product.price == null ? 'Sob consulta' : formatCurrency(product.price));
-  const available = !product.fulfilment?.toLowerCase().includes('esgotado');
+  const esgotado = product.fulfilment?.toLowerCase().includes('esgotado') ?? false;
+  const estadoLabel = esgotado ? 'Esgotado' : product.fulfilment?.toLowerCase().includes('encomenda') ? 'Só por encomenda' : 'Disponível hoje';
   const distance = typeof product.distanceKm === 'number' ? `${product.distanceKm.toLocaleString('pt-AO', { maximumFractionDigits: 1 })} km` : null;
   return (
     <Card padding="none" className="overflow-hidden transition-shadow hover:shadow-lg">
@@ -134,8 +135,8 @@ export function ProductCard({ product, variant = 'catalog' }: { product: Product
           {product.location && <p className="text-sm text-neutral-600 dark:text-cream-text">{product.location}{distance ? ` · ${distance}` : ''}</p>}
           <div className="flex items-center justify-between gap-3 border-t border-card-border pt-2">
             <span className="inline-flex items-center gap-2 text-sm font-semibold">
-              <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${available ? 'bg-green-500' : 'bg-neutral-400'}`} />
-              {product.fulfilment?.toLowerCase().includes('esgotado') ? 'Esgotado' : 'Disponível hoje'}
+              <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${esgotado ? 'bg-neutral-400' : 'bg-green-500'}`} />
+              {estadoLabel}
             </span>
             {variant === 'catalog' && (product.rating ? <span className="text-sm font-semibold text-amber-600" aria-label={`${product.rating.media.toFixed(1)} estrelas, ${product.rating.total} avaliações`}>★ {product.rating.media.toFixed(1).replace('.', ',')} <span className="text-neutral-500">({product.rating.total})</span></span> : <span className="text-sm text-neutral-500">Sem avaliações</span>)}
           </div>
