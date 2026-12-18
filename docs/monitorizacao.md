@@ -18,8 +18,8 @@ Este último é anterior às alterações de T10. Se reaparecer, investigar ante
 
 ## Alertas recomendados (configurar manualmente)
 
-1. **Disponibilidade externa**: um monitor gratuito (por exemplo UptimeRobot) a pedir a página inicial a cada 5 minutos
-   e a avisar por email quando não responde.
+1. **Disponibilidade externa** (UptimeRobot, plano gratuito): **configurado em 18/12/2026**. Pede a página inicial
+   a cada 5 minutos e avisa o responsável quando não responde. Rever a conta se o responsável mudar.
 2. **Pico de erros**: no painel da Vercel, alerta quando o número de erros de execução sobe acima do habitual.
 3. **Consultores do Supabase**: rever mensalmente, ou depois de cada migração, os avisos de segurança.
 
