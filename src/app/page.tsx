@@ -67,7 +67,7 @@ export default async function Home() {
                     priceType: item.preco_tipo,
                     location: item.empresa_bairro || item.municipio || item.provincia,
                     distanceKm: item.distancia_km,
-                    fulfilment: item.disponibilidade === 'esgotado' ? 'Esgotado' : 'Disponível hoje',
+                    fulfilment: item.disponibilidade === 'esgotado' ? 'Esgotado' : item.disponibilidade === 'por_encomenda' ? 'Só por encomenda' : 'Disponível hoje',
                     rating: item.avaliacao ? { media: item.avaliacao.media, total: item.avaliacao.total } : null,
                   }} />
                 </li>
