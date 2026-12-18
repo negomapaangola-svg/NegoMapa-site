@@ -19,7 +19,7 @@ export default async function Home() {
   const params = lerParametros({ tipo: 'produtos' });
   const localizacao = await obterLocalizacaoCliente();
   const resultado = await buscarProdutosDescobrir(params, localizacao);
-  const produtos = resultado.produtos.filter((item) => Boolean(item.imagem)).slice(0, 6);
+  const produtos = resultado.produtos.filter((item) => Boolean(item.imagem)).sort((a, b) => Number(a.disponibilidade === 'esgotado') - Number(b.disponibilidade === 'esgotado')).slice(0, 6);
 
   return (
     <MainLayout hideGlobalSearch>
@@ -58,13 +58,12 @@ export default async function Home() {
             <ul className="space-y-4">
               {produtos.map((item) => (
                 <li key={item.id}>
-                  <ProductCard product={{
+                  <ProductCard variant="home" product={{
                     name: item.titulo,
                     href: `/produto/${item.slug}`,
                     image: item.imagem,
                     price: item.preco_promocional ?? item.preco,
                     priceType: item.preco_tipo,
-                    companyName: item.empresa_nome ?? undefined,
                     location: [item.empresa_bairro, item.municipio].filter(Boolean).join(', ') || item.provincia,
                     distanceKm: item.distancia_km,
                     fulfilment: item.disponibilidade === 'esgotado' ? 'Esgotado' : 'Disponível hoje',
