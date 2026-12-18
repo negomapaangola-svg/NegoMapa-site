@@ -23,6 +23,13 @@ Este último é anterior às alterações de T10. Se reaparecer, investigar ante
 2. **Pico de erros**: no painel da Vercel, alerta quando o número de erros de execução sobe acima do habitual.
 3. **Consultores do Supabase**: rever mensalmente, ou depois de cada migração, os avisos de segurança.
 
+## Registos sem dados pessoais (M5)
+
+- Os erros são registados com `registarErro` (`src/lib/log-seguro.ts`): fica o contexto e o código do erro
+  (por exemplo `[código 23505]`), nunca o objeto completo. O Supabase pode incluir valores reais na
+  mensagem de detalhe (por exemplo um email já existente), e essa mensagem não deve chegar aos registos.
+- Ao acrescentar novos registos, usar `registarErro` em vez de `console.error(..., error)`.
+
 ## Ainda não implementado
 
 - Captura de erros com contexto (por exemplo Sentry). Precisa de conta e de uma chave (DSN). Decisão a tomar.
