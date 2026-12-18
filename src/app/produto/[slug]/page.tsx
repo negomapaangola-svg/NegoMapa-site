@@ -61,6 +61,7 @@ async function obterProduto(slug: string) {
     const { data: assinada } = await supabase.storage.from('produtos').createSignedUrl(imagem.url, 60 * 60);
     if (assinada?.signedUrl) urls.push(assinada.signedUrl);
   }
+  if (urls.length === 0) return null;
   return { ...produto, categoria, imagens: urls, avaliacoes: avaliacoes ?? [], outrosProdutos: outros ?? [] };
 }
 
@@ -92,7 +93,7 @@ export default async function ProdutoPage({ params }: { params: Promise<{ slug: 
 
   return (
     <MainLayout>
-      <section className="bg-cream py-10 dark:bg-navy-dark lg:py-16" aria-labelledby="produto-titulo">
+      <section className="bg-cream pb-10 pt-0 dark:bg-navy-dark lg:pb-16" aria-labelledby="produto-titulo">
         <div className="mx-auto max-w-5xl px-4 pb-28 sm:px-6 lg:px-8">
           <Link href="/descobrir?tipo=produtos" className="inline-flex items-center gap-1 text-sm text-neutral-500 hover:text-orange-500 dark:text-cream-text/70 dark:hover:text-orange-300">
             ← Voltar aos produtos
