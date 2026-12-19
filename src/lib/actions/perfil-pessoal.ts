@@ -174,6 +174,19 @@ export async function escolherTipoConta(tipo: unknown) {
       if (perfilError || !perfil) {
         return { ok: false, message: 'Não foi possível verificar a sua conta.' }
       }
+      if (perfil.account_type === null) {
+        // Primeira escolha: criar a base activa de cliente internamente e,
+        // no mesmo pedido, encaminhar a candidatura para aprovação.
+        const inicial = await escolherTipoConta('cliente')
+        if (!inicial.ok) return inicial
+        const { data: perfilInicial, error: erroInicial } = await supabase
+          .from('profiles').select('account_type,nome').eq('id', user.id).maybeSingle()
+        if (erroInicial || !perfilInicial) {
+          return { ok: false, message: 'Não foi possível preparar a conta para a candidatura.' }
+        }
+        perfil.account_type = perfilInicial.account_type
+        perfil.nome = perfilInicial.nome
+      }
       if (perfil.account_type !== 'cliente') {
         return { ok: false, message: 'Apenas contas de cliente podem pedir mudança de tipo.' }
       }
