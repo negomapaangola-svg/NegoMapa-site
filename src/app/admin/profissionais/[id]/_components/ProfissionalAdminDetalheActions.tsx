@@ -42,7 +42,7 @@ export function ProfissionalAdminDetalheActions({ profissionalId, nome, estado }
 
         setFeedback({
           tipo: 'sucesso',
-          texto: estadoPretendido === 'aprovado' ? `${nome} foi aprovado.` : `${nome} foi rejeitado.`,
+          texto: estado === 'aprovado' && estadoPretendido === 'aprovado' ? `A conta de ${nome} foi sincronizada com a aprovação profissional.` : estadoPretendido === 'aprovado' ? `${nome} foi aprovado.` : `${nome} foi rejeitado.`,
         })
         setConfirmacao(null)
         setMotivo('')
@@ -68,11 +68,9 @@ export function ProfissionalAdminDetalheActions({ profissionalId, nome, estado }
       )}
 
       <div className="flex flex-wrap gap-2">
-        {estado !== 'aprovado' && (
-          <Button variant="primary" size="sm" disabled={pending} onClick={() => { setFeedback(null); setConfirmacao('aprovado') }}>
-            Aprovar
-          </Button>
-        )}
+        <Button variant="primary" size="sm" disabled={pending} onClick={() => { setFeedback(null); setConfirmacao('aprovado') }}>
+          {estado === 'aprovado' ? 'Sincronizar conta' : 'Aprovar'}
+        </Button>
         {estado !== 'rejeitado' && (
           <Button variant="destructive" size="sm" disabled={pending} onClick={() => { setFeedback(null); setConfirmacao('rejeitado') }}>
             Rejeitar
@@ -83,7 +81,7 @@ export function ProfissionalAdminDetalheActions({ profissionalId, nome, estado }
       {confirmacao && (
         <div className="space-y-3 rounded-[4px] border border-card-border bg-white/70 p-4 dark:bg-neutral-800/70">
           <h2 className="font-semibold text-ink dark:text-cream">
-            {confirmacao === 'aprovado' ? `Confirmar aprovação de ${nome}?` : `Confirmar rejeição de ${nome}?`}
+            {confirmacao === 'aprovado' ? (estado === 'aprovado' ? `Revalidar a aprovação e sincronizar a conta de ${nome}?` : `Confirmar aprovação de ${nome}?`) : `Confirmar rejeição de ${nome}?`}
           </h2>
           {confirmacao === 'rejeitado' && (
             <div className="space-y-1">
