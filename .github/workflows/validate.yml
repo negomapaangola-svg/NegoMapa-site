@@ -2,6 +2,7 @@ name: Validate
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches:
       - main
       - feat/fluxo-contas-fase1
@@ -11,6 +12,7 @@ on:
     branches:
       - feat/fluxo-contas-fase1
       - feat/pedidos-mudanca-tipo-conta-fase4
+      - fix/negomapa-contas-pedidos-interface
 
 permissions:
   contents: read
