@@ -6,6 +6,7 @@ import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { MainLayout } from '@/components/layout/MainLayout'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card'
 import { EscolhaTipoConta } from '@/components/perfil/EscolhaTipoConta'
+import { escolherTipoConta } from '@/lib/actions/perfil-pessoal'
 
 export const metadata: Metadata = {
   title: 'Tipo de conta | NegóMapa',
@@ -47,7 +48,6 @@ export default async function EscolherTipoPage({ searchParams }: { searchParams:
   if (!user) redirect('/login?redirectTo=' + encodeURIComponent('/escolher-tipo?tipo=' + (tipo ?? '')))
 
   if (tipo === 'cliente' || tipo === 'profissional' || tipo === 'empresa') {
-    const { escolherTipoConta } = await import('@/lib/actions/perfil-pessoal')
     const escolha = await escolherTipoConta('cliente')
     if (!escolha.ok) redirect('/escolher-tipo?erro=tipo')
     redirect(tipo === 'cliente' ? '/cadastrar-cliente' : tipo === 'profissional' ? '/cadastrar-profissional' : '/cadastrar-empresa')
