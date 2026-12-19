@@ -1,6 +1,7 @@
 'use client';
 
 import { forwardRef, ButtonHTMLAttributes, ElementType } from 'react';
+import { useFormStatus } from 'react-dom';
 import { cn } from '@/lib/utils';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -79,12 +80,14 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref
   ) => {
-    const isDisabled = disabled || loading;
+    const { pending: formPending } = useFormStatus();
+    const isLoading = loading || (props.type === 'submit' && formPending);
+    const isDisabled = disabled || isLoading;
 
     const Comp = asChild ? Component : 'button';
     const buttonProps = asChild
       ? { ...props, ref }
-      : { ref, disabled: isDisabled, 'aria-busy': loading, ...props };
+      : { ref, disabled: isDisabled, 'aria-busy': isLoading, ...props };
 
     return (
       <Comp
@@ -97,7 +100,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         )}
         {...buttonProps}
       >
-        {loading && (
+        {isLoading && (
           <svg className="h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             {Array.from({ length: 8 }, (_, index) => {
               const angle = index * 45
