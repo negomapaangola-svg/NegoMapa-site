@@ -174,19 +174,10 @@ export async function escolherTipoConta(tipo: unknown): Promise<{ ok: boolean; m
       if (perfilError) {
         return { ok: false, message: 'Não foi possível verificar a sua conta.' }
       }
-      let perfilActual = perfil
-      if (!perfilActual || perfilActual.account_type === null) {
-        // Primeira escolha: criar a base activa de cliente internamente e,
-        // no mesmo pedido, encaminhar a candidatura para aprovação.
-        const inicial = await escolherTipoConta('cliente')
-        if (!inicial.ok) return inicial
-        const { data: perfilInicial, error: erroInicial } = await supabase
-          .from('profiles').select('account_type,nome').eq('id', user.id).maybeSingle()
-        if (erroInicial || !perfilInicial) {
-          return { ok: false, message: 'Não foi possível preparar a conta para a candidatura.' }
-        }
-        perfilActual = perfilInicial
+      if (!perfil || perfil.account_type !== 'cliente') {
+        return { ok: false, message: 'Conclua primeiro a escolha inicial da conta de cliente.' }
       }
+      const perfilActual = perfil
       if (perfilActual.account_type !== 'cliente') {
         return { ok: false, message: 'Apenas contas de cliente podem pedir mudança de tipo.' }
       }
