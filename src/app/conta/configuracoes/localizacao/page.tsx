@@ -43,7 +43,7 @@ export default async function LocalizacaoContaPage() {
     ) : (
       <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         <p className="text-sm text-slate-600 dark:text-slate-300">A localização profissional ou empresarial faz parte dos dados públicos do respectivo perfil. Pode editá-la na secção de localização do seu perfil.</p>
-        <Link href="/perfil#localizacao-preferencias" className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-orange-700 px-4 text-sm font-semibold text-white">Editar localização do perfil</Link>
+        <Link href="/conta/perfil#localizacao-preferencias" className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-orange-700 px-4 text-sm font-semibold text-white">Editar localização do perfil</Link>
       </div>
     )}
     <Link href="/conta/configuracoes" className="text-sm font-semibold text-orange-700 underline">Voltar às configurações</Link>
