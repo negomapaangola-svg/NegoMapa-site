@@ -45,9 +45,13 @@ export default async function EscolherTipoPage({ searchParams }: { searchParams:
   if (await isAdmin()) redirect('/admin')
   const user = await getUser()
   if (!user) redirect('/login?redirectTo=' + encodeURIComponent('/escolher-tipo?tipo=' + (tipo ?? '')))
-  if (tipo === 'profissional') redirect('/cadastrar-profissional')
-  if (tipo === 'empresa') redirect('/cadastrar-empresa')
-  if (tipo === 'cliente') redirect('/cadastrar-cliente')
+
+  if (tipo === 'cliente' || tipo === 'profissional' || tipo === 'empresa') {
+    const { escolherTipoConta } = await import('@/lib/actions/perfil-pessoal')
+    const escolha = await escolherTipoConta('cliente')
+    if (!escolha.ok) redirect('/escolher-tipo?erro=tipo')
+    redirect(tipo === 'cliente' ? '/cadastrar-cliente' : tipo === 'profissional' ? '/cadastrar-profissional' : '/cadastrar-empresa')
+  }
 
   const supabase = await createSupabaseServerClient()
   const { data: perfil, error } = await supabase
