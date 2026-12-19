@@ -66,13 +66,15 @@ export async function obterServicoParaPedido(
 
 async function contaClienteActiva(supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>, userId: string): Promise<boolean> {
   if (await isAdmin()) return false
-  const [perfil, profissional, empresa] = await Promise.all([
-    supabase.from('profiles').select('account_type,is_active').eq('id', userId).maybeSingle(),
-    supabase.from('profissionais').select('id').eq('user_id', userId).limit(1).maybeSingle(),
-    supabase.from('companies').select('id').eq('user_id', userId).limit(1).maybeSingle(),
-  ])
-  return !perfil.error && perfil.data?.account_type === 'cliente' && perfil.data.is_active === true
-    && !profissional.error && !profissional.data && !empresa.error && !empresa.data
+  // profiles é a fonte de verdade do papel. Um perfil profissional legado,
+  // pendente ou já avaliado não deve invalidar uma conta que ainda está
+  // explicitamente marcada como cliente e activa.
+  const { data: perfil, error } = await supabase
+    .from('profiles')
+    .select('account_type,is_active')
+    .eq('id', userId)
+    .maybeSingle()
+  return !error && perfil?.account_type === 'cliente' && perfil.is_active === true
 }
 
 export async function listarMeusPedidos(): Promise<{ success: true; data: PedidoServico[] } | { success: false; error: string }> {
