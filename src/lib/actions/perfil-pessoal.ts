@@ -171,10 +171,11 @@ export async function escolherTipoConta(tipo: unknown) {
         .eq('id', user.id)
         .maybeSingle()
 
-      if (perfilError || !perfil) {
+      if (perfilError) {
         return { ok: false, message: 'Não foi possível verificar a sua conta.' }
       }
-      if (perfil.account_type === null) {
+      let perfilActual = perfil
+      if (!perfilActual || perfilActual.account_type === null) {
         // Primeira escolha: criar a base activa de cliente internamente e,
         // no mesmo pedido, encaminhar a candidatura para aprovação.
         const inicial = await escolherTipoConta('cliente')
@@ -184,14 +185,13 @@ export async function escolherTipoConta(tipo: unknown) {
         if (erroInicial || !perfilInicial) {
           return { ok: false, message: 'Não foi possível preparar a conta para a candidatura.' }
         }
-        perfil.account_type = perfilInicial.account_type
-        perfil.nome = perfilInicial.nome
+        perfilActual = perfilInicial
       }
-      if (perfil.account_type !== 'cliente') {
+      if (perfilActual.account_type !== 'cliente') {
         return { ok: false, message: 'Apenas contas de cliente podem pedir mudança de tipo.' }
       }
 
-      const nome = typeof perfil.nome === 'string' ? perfil.nome.trim() : ''
+      const nome = typeof perfilActual.nome === 'string' ? perfilActual.nome.trim() : ''
       const nomePedido = nome.length >= 2 ? nome : (user.email?.split('@')[0] ?? '')
       if (nomePedido.length < 2 || nomePedido.length > 160) {
         return { ok: false, message: 'Actualize primeiro o seu nome no perfil para pedir a mudança.' }
