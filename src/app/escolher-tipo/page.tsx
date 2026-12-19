@@ -74,8 +74,8 @@ export default async function EscolherTipoPage({ searchParams }: { searchParams:
             </h1>
             <p className="mt-3 text-neutral-600 dark:text-cream-text">
               {eCliente
-                ? 'A conta de cliente está activa. Se quer oferecer serviços ou uma empresa, pode pedir a mudança de tipo.'
-                : 'A conta de cliente é criada directamente. Profissional e empresa passam por aprovação administrativa.'}
+                ? 'A conta de cliente está activa. Pode candidatar-se como profissional ou empresa sem perder o acesso actual enquanto aguarda aprovação.'
+                : 'Escolha directamente o tipo de conta. Cliente fica activo de imediato; profissional e empresa seguem para candidatura e aprovação administrativa.'}
             </p>
           </header>
 
@@ -88,8 +88,8 @@ export default async function EscolherTipoPage({ searchParams }: { searchParams:
                 </CardHeader>
                 <CardContent className="mt-auto">
                   <p className="mb-5 text-sm text-neutral-700 dark:text-cream-text">{o.detalhe}</p>
-                  {o.tipo === 'cliente' && !temTipo && (
-                    <EscolhaTipoConta tipo="cliente" sigla={o.sigla} />
+                  {!temTipo && (
+                    <EscolhaTipoConta tipo={o.tipo} sigla={o.sigla} />
                   )}
                   {o.tipo === 'cliente' && eCliente && (
                     <p className="text-sm font-medium text-sky-800 dark:text-sky-200">A sua conta atual.</p>
@@ -102,8 +102,13 @@ export default async function EscolherTipoPage({ searchParams }: { searchParams:
                       {o.tipo === 'profissional' ? 'Tornar-me profissional' : 'Tornar-me empresa'}
                     </Link>
                   )}
-                  {o.tipo !== 'cliente' && !eCliente && (
-                    <p className="text-sm text-neutral-600 dark:text-neutral-400">Escolha primeiro Cliente para desbloquear esta opção.</p>
+                  {o.tipo !== 'cliente' && eCliente && (
+                    <Link
+                      href={o.tipo === 'profissional' ? '/cadastrar-profissional' : '/cadastrar-empresa'}
+                      className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-orange-500 bg-white px-3 py-2 font-heading text-sm font-bold text-orange-600 hover:bg-orange-50 dark:border-orange-400 dark:bg-transparent dark:text-orange-300"
+                    >
+                      {o.tipo === 'profissional' ? 'Tornar-me profissional' : 'Tornar-me empresa'}
+                    </Link>
                   )}
                 </CardContent>
               </Card>
@@ -111,7 +116,7 @@ export default async function EscolherTipoPage({ searchParams }: { searchParams:
           </div>
 
           <p className="mt-7 text-center text-xs text-neutral-500 dark:text-neutral-400">
-            Até à aprovação, a sua conta continua como cliente.
+            As candidaturas profissionais e empresariais são analisadas pela equipa NegóMapa.
           </p>
         </div>
       </section>
