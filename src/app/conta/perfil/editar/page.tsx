@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import { ImageFields } from '@/components/images/ImageFields'
 import { EstadoPendente } from '@/components/conta/EstadoPendente'
 import type { Metadata } from 'next'
