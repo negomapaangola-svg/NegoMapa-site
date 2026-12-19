@@ -23,21 +23,28 @@ export async function GET(request: NextRequest) {
         .eq('id', data.user.id)
         .maybeSingle()
 
-      if (safeNext === '/cadastrar-empresa') {
-        // A intenção explícita de cadastro empresarial escolhe apenas o papel inicial cliente.
-        // A empresa e o pedido continuam sujeitos à RPC e à aprovação administrativa.
+      const destinoSolicitado = new URL(safeNext, origin)
+      const tipoSolicitado = destinoSolicitado.pathname === '/escolher-tipo'
+        ? destinoSolicitado.searchParams.get('tipo')
+        : safeNext === '/cadastrar-empresa' ? 'empresa' : null
+
+      if (tipoSolicitado === 'cliente' || tipoSolicitado === 'profissional' || tipoSolicitado === 'empresa') {
+        // A conta base é criada como cliente; a candidatura escolhida segue
+        // imediatamente para o formulário correspondente e aguarda aprovação.
         const escolha = await escolherTipoConta('cliente')
-        if (escolha.ok) {
-          const { data: perfilActualizado } = await supabase
-            .from('profiles')
-            .select('account_type,account_status')
-            .eq('id', data.user.id)
-            .maybeSingle()
-          const elegivel = perfilActualizado?.account_type === 'cliente' &&
-            perfilActualizado.account_status === 'active'
-          return NextResponse.redirect(new URL(elegivel ? safeNext : '/escolher-tipo', origin))
-        }
-        return NextResponse.redirect(new URL('/escolher-tipo', origin))
+        if (!escolha.ok) return NextResponse.redirect(new URL('/escolher-tipo', origin))
+        const { data: perfilActualizado } = await supabase
+          .from('profiles')
+          .select('account_type,account_status')
+          .eq('id', data.user.id)
+          .maybeSingle()
+        const elegivel = perfilActualizado?.account_type === 'cliente' &&
+          perfilActualizado.account_status === 'active'
+        if (!elegivel) return NextResponse.redirect(new URL('/escolher-tipo', origin))
+        const destinoPorTipo = tipoSolicitado === 'cliente'
+          ? '/cadastrar-cliente'
+          : tipoSolicitado === 'profissional' ? '/cadastrar-profissional' : '/cadastrar-empresa'
+        return NextResponse.redirect(new URL(destinoPorTipo, origin))
       }
 
       const destino = perfil?.account_type ? safeNext : '/escolher-tipo'
