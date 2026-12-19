@@ -38,7 +38,7 @@ const ESTADO_ROTULO: Record<string, string> = {
 }
 
 const TEXTO_CONFIRMACAO: Record<TipoAcao, (nome: string) => string> = {
-  aprovado: (nome) => `Aprovar o perfil de ${nome}?`,
+  aprovado: (nome) => `Aprovar ou sincronizar o perfil profissional de ${nome}?`,
   rejeitado: (nome) => `Rejeitar o perfil de ${nome}? O motivo fica registado e visível para o profissional.`,
   suspenso: (nome) => `Suspender o perfil de ${nome}? O perfil deixa de estar disponível publicamente.`,
 }
@@ -50,7 +50,7 @@ const TITULO_CONFIRMACAO: Record<TipoAcao, string> = {
 }
 
 const MENSAGEM_SUCESSO: Record<TipoAcao, (nome: string) => string> = {
-  aprovado: (nome) => `${nome} foi aprovado.`,
+  aprovado: (nome) => `${nome} foi aprovado e a conta foi sincronizada.`,
   rejeitado: (nome) => `${nome} foi rejeitado.`,
   suspenso: (nome) => `${nome} foi suspenso.`,
 }
@@ -133,11 +133,9 @@ export function ProfissionaisAdminList({ profissionais }: Props) {
         >
           Ver detalhes
         </Link>
-        {profissional.estado !== 'aprovado' && (
-          <Button variant="primary" size="sm" disabled={pending} onClick={() => abrirConfirmacao('aprovado', profissional)}>
-            Aprovar
-          </Button>
-        )}
+        <Button variant="primary" size="sm" disabled={pending} onClick={() => abrirConfirmacao('aprovado', profissional)}>
+          {profissional.estado === 'aprovado' ? 'Sincronizar conta' : 'Aprovar'}
+        </Button>
         {profissional.estado !== 'rejeitado' && (
           <Button variant="destructive" size="sm" disabled={pending} onClick={() => abrirConfirmacao('rejeitado', profissional)}>
             Rejeitar
