@@ -9,6 +9,7 @@ function Info({ label, value }: { label: string; value?: string | number | null 
   return <div className="min-w-0 rounded-lg bg-slate-50 p-3 dark:bg-slate-950">
     <dt className="text-xs font-medium text-slate-500">{label}</dt>
     <dd className="mt-1 break-words text-sm font-medium text-slate-900 dark:text-slate-100">{value == null || value === '' ? 'Não indicado' : value}</dd>
+    <Link href="/conta/perfil/editar" className="mt-2 inline-flex min-h-8 items-center text-xs font-semibold text-orange-700 hover:underline dark:text-orange-300">Editar este dado</Link>
   </div>
 }
 
