@@ -154,7 +154,7 @@ export async function guardarPreferenciasCliente(categoriaIds: unknown) {
   } catch (e) { return { ok: false, message: e instanceof Error ? e.message : 'Erro ao guardar as preferências.' }; }
 }
 
-export async function escolherTipoConta(tipo: unknown) {
+export async function escolherTipoConta(tipo: unknown): Promise<{ ok: boolean; message: string }> {
   try {
     if (tipo !== 'cliente' && tipo !== 'profissional' && tipo !== 'empresa') {
       return { ok: false, message: 'Tipo de conta inválido.' }
