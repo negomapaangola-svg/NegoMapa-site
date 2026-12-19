@@ -3,6 +3,7 @@
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { revalidatePath } from 'next/cache'
 import { getUser, isAdmin } from '@/lib/auth'
+import { registarErro } from '@/lib/log-seguro'
 
 export type AlvoDenuncia = {
   tipo: 'profissional' | 'empresa' | 'servico' | 'vaga'
@@ -129,7 +130,7 @@ export async function criarDenuncia(input: DenunciaInput): Promise<ActionResult>
     .maybeSingle()
 
   if (checkError) {
-    console.error('Erro ao verificar denúncia existente:', checkError)
+    registarErro('Erro ao verificar denúncia existente:', checkError)
     return { success: false, error: 'Erro ao verificar denúncia existente. Tente novamente.' }
   }
 
@@ -151,7 +152,7 @@ export async function criarDenuncia(input: DenunciaInput): Promise<ActionResult>
     if (error.code === '23505') {
       return { success: false, error: 'Já existe uma denúncia sua para este alvo' }
     }
-    console.error('Erro ao criar denúncia:', error)
+    registarErro('Erro ao criar denúncia:', error)
     return { success: false, error: 'Erro ao criar denúncia. Tente novamente.' }
   }
 
@@ -190,7 +191,7 @@ export async function getMinhasDenuncias(): Promise<DenunciaWithDetails[]> {
     .order('created_at', { ascending: false })
 
   if (error) {
-    console.error('Erro ao buscar minhas denúncias:', error)
+    registarErro('Erro ao buscar minhas denúncias:', error)
     return []
   }
 
@@ -241,7 +242,7 @@ export async function getDenunciasAdmin(filtros: FiltrosDenuncias = {}): Promise
   const { data, error } = await query
 
   if (error) {
-    console.error('Erro ao buscar denúncias (admin):', error)
+    registarErro('Erro ao buscar denúncias (admin):', error)
     return []
   }
 
@@ -297,7 +298,7 @@ export async function atualizarEstadoDenuncia(input: AtualizarEstadoInput): Prom
     .eq('id', input.denunciaId)
 
   if (error) {
-    console.error('Erro ao actualizar estado da denúncia:', error)
+    registarErro('Erro ao actualizar estado da denúncia:', error)
     return { success: false, error: 'Erro ao actualizar estado. Tente novamente.' }
   }
 

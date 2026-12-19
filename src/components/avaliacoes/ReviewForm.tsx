@@ -21,12 +21,6 @@ export function ReviewForm({ alvo, userId, className }: ReviewFormProps) {
   const [avaliacaoExistente, setAvaliacaoExistente] = useState<AvaliacaoWithUser | null>(null)
   const [editando, setEditando] = useState<boolean>(false)
 
-  useEffect(() => {
-    if (userId) {
-      carregarAvaliacaoExistente()
-    }
-  }, [userId, alvo])
-
   const carregarAvaliacaoExistente = async () => {
     const avaliacao = await getAvaliacaoDoUsuario(alvo, userId!)
     if (avaliacao) {
@@ -35,6 +29,21 @@ export function ReviewForm({ alvo, userId, className }: ReviewFormProps) {
       setComentario(avaliacao.comentario || '')
     }
   }
+
+  useEffect(() => {
+    if (!userId) return
+    let ativo = true
+    getAvaliacaoDoUsuario(alvo, userId!).then((avaliacao) => {
+      if (ativo && avaliacao) {
+        setAvaliacaoExistente(avaliacao)
+        setNota(avaliacao.nota)
+        setComentario(avaliacao.comentario || '')
+      }
+    })
+    return () => {
+      ativo = false
+    }
+  }, [userId, alvo])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -187,7 +196,7 @@ export function ReviewForm({ alvo, userId, className }: ReviewFormProps) {
 
           {avaliacaoExistente.comentario && (
             <p className="text-sm text-neutral-600 dark:text-neutral-400 italic">
-              "{avaliacaoExistente.comentario}"
+              &quot;{avaliacaoExistente.comentario}&quot;
             </p>
           )}
 
@@ -223,7 +232,7 @@ export function ReviewForm({ alvo, userId, className }: ReviewFormProps) {
 
         <div className="space-y-2">
           <label htmlFor="nota" className="block text-sm font-medium text-neutral-700 dark:text-neutral-300">
-            Nota <span className="text-orange-500">*</span>
+            Nota <span className="text-orange-700 dark:text-orange-300">*</span>
           </label>
           <div className="flex items-center gap-3">
             {renderStars(true)}

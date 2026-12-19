@@ -23,7 +23,7 @@ export function CancelarPedidoProduto({ pedidoId }: { pedidoId: string }) {
   }
 
   return (
-    <div className="mt-6 space-y-2 rounded-2xl bg-white p-5 text-left dark:bg-neutral-800">
+    <div className="mt-6 space-y-2 rounded-xl bg-white p-5 text-left dark:bg-neutral-800">
       <p className="text-sm text-neutral-600 dark:text-cream-text">
         Se já não precisar do produto, pode cancelar o pedido enquanto estiver aceite.
       </p>

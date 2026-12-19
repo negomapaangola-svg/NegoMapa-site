@@ -41,7 +41,7 @@ function MetricCard({ label, value, detail, href, action, share }: {
         <p className="mt-3 text-4xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-5xl">{number(value)}</p>
         <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{detail}</p>
       </div>
-      <Link href={href} className="mt-5 inline-flex min-h-10 w-fit items-center rounded-lg bg-orange-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-orange-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 dark:bg-orange-600 dark:hover:bg-orange-500 dark:focus-visible:ring-offset-slate-900">
+      <Link href={href} className="mt-5 inline-flex min-h-10 w-fit items-center rounded-lg bg-orange-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-orange-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 dark:bg-orange-600 dark:hover:bg-orange-800 dark:focus-visible:ring-offset-slate-900">
         {action}
       </Link>
     </article>

@@ -18,6 +18,7 @@ import { Pagination } from './_components/Pagination';
 import { obterLocalizacaoCliente } from '@/lib/actions/perfil-pessoal';
 import { ordenarPorDistanciaEAdministrativa, type LocalizacaoAdministrativa } from '@/lib/localizacao/ordenar-resultados';
 import { obterDistanciasAproximadas } from '@/lib/actions/proximidade';
+import { registarErro } from '@/lib/log-seguro'
 
 export const metadata: Metadata = {
   title: 'Serviços',
@@ -157,7 +158,7 @@ async function getServices(params: {
   const { data, error, count } = await query;
 
   if (error) {
-    console.error('Erro ao buscar serviços:', error);
+    registarErro('Erro ao buscar serviços:', error)
     return { services: [], total: 0 };
   }
 
@@ -189,7 +190,7 @@ async function getCategories() {
     .order('nome');
 
   if (error) {
-    console.error('Erro ao buscar categorias:', error);
+    registarErro('Erro ao buscar categorias:', error)
     return [];
   }
 
@@ -205,7 +206,7 @@ async function getProvincias() {
     .not('provincia', 'is', null);
 
   if (error) {
-    console.error('Erro ao buscar províncias:', error);
+    registarErro('Erro ao buscar províncias:', error)
     return [];
   }
 
@@ -228,7 +229,7 @@ async function getMunicipios(provincia?: string) {
   const { data, error } = await query;
 
   if (error) {
-    console.error('Erro ao buscar municípios:', error);
+    registarErro('Erro ao buscar municípios:', error)
     return [];
   }
 

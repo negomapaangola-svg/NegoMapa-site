@@ -1,6 +1,7 @@
 'use server'
 
 import { createSupabaseServerClient } from '@/lib/supabase-server'
+import { registarErro } from '@/lib/log-seguro'
 
 // Sem whatsapp, motivo_rejeicao, avaliado_por nem avaliado_em.
 // O contacto de candidatura é obtido só por obter_contacto_candidatura().
@@ -40,7 +41,7 @@ export async function getVagasPublicas(): Promise<VagasPublicasResult> {
     .eq('is_approved', true)
 
   if (empresasError) {
-    console.error('Erro ao buscar empresas aprovadas:', empresasError)
+    registarErro('Erro ao buscar empresas aprovadas:', empresasError)
     return { success: false, error: 'Erro ao carregar vagas' }
   }
 
@@ -74,7 +75,7 @@ export async function getVagasPublicas(): Promise<VagasPublicasResult> {
     .order('created_at', { ascending: false })
 
   if (vagasError) {
-    console.error('Erro ao carregar vagas públicas:', vagasError)
+    registarErro('Erro ao carregar vagas públicas:', vagasError)
     return { success: false, error: 'Erro ao carregar vagas' }
   }
 

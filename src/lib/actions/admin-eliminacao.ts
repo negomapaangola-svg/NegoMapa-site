@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { isAdmin } from '@/lib/auth'
+import { registarErro } from '@/lib/log-seguro'
 
 export type AdminEliminacaoResult = {
   success: boolean
@@ -37,7 +38,7 @@ export async function eliminarConteudoAdmin(
   })
 
   if (error) {
-    console.error('Erro ao eliminar conteúdo (admin):', error)
+    registarErro('Erro ao eliminar conteúdo (admin):', error)
 
     if (error.message.includes('ACESSO_NEGADO')) {
       return { success: false, error: 'Acesso negado. Privilégios de administrador necessários.' }

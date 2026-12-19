@@ -124,7 +124,7 @@ export default async function AdminDenunciasPage({
             <details className="group">
               <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-2 py-1 text-sm font-semibold text-ink hover:bg-cream/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:text-cream dark:hover:bg-neutral-800">
                 <span>Filtros{(filtros.estado || filtros.tipo_alvo) && <span className="ml-2 text-xs font-normal text-neutral-500">({Number(Boolean(filtros.estado)) + Number(Boolean(filtros.tipo_alvo))})</span>}</span>
-                <span aria-hidden="true" className="text-orange-600 transition-transform group-open:rotate-180">⌄</span>
+                <span aria-hidden="true" className="text-orange-700 dark:text-orange-300 transition-transform group-open:rotate-180">⌄</span>
               </summary>
               <div className="mt-3 border-t border-card-border pt-4">
             <div className="flex flex-wrap items-center gap-4">

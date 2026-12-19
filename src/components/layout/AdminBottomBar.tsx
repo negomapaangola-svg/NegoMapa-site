@@ -17,6 +17,7 @@ export function AdminBottomBar() {
 
   useEffect(() => {
     if (!isAdminRoute) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reinício intencional do estado ao mudar de página ou de pesquisa
       setVisible(false)
       return
     }
@@ -68,7 +69,7 @@ export function AdminBottomBar() {
             <Link
               href="/admin"
               aria-current={pathname === '/admin' ? 'page' : undefined}
-              className={`${itemBase} ${pathname === '/admin' ? 'text-orange-400' : ''}`}
+              className={`${itemBase} ${pathname === '/admin' ? 'text-orange-700 dark:text-orange-300' : ''}`}
             >
               Admin
             </Link>
@@ -77,7 +78,7 @@ export function AdminBottomBar() {
             <Link
               href="/conta/perfil"
               aria-current={pathname === '/conta/perfil' ? 'page' : undefined}
-              className={`${itemBase} ${pathname === '/conta/perfil' ? 'text-orange-400' : ''}`}
+              className={`${itemBase} ${pathname === '/conta/perfil' ? 'text-orange-700 dark:text-orange-300' : ''}`}
             >
               Perfil
             </Link>

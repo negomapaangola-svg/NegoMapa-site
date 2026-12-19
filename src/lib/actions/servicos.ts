@@ -5,6 +5,7 @@ import { obterContextoUtilizador, podePublicarServico } from '@/lib/permissoes'
 import { isAdmin } from '@/lib/auth'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+import { registarErro } from '@/lib/log-seguro'
 
 export type PortfolioItem = {
   titulo: string
@@ -177,7 +178,7 @@ export async function createProfile(formData: ProfileFormData): Promise<ActionRe
     if (error.code === '23505') {
       return { success: false, error: 'Já existe um perfil para este utilizador' }
     }
-    console.error('Erro ao criar perfil:', error)
+    registarErro('Erro ao criar perfil:', error)
     return { success: false, error: 'Erro ao criar perfil. Tente novamente.' }
   }
 
@@ -219,7 +220,7 @@ export async function updateProfile(formData: ProfileFormData): Promise<ActionRe
     .eq('user_id', user.id)
 
   if (error) {
-    console.error('Erro ao actualizar perfil:', error)
+    registarErro('Erro ao actualizar perfil:', error)
     return { success: false, error: 'Erro ao actualizar perfil. Tente novamente.' }
   }
 
@@ -315,7 +316,7 @@ export async function createService(formData: ServiceFormData): Promise<ActionRe
     if (error.code === '42501') {
       return { success: false, error: 'Sem permissão para criar serviço. Verifique o seu perfil.' }
     }
-    console.error('Erro ao criar serviço:', error)
+    registarErro('Erro ao criar serviço:', error)
     return { success: false, error: 'Erro ao criar serviço. Tente novamente.' }
   }
 
@@ -354,7 +355,7 @@ export async function getActiveCategories() {
     .order('nome')
 
   if (error) {
-    console.error('Erro ao buscar categorias:', error)
+    registarErro('Erro ao buscar categorias:', error)
     return []
   }
 
@@ -394,7 +395,7 @@ export async function approveService(serviceId: string): Promise<ActionResult> {
     .eq('id', serviceId)
 
   if (error) {
-    console.error('Erro ao aprovar serviço:', error)
+    registarErro('Erro ao aprovar serviço:', error)
     return { success: false, error: 'Erro ao aprovar serviço. Tente novamente.' }
   }
 
@@ -428,7 +429,7 @@ export async function rejectService(serviceId: string): Promise<ActionResult> {
     .eq('id', serviceId)
 
   if (error) {
-    console.error('Erro ao rejeitar serviço:', error)
+    registarErro('Erro ao rejeitar serviço:', error)
     return { success: false, error: 'Erro ao rejeitar serviço. Tente novamente.' }
   }
 
@@ -462,7 +463,7 @@ export async function suspendService(serviceId: string): Promise<ActionResult> {
     .eq('id', serviceId)
 
   if (error) {
-    console.error('Erro ao suspender serviço:', error)
+    registarErro('Erro ao suspender serviço:', error)
     return { success: false, error: 'Erro ao suspender serviço. Tente novamente.' }
   }
 
@@ -496,7 +497,7 @@ export async function reactivateService(serviceId: string): Promise<ActionResult
     .eq('id', serviceId)
 
   if (error) {
-    console.error('Erro ao reativar serviço:', error)
+    registarErro('Erro ao reativar serviço:', error)
     return { success: false, error: 'Erro ao reativar serviço. Tente novamente.' }
   }
 

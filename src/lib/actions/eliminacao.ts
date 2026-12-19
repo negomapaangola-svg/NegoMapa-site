@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { getUserCompany } from '@/lib/actions/vagas'
 import type { ActionResult } from '@/lib/actions/vagas'
+import { registarErro } from '@/lib/log-seguro'
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -39,7 +40,7 @@ export async function eliminarServico(servicoId: string, companyId: string): Pro
     .eq('company_id', company.id)
 
   if (error) {
-    console.error('Erro ao eliminar serviço:', error)
+    registarErro('Erro ao eliminar serviço:', error)
     return { success: false, error: 'Não foi possível eliminar o serviço. Tente novamente.' }
   }
 
@@ -60,7 +61,7 @@ export async function eliminarProduto(produtoId: string, companyId: string): Pro
     .eq('produto_id', produtoId)
 
   if (imagensError) {
-    console.error('Erro ao eliminar imagens do produto:', imagensError)
+    registarErro('Erro ao eliminar imagens do produto:', imagensError)
     return { success: false, error: 'Não foi possível eliminar as imagens do produto.' }
   }
 
@@ -71,7 +72,7 @@ export async function eliminarProduto(produtoId: string, companyId: string): Pro
     .eq('company_id', company.id)
 
   if (error) {
-    console.error('Erro ao eliminar produto:', error)
+    registarErro('Erro ao eliminar produto:', error)
     return { success: false, error: 'Não foi possível eliminar o produto. Tente novamente.' }
   }
 
@@ -94,7 +95,7 @@ export async function eliminarEmpresa(companyId: string): Promise<ActionResult> 
     .eq('company_id', company.id)
 
   if (vagasError) {
-    console.error('Erro ao verificar vagas associadas à empresa:', vagasError)
+    registarErro('Erro ao verificar vagas associadas à empresa:', vagasError)
     return { success: false, error: 'Não foi possível verificar as vagas da empresa. A operação foi cancelada.' }
   }
 
@@ -152,7 +153,7 @@ export async function eliminarEmpresa(companyId: string): Promise<ActionResult> 
     .eq('user_id', user?.id ?? '')
 
   if (error) {
-    console.error('Erro ao eliminar empresa:', error)
+    registarErro('Erro ao eliminar empresa:', error)
     return { success: false, error: 'Não foi possível eliminar a empresa porque existem registos associados.' }
   }
 

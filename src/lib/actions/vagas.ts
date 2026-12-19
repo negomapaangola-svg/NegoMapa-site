@@ -5,6 +5,7 @@ import { obterContextoUtilizador, podePublicarVaga } from '@/lib/permissoes'
 import { isAdmin } from '@/lib/auth'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+import { registarErro } from '@/lib/log-seguro'
 
 export type VagaFormData = {
   titulo: string
@@ -159,7 +160,7 @@ export async function createVaga(formData: VagaFormData, companyId: string): Pro
     if (error.code === '42501') {
       return { success: false, error: 'Sem permissão para criar vaga. Verifique a sua empresa.' }
     }
-    console.error('Erro ao criar vaga:', error)
+    registarErro('Erro ao criar vaga:', error)
     return { success: false, error: 'Erro ao criar vaga. Tente novamente.' }
   }
 
@@ -279,7 +280,7 @@ export async function getAllVagasAdmin(): Promise<VagaAdminItem[]> {
     .order('created_at', { ascending: false })
 
   if (error) {
-    console.error('Erro ao buscar todas as vagas (admin):', error)
+    registarErro('Erro ao buscar todas as vagas (admin):', error)
     return []
   }
 
@@ -317,7 +318,7 @@ export async function aprovarVaga(vagaId: string): Promise<ActionResult> {
     .eq('id', vagaId)
 
   if (error) {
-    console.error('Erro ao aprovar vaga:', error)
+    registarErro('Erro ao aprovar vaga:', error)
     return { success: false, error: 'Erro ao aprovar vaga. Tente novamente.' }
   }
 
@@ -372,7 +373,7 @@ export async function rejeitarVaga(vagaId: string): Promise<ActionResult> {
     .eq('id', vagaId)
 
   if (error) {
-    console.error('Erro ao rejeitar vaga:', error)
+    registarErro('Erro ao rejeitar vaga:', error)
     return { success: false, error: 'Erro ao rejeitar vaga. Tente novamente.' }
   }
 

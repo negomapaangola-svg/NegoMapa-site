@@ -76,7 +76,7 @@ export default async function ProfissionaisPage({ searchParams }: { searchParams
               }} />
             </div>
           })}
-        </div> : <EmptyState title={todos.length ? "Nenhum profissional encontrado com estes filtros." : "Ainda não há profissionais disponíveis nesta área."} description="Experimente alterar os critérios de pesquisa ou limpar os filtros." action={(filtros.q||filtros.categoria||filtros.provincia) ? <Link href="/profissionais" className="text-sm font-semibold text-orange-600 underline">Limpar filtros</Link> : undefined} />}
+        </div> : <EmptyState title={todos.length ? "Nenhum profissional encontrado com estes filtros." : "Ainda não há profissionais disponíveis nesta área."} description="Experimente alterar os critérios de pesquisa ou limpar os filtros." action={(filtros.q||filtros.categoria||filtros.provincia) ? <Link href="/profissionais" className="text-sm font-semibold text-orange-700 dark:text-orange-300 underline">Limpar filtros</Link> : undefined} />}
       </div>
     </section>
   </MainLayout>;

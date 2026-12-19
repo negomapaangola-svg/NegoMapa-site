@@ -192,7 +192,7 @@ export function MensagensPainel({ conversas: conversasIniciais, userId, basePath
     )
   }
 
-  const painelBase = 'min-h-0 flex-col overflow-hidden rounded-2xl border border-card-border bg-white/70 dark:bg-neutral-800/70'
+  const painelBase = 'min-h-0 flex-col overflow-hidden rounded-xl border border-card-border bg-white/70 dark:bg-neutral-800/70'
 
   return (
     <div className="grid h-full min-h-0 grid-cols-1 gap-4 md:grid-cols-3 md:grid-rows-[minmax(0,1fr)]">
@@ -296,7 +296,7 @@ export function MensagensPainel({ conversas: conversasIniciais, userId, basePath
                   return (
                     <div key={mensagem.id} className={`flex ${minha ? 'justify-end' : 'justify-start'}`}>
                       <div
-                        className={`max-w-[88%] rounded-2xl px-4 py-2 text-sm shadow-sm ${
+                        className={`max-w-[88%] rounded-xl px-4 py-2 text-sm shadow-sm ${
                           minha
                             ? 'rounded-br-md bg-orange-500 text-ink'
                             : 'rounded-bl-md bg-neutral-100 text-ink dark:bg-neutral-700 dark:text-cream'
@@ -339,7 +339,7 @@ export function MensagensPainel({ conversas: conversasIniciais, userId, basePath
                 rows={1}
                 maxLength={4000}
                 placeholder="Escreva uma mensagem"
-                className="max-h-32 min-h-[44px] flex-1 resize-none rounded-2xl border border-card-border bg-white px-4 py-2.5 text-sm text-ink shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
+                className="max-h-32 min-h-[44px] flex-1 resize-none rounded-xl border border-card-border bg-white px-4 py-2.5 text-sm text-ink shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
               />
               <label className="inline-flex min-h-[44px] cursor-pointer items-center rounded-xl border border-card-border px-3 text-sm font-semibold text-ink hover:bg-neutral-50 focus-within:ring-2 focus-within:ring-orange-500 dark:text-cream dark:hover:bg-white/5">
                 <span>{anexoPendente ? 'A anexar…' : 'Anexar'}</span>

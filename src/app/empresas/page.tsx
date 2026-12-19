@@ -100,7 +100,7 @@ function EmpresasContent() {
                 name:empresa.name, category:empresa.sector, location:[empresa.bairro,empresa.city,empresa.province].filter(Boolean).join(", "),
                 href:`/empresa/${empresa.slug}`
               }} contactAction={<BotaoContactarEmpresa empresaId={empresa.id} visivel={idsContactaveis.has(empresa.id)} />} />)}
-            </div> : <EmptyState title={empresas.length ? "Nenhuma empresa encontrada com estes filtros." : "Ainda não há empresas disponíveis."} description="Altere os filtros ou volte a tentar mais tarde." action={(setor||provincia||nome) ? <button type="button" onClick={limpar} className="text-sm font-semibold text-orange-600 underline">Limpar filtros</button> : undefined} />}
+            </div> : <EmptyState title={empresas.length ? "Nenhuma empresa encontrada com estes filtros." : "Ainda não há empresas disponíveis."} description="Altere os filtros ou volte a tentar mais tarde." action={(setor||provincia||nome) ? <button type="button" onClick={limpar} className="text-sm font-semibold text-orange-700 dark:text-orange-300 underline">Limpar filtros</button> : undefined} />}
           </>
         )}
       </div>

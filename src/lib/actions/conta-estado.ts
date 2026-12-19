@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { getUser } from '@/lib/auth'
 import { createClient } from '@supabase/supabase-js'
+import { registarErro } from '@/lib/log-seguro'
 
 async function requireUser() {
   const user = await getUser()
@@ -73,7 +74,7 @@ export async function confirmarEliminacaoPropria(formData: FormData) {
   const supabase = await createSupabaseServerClient()
   const { data: manifest, error: manifestError } = await supabase.rpc('get_own_account_deletion_storage_manifest')
   if (manifestError) {
-    console.error('Erro ao obter ficheiros associados à conta:', manifestError)
+    registarErro('Erro ao obter ficheiros associados à conta:', manifestError)
     redirect('/conta/configuracoes?erro=storage')
   }
 
@@ -115,7 +116,7 @@ export async function confirmarEliminacaoPropria(formData: FormData) {
   // A RPC volta a verificar que não restam ficheiros antes da eliminação relacional transaccional.
   const { error } = await supabase.rpc('confirm_delete_own_account', { p_confirmation: confirmacao })
   if (error) {
-    console.error('Erro ao eliminar permanentemente a conta:', error)
+    registarErro('Erro ao eliminar permanentemente a conta:', error)
     redirect('/conta/configuracoes?erro=estado')
   }
 

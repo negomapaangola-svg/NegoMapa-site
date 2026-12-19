@@ -106,7 +106,7 @@ export default async function AdminVagasPage({
                   href={`/admin/vagas${e.value ? `?estado=${e.value}` : ''}`}
                   className={`inline-flex items-center px-4 py-2 text-sm font-medium rounded-[4px] transition-colors ${
                     estado === e.value
-                      ? 'bg-orange-500 text-white border-orange-500'
+                      ? 'bg-orange-700 text-white border-orange-500'
                       : 'bg-white dark:bg-neutral-800 text-ink dark:text-cream border border-card-border hover:bg-cream dark:hover:bg-navy-dark'
                   }`}
                 >

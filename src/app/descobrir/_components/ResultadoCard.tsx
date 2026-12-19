@@ -19,7 +19,7 @@ export function ResultadoCard({ item }: { item: ItemResultado }) {
   const imagem = (ehProduto && 'imagem' in item ? item.imagem : null) ?? IMAGENS.servicoPadrao;
 
   return (
-    <article className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-card-border bg-white/85 shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:shadow-md focus-within:ring-2 focus-within:ring-orange-500 dark:bg-neutral-800/85">
+    <article className="relative flex h-full flex-col overflow-hidden rounded-xl border border-card-border bg-white/85 shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:shadow-md focus-within:ring-2 focus-within:ring-orange-500 dark:bg-neutral-800/85">
       <div className="relative aspect-[4/3] w-full bg-neutral-100 dark:bg-neutral-700">
         <Image
           src={imagem}

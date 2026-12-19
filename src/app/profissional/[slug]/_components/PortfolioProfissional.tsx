@@ -71,7 +71,7 @@ export function PortfolioProfissional({ itens }: PortfolioProfissionalProps) {
                     href={item.url_projeto}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-3 inline-block text-sm font-medium text-orange-500 hover:underline"
+                    className="mt-3 inline-block text-sm font-medium text-orange-700 dark:text-orange-300 hover:underline"
                   >
                     Ver projeto
                   </a>

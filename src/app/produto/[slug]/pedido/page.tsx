@@ -25,8 +25,8 @@ export default async function FazerPedidoProdutoPage({ params, searchParams }: {
     return (
       <MainLayout>
         <section className="min-h-[60vh] bg-cream px-4 py-12 dark:bg-navy-dark">
-          <div className="mx-auto max-w-xl rounded-2xl border border-card-border bg-white p-6 dark:bg-neutral-800">
-            <p className="text-sm font-semibold text-orange-600">Pedido não iniciado</p>
+          <div className="mx-auto max-w-xl rounded-xl border border-card-border bg-white p-6 dark:bg-neutral-800">
+            <p className="text-sm font-semibold text-orange-700 dark:text-orange-300">Pedido não iniciado</p>
             <h1 className="mt-2 text-2xl font-bold text-ink dark:text-cream">{title}</h1>
             <p role="alert" className="mt-3 text-sm leading-6 text-neutral-600 dark:text-cream-text">{message}</p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
@@ -43,7 +43,7 @@ export default async function FazerPedidoProdutoPage({ params, searchParams }: {
   const preco = Number(produto.preco_promocional ?? produto.preco ?? 0)
   return <MainLayout><section className="min-h-screen bg-cream px-4 py-8 pb-28 dark:bg-navy-dark"><div className="mx-auto max-w-xl">
     <Link href={'/produto/'+slug} className="text-sm font-semibold text-orange-600">← Voltar</Link><h1 className="mt-4 text-3xl font-bold text-ink dark:text-cream">Confirmar pedido</h1>
-    <div className="mt-5 flex items-center gap-4 rounded-2xl bg-white p-4 dark:bg-neutral-800">{imagemAssinada?.signedUrl ? <Image src={imagemAssinada.signedUrl} alt={produto.titulo} width={96} height={96} className="h-24 w-24 shrink-0 rounded-xl object-cover"/> : <div className="grid h-24 w-24 shrink-0 place-items-center rounded-xl bg-neutral-100 text-3xl dark:bg-neutral-700" aria-hidden="true">🛍</div>}<div className="min-w-0"><p className="font-bold">{produto.titulo}</p><p className="text-sm text-neutral-500">{produto.empresa_nome}</p>{produto.permite_levantamento && <div className="mt-2 rounded-lg bg-neutral-50 p-3 text-sm dark:bg-neutral-900"><strong>Levantamento na loja</strong><p>{[produto.empresa_bairro,produto.municipio,produto.provincia].filter(Boolean).join(" · ") || "Endereço a confirmar com a loja"}</p><p>{produto.horario_atendimento || "Horário a confirmar com a loja"}</p></div>}<p className="mt-2 text-xl font-bold text-orange-600">{new Intl.NumberFormat('pt-AO').format(preco)} Kz</p></div></div>
+    <div className="mt-5 flex items-center gap-4 rounded-xl bg-white p-4 dark:bg-neutral-800">{imagemAssinada?.signedUrl ? <Image src={imagemAssinada.signedUrl} alt={produto.titulo} width={96} height={96} className="h-24 w-24 shrink-0 rounded-xl object-cover"/> : <div className="grid h-24 w-24 shrink-0 place-items-center rounded-xl bg-neutral-100 text-3xl dark:bg-neutral-700" aria-hidden="true">🛍</div>}<div className="min-w-0"><p className="font-bold">{produto.titulo}</p><p className="text-sm text-neutral-500">{produto.empresa_nome}</p>{produto.permite_levantamento && <div className="mt-2 rounded-lg bg-neutral-50 p-3 text-sm dark:bg-neutral-900"><strong>Levantamento na loja</strong><p>{[produto.empresa_bairro,produto.municipio,produto.provincia].filter(Boolean).join(" · ") || "Endereço a confirmar com a loja"}</p><p>{produto.horario_atendimento || "Horário a confirmar com a loja"}</p></div>}<p className="mt-2 text-xl font-bold text-orange-600">{new Intl.NumberFormat('pt-AO').format(preco)} Kz</p></div></div>
     {erro === 'stock' && <p role="alert" className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm font-medium text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">A quantidade escolhida já não está disponível em stock. Reduza a quantidade ou contacte a loja para confirmar a disponibilidade.</p>}
     <form action={criarPedidoProduto} className="mt-5 space-y-4">
       <input type="hidden" name="produto_id" value={produto.id}/>

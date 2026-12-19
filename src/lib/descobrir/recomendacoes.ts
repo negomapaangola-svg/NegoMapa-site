@@ -5,6 +5,7 @@ import { createSupabaseServerClient } from '@/lib/supabase-server';
 import { obterIdsProfissionaisPublicos } from '@/lib/actions/profissionais-publicos';
 import { obterDistanciasAproximadas } from '@/lib/actions/proximidade';
 import type { LocalizacaoAdministrativa } from '@/lib/localizacao/ordenar-resultados';
+import { registarErro } from '@/lib/log-seguro'
 
 export type RecomendacaoDescobrir = {
   id: string;
@@ -193,7 +194,7 @@ export async function obterRecomendacoesDescobrir(
       .slice(0, LIMITE_RECOMENDACOES)
       .map(({ categoria_id: _categoriaId, publicado_em: _publicadoEm, ...item }) => item);
   } catch (error) {
-    console.error('Erro ao preparar recomendações de Descobrir:', error);
+    registarErro('Erro ao preparar recomendações de Descobrir:', error)
     return [];
   }
 }

@@ -56,6 +56,7 @@ function EmpresaContent() {
 
   React.useEffect(() => {
     let activo = true
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reinício intencional do estado ao mudar de página ou de pesquisa
     setCarregando(true)
     setEmpresa(null)
     setAba("")
@@ -84,6 +85,7 @@ function EmpresaContent() {
   React.useEffect(() => {
     if (!empresa) return
     let activo = true
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reinício intencional do estado ao mudar de página ou de pesquisa
     setAvaliacoesCarregando(true)
     Promise.all([
       getMediaAvaliacoes({ tipo: 'empresa', id: empresa.id }),
@@ -117,7 +119,7 @@ function EmpresaContent() {
   }, [empresa, userId])
 
   if (carregando) return <MainLayout><div role="status" className="flex min-h-[50vh] items-center justify-center p-4">Carregando empresa...</div></MainLayout>
-  if (!empresa) return <MainLayout><div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 p-8 text-center"><p role={erroCarregamento ? "alert" : "status"}>{erroCarregamento ? "Não foi possível carregar este perfil." : "Empresa não encontrada"}</p>{erroCarregamento && <button type="button" onClick={() => window.location.reload()} className="min-h-11 rounded-xl bg-orange-600 px-5 text-white">Tentar novamente</button>}<Link href="/empresas" className="inline-flex min-h-11 items-center text-orange-600">Voltar às empresas</Link></div></MainLayout>
+  if (!empresa) return <MainLayout><div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 p-8 text-center"><p role={erroCarregamento ? "alert" : "status"}>{erroCarregamento ? "Não foi possível carregar este perfil." : "Empresa não encontrada"}</p>{erroCarregamento && <button type="button" onClick={() => window.location.reload()} className="min-h-11 rounded-xl bg-orange-700 px-5 text-white">Tentar novamente</button>}<Link href="/empresas" className="inline-flex min-h-11 items-center text-orange-700 dark:text-orange-300">Voltar às empresas</Link></div></MainLayout>
 
   const alvo = { tipo: 'empresa' as const, id: empresa.id }
   const alvoDenuncia: AlvoDenuncia = alvo
@@ -141,7 +143,7 @@ function EmpresaContent() {
       <Link href="/empresas" className="inline-flex min-h-11 items-center text-sm text-neutral-600 hover:text-orange-600 dark:text-cream-text">← Voltar a empresas</Link>
       <Card variant="muted" padding="md">
         <CardContent className="flex min-w-0 items-start gap-3 sm:gap-5">
-          {logoSrc ? <img src={logoSrc} alt={`Logótipo de ${empresa.name}`} className="h-16 w-16 shrink-0 rounded-2xl border border-card-border bg-white object-contain p-1 sm:h-20 sm:w-20" /> : <div aria-hidden="true" className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-neutral-100 text-2xl text-neutral-600 dark:bg-neutral-800 dark:text-cream sm:h-20 sm:w-20">{empresa.name?.charAt(0)?.toUpperCase() || "E"}</div>}
+          {logoSrc ? <img src={logoSrc} alt={`Logótipo de ${empresa.name}`} className="h-16 w-16 shrink-0 rounded-xl border border-card-border bg-white object-contain p-1 sm:h-20 sm:w-20" /> : <div aria-hidden="true" className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-neutral-100 text-2xl text-neutral-600 dark:bg-neutral-800 dark:text-cream sm:h-20 sm:w-20">{empresa.name?.charAt(0)?.toUpperCase() || "E"}</div>}
           <div className="min-w-0 flex-1 space-y-2 break-words">
             <h1 className="text-xl font-bold tracking-tight sm:text-3xl">{empresa.name}</h1>
             <div className="flex flex-wrap items-center gap-2 text-sm text-neutral-600 dark:text-cream-text">{empresa.sector && <Badge variant="neutral">{empresa.sector}</Badge>}{localizacao && <span>{localizacao}</span>}</div>
@@ -153,7 +155,7 @@ function EmpresaContent() {
         <div className="w-full [&_button]:min-h-11 [&_button]:w-full [&_a]:min-h-11 [&_a]:w-full"><BotaoContactarEmpresa empresaId={empresa.id} visivel={podeContactar} className="w-full [&>button]:w-full" /></div>
         {empresa.whatsapp && <div className="w-full [&_a]:min-h-11 [&_a]:w-full [&_a]:justify-center [&_button]:w-full"><ProfissionalWhatsApp whatsapp={empresa.whatsapp} tipoEntidade="empresa" /></div>}
       </section>}
-      {(endereco || empresa.horario_atendimento) && <section aria-label="Informações rápidas" className="grid min-w-0 gap-4 rounded-2xl border border-card-border p-4 sm:grid-cols-2">
+      {(endereco || empresa.horario_atendimento) && <section aria-label="Informações rápidas" className="grid min-w-0 gap-4 rounded-xl border border-card-border p-4 sm:grid-cols-2">
         {endereco && <div className="min-w-0"><h2 className="text-sm font-semibold">Endereço</h2><p className="mt-1 break-words text-sm text-neutral-600 dark:text-cream-text">{endereco}</p></div>}
         {empresa.horario_atendimento && <div className="min-w-0"><h2 className="text-sm font-semibold">Horário de atendimento</h2><p className="mt-1 whitespace-pre-wrap break-words text-sm text-neutral-600 dark:text-cream-text">{empresa.horario_atendimento}</p></div>}
       </section>}
@@ -174,7 +176,7 @@ function EmpresaContent() {
           {item.id === "avaliacoes" && <div className="space-y-5">{avaliacoesCarregando ? <p role="status" className="py-4 text-center">Carregando avaliações...</p> : <AvaliacoesProfissional avaliacoes={avaliacoes} resumo={media} tipoEntidade="empresa" />}{userId && <ReviewForm alvo={alvo} userId={userId} />}</div>}
         </div>)}
       </section>}
-      {(endereco || empresa.referencia_localizacao) && <section aria-labelledby="empresa-localizacao" className="space-y-2 rounded-2xl border border-card-border p-4"><h2 id="empresa-localizacao" className="text-lg font-semibold">Localização</h2>{endereco && <p className="break-words text-sm text-neutral-600 dark:text-cream-text">{endereco}</p>}{empresa.referencia_localizacao && <p className="break-words text-sm text-neutral-600 dark:text-cream-text">Referência: {empresa.referencia_localizacao}</p>}</section>}
+      {(endereco || empresa.referencia_localizacao) && <section aria-labelledby="empresa-localizacao" className="space-y-2 rounded-xl border border-card-border p-4"><h2 id="empresa-localizacao" className="text-lg font-semibold">Localização</h2>{endereco && <p className="break-words text-sm text-neutral-600 dark:text-cream-text">{endereco}</p>}{empresa.referencia_localizacao && <p className="break-words text-sm text-neutral-600 dark:text-cream-text">Referência: {empresa.referencia_localizacao}</p>}</section>}
       <section className="space-y-3 border-t border-card-border pt-4"><SectionHeader title="Segurança" />{userId ? <ReportForm alvo={alvoDenuncia} userId={userId} triggerLabel="Denunciar esta empresa" /> : <EmptyState title="Denúncia indisponível" description="Crie uma conta para denunciar informações desta empresa." />}</section>
     </div>
   </MainLayout>

@@ -92,12 +92,12 @@ export default async function AdminContentPage({
 
           <nav className="mb-5 flex flex-wrap gap-2">
             {TABS.map((tab) => (
-              <Link key={tab.value} href={`/admin/conteudos?tipo=${tab.value}`} className={`rounded-md px-3 py-2 text-sm font-medium ${type === tab.value ? 'bg-orange-600 text-white' : 'bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200'}`}>
+              <Link key={tab.value} href={`/admin/conteudos?tipo=${tab.value}`} className={`rounded-lg px-3 py-2 text-sm font-medium ${type === tab.value ? 'bg-orange-700 text-white' : 'bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200'}`}>
                 {tab.label}
               </Link>
             ))}
-            <Link href="/admin/servicos" className="rounded-md px-3 py-2 text-sm font-medium text-neutral-700 dark:text-neutral-200">Serviços</Link>
-            <Link href="/admin/vagas" className="rounded-md px-3 py-2 text-sm font-medium text-neutral-700 dark:text-neutral-200">Vagas</Link>
+            <Link href="/admin/servicos" className="rounded-lg px-3 py-2 text-sm font-medium text-neutral-700 dark:text-neutral-200">Serviços</Link>
+            <Link href="/admin/vagas" className="rounded-lg px-3 py-2 text-sm font-medium text-neutral-700 dark:text-neutral-200">Vagas</Link>
           </nav>
 
           {error ? (

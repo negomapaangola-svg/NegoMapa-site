@@ -85,7 +85,7 @@ export function AutenticacaoAdmin({ temFator }: Props) {
 
   return (
     <div className="min-h-[70vh] bg-slate-50 px-4 py-10 text-slate-900 dark:bg-slate-950 dark:text-slate-100 sm:px-6">
-      <div className="mx-auto max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div className="mx-auto max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <h1 className="text-xl font-semibold">Verificação em dois passos</h1>
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
           A área de administração exige um código de uma aplicação de autenticação (Google Authenticator, Microsoft Authenticator ou similar).
@@ -110,7 +110,7 @@ export function AutenticacaoAdmin({ temFator }: Props) {
             {segredo && (
               <p className="text-sm">
                 Se não conseguir ler o QR, introduza manualmente esta chave:{' '}
-                <code className="break-all rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs dark:bg-slate-800">{segredo}</code>
+                <code className="break-all rounded-lg bg-slate-100 px-1.5 py-0.5 font-mono text-xs dark:bg-slate-800">{segredo}</code>
               </p>
             )}
             <p className="text-sm">2. Introduza o código de 6 dígitos que a aplicação mostra.</p>

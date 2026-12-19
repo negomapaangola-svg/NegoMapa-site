@@ -3,6 +3,7 @@
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { revalidatePath } from 'next/cache'
 import { getUser, isAdmin } from '@/lib/auth'
+import { registarErro } from '@/lib/log-seguro'
 
 export type AlvoAvaliacao = {
   tipo: 'profissional' | 'empresa' | 'servico' | 'vaga'
@@ -253,7 +254,7 @@ export async function atualizarAvaliacao(input: AvaliacaoUpdateInput): Promise<A
     .eq('user_id', user.id)
 
   if (error) {
-    console.error('Erro ao actualizar avaliação:', error)
+    registarErro('Erro ao actualizar avaliação:', error)
     return { success: false, error: 'Erro ao actualizar avaliação. Tente novamente.' }
   }
 
@@ -302,7 +303,7 @@ export async function removerAvaliacao(avaliacaoId: string): Promise<ActionResul
     .eq('user_id', user.id)
 
   if (error) {
-    console.error('Erro ao remover avaliação:', error)
+    registarErro('Erro ao remover avaliação:', error)
     return { success: false, error: 'Erro ao remover avaliação. Tente novamente.' }
   }
 
@@ -340,7 +341,7 @@ export async function getAvaliacoesPorAlvo(alvo: AlvoAvaliacao): Promise<Avaliac
     .order('created_at', { ascending: false })
 
   if (error) {
-    console.error('Erro ao buscar avaliações:', error)
+    registarErro('Erro ao buscar avaliações:', error)
     return []
   }
 
@@ -358,7 +359,7 @@ export async function getMediaAvaliacoes(alvo: AlvoAvaliacao): Promise<MediaAval
     .eq(column, alvo.id)
 
   if (error) {
-    console.error('Erro ao buscar média de avaliações:', error)
+    registarErro('Erro ao buscar média de avaliações:', error)
     return { media: 0, total: 0 }
   }
 

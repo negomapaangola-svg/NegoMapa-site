@@ -35,7 +35,7 @@ const variants = {
     dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700 dark:border-neutral-700
   `,
   outline: `
-    bg-white text-orange-600
+    bg-white text-orange-700 dark:text-orange-300
     border border-orange-500
     hover:bg-orange-50
     dark:bg-transparent dark:text-orange-300 dark:border-orange-400 dark:hover:bg-orange-950/40
