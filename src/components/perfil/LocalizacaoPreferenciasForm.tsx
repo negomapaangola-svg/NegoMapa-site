@@ -21,11 +21,12 @@ type Props = {
   consentimentoActualizadoEm: string | null
   categorias: Categoria[]
   preferenciasIniciais: string[]
+  mostrarPreferencias?: boolean
 }
 
 export function LocalizacaoPreferenciasForm({
   provinciaInicial, municipioInicial, bairroInicial, latitudeInicial = null, longitudeInicial = null, consentimento,
-  consentimentoActualizadoEm, categorias, preferenciasIniciais,
+  consentimentoActualizadoEm, categorias, preferenciasIniciais, mostrarPreferencias = true,
 }: Props) {
   const [provincia, setProvincia] = useState(provinciaInicial)
   const [municipio, setMunicipio] = useState(municipioInicial)
@@ -130,7 +131,7 @@ export function LocalizacaoPreferenciasForm({
           </div>
         </form>
       </section>
-      <section className="border-t border-card-border pt-6" aria-labelledby="preferencias-cliente-titulo">
+      {mostrarPreferencias && <section className="border-t border-card-border pt-6" aria-labelledby="preferencias-cliente-titulo">
         <h3 id="preferencias-cliente-titulo" className="font-semibold text-ink dark:text-cream">Preferências de categorias</h3>
         <p className="mt-1 text-sm text-neutral-600 dark:text-cream-text">Escolha as áreas de interesse. As suas selecções são privadas e não alteram as preferências de notificações.</p>
         <form onSubmit={guardarCategorias} className="mt-4 space-y-4">
@@ -163,7 +164,7 @@ export function LocalizacaoPreferenciasForm({
           {mensagemPreferencias && <p role="status" className={okPreferencias ? 'text-sm text-green-700 dark:text-green-300' : 'text-sm text-red-700 dark:text-red-300'}>{mensagemPreferencias}</p>}
           <Button type="submit" loading={pendentePreferencias} disabled={pendentePreferencias}>Guardar preferências</Button>
         </form>
-      </section>
+      </section>}
     </div>
   )
 }
