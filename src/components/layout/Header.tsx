@@ -11,7 +11,7 @@ import { PesquisaGlobal } from './PesquisaGlobal';
 import { useTemaEscuro } from '@/hooks/useTemaEscuro';
 import { obterContextoNavegacao } from '@/lib/actions/permissoes';
 import { createBrowserSupabaseClient } from '@/lib/supabase-browser';
-import { ITENS_NAVEGACAO } from '@/lib/navegacao';
+import { ITENS_NAVEGACAO, podeVerItem } from '@/lib/navegacao';
 
 type Contexto = Awaited<ReturnType<typeof obterContextoNavegacao>>
 
@@ -54,6 +54,8 @@ export const Header = forwardRef<HTMLElement, { className?: string; hideGlobalSe
 
     const estaActivo = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
     const linksCabecalho = ['inicio','descobrir','servicos','profissionais','empresas','produtos','vagas'].map((id) => ITENS_NAVEGACAO.find((item) => item.id === id)!).filter(Boolean)
+    const itemMinhaConta = ITENS_NAVEGACAO.find((item) => item.id === 'minha-conta')
+    if (itemMinhaConta && contexto && podeVerItem(itemMinhaConta, contexto)) linksCabecalho.push(itemMinhaConta)
     const publicar = contexto?.administrador || contexto?.accountType === 'cliente' ? null : contexto && contexto.accountType === 'profissional' && contexto.profissional && contexto.estadoProfissional === 'aprovado'
       ? { href:'/cadastrar-servico', label:'Publicar serviço' }
       : contexto?.accountType === 'empresa' && contexto.empresa && contexto.empresaAprovada ? { href:'/empresa/painel/vagas/nova', label:'Publicar vaga' } : null
