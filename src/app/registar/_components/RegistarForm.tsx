@@ -12,6 +12,7 @@ import { TurnstileWidget, TURNSTILE_ATIVO } from "@/components/auth/TurnstileWid
 type Props = {
   /** Destino interno já validado no servidor (redirectSeguro). */
   destino: string
+  tipoInicial: 'cliente' | 'profissional' | 'empresa'
 }
 
 const PALAVRA_PASSE_MINIMA = SENHA_MINIMA
@@ -97,8 +98,9 @@ function CampoSenha({
   )
 }
 
-export function RegistarForm({ destino }: Props) {
+export function RegistarForm({ destino, tipoInicial }: Props) {
   const router = useRouter()
+  const [tipo, setTipo] = React.useState<Props['tipoInicial']>(tipoInicial)
   const [email, setEmail] = React.useState("")
   const [palavraPasse, setPalavraPasse] = React.useState("")
   const [confirmacao, setConfirmacao] = React.useState("")
@@ -137,7 +139,7 @@ export function RegistarForm({ destino }: Props) {
       email: emailLimpo,
       password: palavraPasse,
       options: {
-        emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent('/escolher-tipo')}`,
+        emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent('/escolher-tipo?tipo=' + tipo)}`,
         captchaToken: captchaToken ?? undefined,
       },
     })
@@ -155,7 +157,7 @@ export function RegistarForm({ destino }: Props) {
     }
     // Confirmação de email desativada: a sessão já existe.
     if (data.session) {
-      router.replace('/escolher-tipo')
+      router.replace('/escolher-tipo?tipo=' + tipo)
       router.refresh()
       return
     }
@@ -172,7 +174,7 @@ export function RegistarForm({ destino }: Props) {
         </p>
         <ol className="list-decimal pl-5 space-y-2 text-neutral-600 dark:text-cream-text">
           <li>Abra o email e clique no link de confirmação.</li>
-          <li>Será levado de volta à NegóMapa para escolher o tipo de conta.</li>
+          <li>Será levado de volta à NegóMapa para continuar o registo como {tipo === 'cliente' ? 'cliente' : tipo === 'profissional' ? 'profissional' : 'empresa'}.</li>
         </ol>
         <p className="text-sm text-neutral-500 dark:text-cream-text/70">Não recebeu o email? Verifique a pasta de spam.</p>
       </div>
@@ -181,9 +183,10 @@ export function RegistarForm({ destino }: Props) {
 
   return (
     <div className="w-full max-w-2xl bg-white rounded-[4px] p-6 sm:p-10 shadow dark:bg-neutral-800 border border-card-border">
+      <div className="mb-6 flex justify-center"><img src="/identidade/logo-negomapa-fundo-claro.svg" alt="NegóMapa" width="280" height="60" className="h-auto w-56 dark:hidden" /><img src="/identidade/logo-negomapa-fundo-escuro.svg" alt="NegóMapa" width="280" height="60" className="hidden h-auto w-56 dark:block" /></div>
       <h1 className="text-2xl sm:text-3xl font-bold text-center mb-2 text-ink dark:text-cream">Criar conta</h1>
       <p className="text-center text-neutral-600 dark:text-cream-text mb-6">
-        Crie a sua conta e escolha se pretende usar a NegóMapa como cliente, profissional ou empresa.
+        A escolha do tipo é feita agora. Profissionais e empresas ficam sujeitos a aprovação administrativa.
       </p>
 
       {erro && (
@@ -193,6 +196,14 @@ export function RegistarForm({ destino }: Props) {
       )}
 
       <form onSubmit={submeter} className="space-y-4">
+        <div>
+          <label htmlFor="registar-tipo" className="block text-sm font-medium text-ink dark:text-cream mb-2">Quero criar uma conta como</label>
+          <select id="registar-tipo" value={tipo} onChange={(e) => setTipo(e.target.value as Props['tipoInicial'])} disabled={a_submeter} className={campo}>
+            <option value="cliente">Cliente — acesso imediato</option>
+            <option value="profissional">Profissional — sujeito a aprovação</option>
+            <option value="empresa">Empresa — sujeita a aprovação</option>
+          </select>
+        </div>
         <div>
           <label htmlFor="registar-email" className="block text-sm font-medium text-ink dark:text-cream mb-2">Email</label>
           <input
@@ -233,7 +244,7 @@ export function RegistarForm({ destino }: Props) {
 
         <TurnstileWidget onToken={setCaptchaToken} resetSignal={captchaReset} />
 
-        <Button type="submit" className="w-full" disabled={a_submeter}>
+        <Button type="submit" className="w-full" loading={a_submeter} disabled={a_submeter}>
           {a_submeter ? "A criar conta…" : "Criar conta"}
         </Button>
       </form>

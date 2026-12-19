@@ -2,8 +2,9 @@ name: Guardião de migrações
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
-    branches: [main]
+    branches: [main, fix/negomapa-contas-pedidos-interface]
 
 permissions:
   contents: read

@@ -157,6 +157,7 @@ function LoginForm() {
 
   return (
     <div className="w-full max-w-2xl bg-white rounded-[4px] p-6 sm:p-10 shadow dark:bg-neutral-800 border border-card-border">
+      <div className="mb-6 flex justify-center"><img src="/identidade/logo-negomapa-fundo-claro.svg" alt="NegóMapa" width="280" height="60" className="h-auto w-56 dark:hidden" /><img src="/identidade/logo-negomapa-fundo-escuro.svg" alt="NegóMapa" width="280" height="60" className="hidden h-auto w-56 dark:block" /></div>
       <h2 className="text-2xl sm:text-3xl font-bold text-center mb-2 text-ink dark:text-cream">
         Entrar
       </h2>
@@ -212,7 +213,7 @@ function LoginForm() {
 
         <TurnstileWidget onToken={setCaptchaToken} resetSignal={captchaReset} />
 
-        <Button type="submit" className="w-full" disabled={isLoading}>
+        <Button type="submit" className="w-full" loading={isLoading} disabled={isLoading}>
           {isLoading ? 'A entrar...' : 'Entrar'}
         </Button>
       </form>

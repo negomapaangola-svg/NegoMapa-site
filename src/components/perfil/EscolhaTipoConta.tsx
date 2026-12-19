@@ -14,9 +14,13 @@ export function EscolhaTipoConta({ tipo, sigla }: { tipo: Tipo; sigla: string })
   function escolher() {
     setErro('')
     start(async () => {
-      const resultado = await escolherTipoConta(tipo)
+      // Primeiro acesso: o papel base de cliente é criado internamente.
+      // A candidatura profissional/empresarial só é enviada pelo formulário próprio.
+      const resultado = await escolherTipoConta('cliente')
       if (resultado.ok) {
-        router.refresh()
+        if (tipo === 'profissional') router.push('/cadastrar-profissional')
+        else if (tipo === 'empresa') router.push('/cadastrar-empresa')
+        else router.refresh()
       } else {
         setErro(resultado.message)
       }

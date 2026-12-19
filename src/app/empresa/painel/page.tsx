@@ -72,6 +72,7 @@ export default async function EmpresaPainelPage({ searchParams }: { searchParams
           <nav className="mt-3 grid gap-1 sm:grid-cols-2" aria-label="Acções principais da empresa">
             <Link className={acaoSecundaria} href={'/empresa/painel/vagas' + queryEmpresa}>Gerir vagas <span aria-hidden="true" className="text-neutral-600 dark:text-neutral-400">→</span></Link>
             <Link className={acaoSecundaria} href={'/empresa/painel/conteudos' + queryEmpresa}>Gerir serviços e produtos <span aria-hidden="true" className="text-neutral-600 dark:text-neutral-400">→</span></Link>
+            <Link className={acaoSecundaria} href={'/empresa/painel/pedidos?empresa=' + encodeURIComponent(company.id)}>Gerir pedidos de produtos <span aria-hidden="true" className="text-neutral-600 dark:text-neutral-400">→</span></Link>
             <Link className={acaoSecundaria} href={'/empresa/painel/candidaturas' + queryEmpresa}>Ver candidaturas <span aria-hidden="true" className="text-neutral-600 dark:text-neutral-400">→</span></Link>
             <Link className={acaoSecundaria} href={'/empresa/painel/mensagens' + queryEmpresa}>Mensagens <span aria-hidden="true" className="text-neutral-600 dark:text-neutral-400">→</span></Link>
             <Link className={acaoSecundaria} href="/perfil">Perfil e dados da conta <span aria-hidden="true" className="text-neutral-600 dark:text-neutral-400">→</span></Link>

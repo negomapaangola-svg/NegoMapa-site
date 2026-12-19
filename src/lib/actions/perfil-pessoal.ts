@@ -154,7 +154,7 @@ export async function guardarPreferenciasCliente(categoriaIds: unknown) {
   } catch (e) { return { ok: false, message: e instanceof Error ? e.message : 'Erro ao guardar as preferências.' }; }
 }
 
-export async function escolherTipoConta(tipo: unknown) {
+export async function escolherTipoConta(tipo: unknown): Promise<{ ok: boolean; message: string }> {
   try {
     if (tipo !== 'cliente' && tipo !== 'profissional' && tipo !== 'empresa') {
       return { ok: false, message: 'Tipo de conta inválido.' }
@@ -171,14 +171,18 @@ export async function escolherTipoConta(tipo: unknown) {
         .eq('id', user.id)
         .maybeSingle()
 
-      if (perfilError || !perfil) {
+      if (perfilError) {
         return { ok: false, message: 'Não foi possível verificar a sua conta.' }
       }
-      if (perfil.account_type !== 'cliente') {
+      if (!perfil || perfil.account_type !== 'cliente') {
+        return { ok: false, message: 'Conclua primeiro a escolha inicial da conta de cliente.' }
+      }
+      const perfilActual = perfil
+      if (perfilActual.account_type !== 'cliente') {
         return { ok: false, message: 'Apenas contas de cliente podem pedir mudança de tipo.' }
       }
 
-      const nome = typeof perfil.nome === 'string' ? perfil.nome.trim() : ''
+      const nome = typeof perfilActual.nome === 'string' ? perfilActual.nome.trim() : ''
       const nomePedido = nome.length >= 2 ? nome : (user.email?.split('@')[0] ?? '')
       if (nomePedido.length < 2 || nomePedido.length > 160) {
         return { ok: false, message: 'Actualize primeiro o seu nome no perfil para pedir a mudança.' }

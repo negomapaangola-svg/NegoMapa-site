@@ -606,14 +606,14 @@ export async function alterarPalavraPasse(form: FormData): Promise<void> {
   const atual = field(form, 'current_password')
   const password = field(form, 'password')
   const confirmation = field(form, 'confirmation')
-  if (!atual || password.length < SENHA_MINIMA || password.length > SENHA_MAXIMA || password !== confirmation) redirect('/conta/configuracoes?erro=password')
+  if (!atual || password.length < SENHA_MINIMA || password.length > SENHA_MAXIMA || password !== confirmation) redirect('/conta/configuracoes/palavra-passe?erro=password')
   // Reautenticação: a palavra-passe actual tem de estar correcta antes de a alterar.
-  if (!user.email) redirect('/conta/configuracoes?erro=password')
+  if (!user.email) redirect('/conta/configuracoes/palavra-passe?erro=password')
   const { error: erroAtual } = await supabase.auth.signInWithPassword({ email: user.email, password: atual })
-  if (erroAtual) redirect('/conta/configuracoes?erro=password')
+  if (erroAtual) redirect('/conta/configuracoes/palavra-passe?erro=password')
   const { error } = await supabase.auth.updateUser({ password })
-  if (error) redirect('/conta/configuracoes?erro=password')
-  redirect('/conta/configuracoes?password=1')
+  if (error) redirect('/conta/configuracoes/palavra-passe?erro=password')
+  redirect('/conta/configuracoes/palavra-passe?password=1')
 }
 
 export async function terminarTodasSessoes(): Promise<void> {

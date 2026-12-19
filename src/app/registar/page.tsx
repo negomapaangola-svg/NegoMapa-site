@@ -13,9 +13,10 @@ export const metadata: Metadata = {
 export default async function RegistarPage({
   searchParams,
 }: {
-  searchParams: Promise<{ redirectTo?: string }>
+  searchParams: Promise<{ redirectTo?: string; tipo?: string }>
 }) {
-  const { redirectTo } = await searchParams
+  const { redirectTo, tipo } = await searchParams
+  const tipoInicial = tipo === 'profissional' || tipo === 'empresa' ? tipo : 'cliente'
   const destino = redirectSeguro(redirectTo)
 
   // Quem já tem sessão não precisa de criar outra conta.
@@ -28,7 +29,7 @@ export default async function RegistarPage({
     <MainLayout>
       <section className="py-12 lg:py-16 bg-cream dark:bg-navy-dark">
         <div className="mx-auto w-full max-w-2xl px-4 sm:px-6 lg:px-8">
-          <RegistarForm destino={destino} />
+          <RegistarForm destino={destino} tipoInicial={tipoInicial} />
         </div>
       </section>
     </MainLayout>

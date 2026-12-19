@@ -53,6 +53,7 @@ export function AuthUserMenu({ variante = 'cabecalho', onNavigate }: { variante?
 
   if (!contexto) return null
   const lista = variante === 'lista'
+  if (!lista && pathname.startsWith('/conta')) return null
   const classeLink = lista
     ? 'flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-navy hover:bg-cream hover:text-orange-600 dark:text-cream dark:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500'
     : 'inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium text-navy hover:text-orange-600 dark:text-cream dark:hover:text-orange-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500'
@@ -70,6 +71,7 @@ export function AuthUserMenu({ variante = 'cabecalho', onNavigate }: { variante?
           {!contexto.administrador && <Link href="/configuracoes" onClick={() => setAberto(false)} className="block rounded-lg px-3 py-2 text-sm font-medium hover:bg-cream dark:hover:bg-white/10">Configurações</Link>}
           {contexto.accountType === 'profissional' && contexto.profissional && <Link role="menuitem" href="/profissional/painel" onClick={() => setAberto(false)} className="block rounded-lg px-3 py-2.5 text-sm hover:bg-cream dark:hover:bg-white/10">Painel profissional</Link>}
           {contexto.accountType === 'empresa' && contexto.empresa && <Link role="menuitem" href="/empresa/painel" onClick={() => setAberto(false)} className="block rounded-lg px-3 py-2.5 text-sm hover:bg-cream dark:hover:bg-white/10">Painel empresarial</Link>}
+          {contexto.accountType === 'empresa' && contexto.empresa && <Link role="menuitem" href="/empresa/painel/pedidos" onClick={() => setAberto(false)} className="block rounded-lg px-3 py-2.5 text-sm hover:bg-cream dark:hover:bg-white/10">Gerir pedidos</Link>}
           {!contexto.administrador && <Link role="menuitem" href="/mensagens" onClick={() => setAberto(false)} className="block rounded-lg px-3 py-2.5 text-sm hover:bg-cream dark:hover:bg-white/10">Mensagens</Link>}
           {!contexto.administrador && <Link role="menuitem" href="/notificacoes" onClick={() => setAberto(false)} className="block rounded-lg px-3 py-2.5 text-sm hover:bg-cream dark:hover:bg-white/10">Notificações</Link>}
           {contexto.administrador && <Link role="menuitem" href="/admin" onClick={() => setAberto(false)} className="block rounded-lg px-3 py-2.5 text-sm hover:bg-cream dark:hover:bg-white/10">Administração</Link>}

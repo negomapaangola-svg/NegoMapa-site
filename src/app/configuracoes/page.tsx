@@ -12,41 +12,9 @@ export const metadata: Metadata = {
 }
 
 const itens = [
-  {
-    id: 'notificacoes',
-    titulo: 'Notificações',
-    descricao: 'Consulte os avisos recebidos na sua conta.',
-    href: '/notificacoes',
-    acao: 'Ver notificações',
-  },
-  {
-    id: 'preferencias',
-    titulo: 'Preferências de notificação',
-    descricao: 'Escolha os canais disponíveis para receber avisos.',
-    href: '/preferencias-notificacoes',
-    acao: 'Gerir preferências',
-  },
-  {
-    id: 'localizacao',
-    titulo: 'Localização e interesses',
-    descricao: 'Actualize a localização privada e as categorias de interesse no seu perfil.',
-    href: '/configuracoes/localizacao',
-    acao: 'Gerir localização',
-  },
-  {
-    id: 'privacidade',
-    titulo: 'Privacidade',
-    descricao: 'Consulte a política de privacidade e saiba como os dados são tratados.',
-    href: '/privacidade',
-    acao: 'Consultar política',
-  },
-  {
-    id: 'conta-seguranca',
-    titulo: 'Conta e segurança',
-    descricao: 'Consulte as informações de acesso, segurança e gestão da sua conta.',
-    href: '/configuracoes/conta-seguranca',
-    acao: 'Gerir conta',
-  },
+  { id: 'password', titulo: 'Palavra-passe', descricao: 'Altere a palavra-passe da sua conta.', href: '/conta/configuracoes/palavra-passe', acao: 'Alterar palavra-passe' },
+  { id: 'location', titulo: 'Localização', descricao: 'Consulte e actualize a localização associada ao seu perfil.', href: '/conta/configuracoes/localizacao', acao: 'Gerir localização' },
+  { id: 'delete', titulo: 'Eliminar conta', descricao: 'Consulte as consequências e inicie o processo de eliminação.', href: '/conta/configuracoes/eliminar-conta', acao: 'Gerir eliminação' },
 ]
 
 export default async function ConfiguracoesPage() {
@@ -65,7 +33,7 @@ export default async function ConfiguracoesPage() {
             </p>
             <h1 className="mt-2 text-3xl font-bold text-ink dark:text-cream">Configurações</h1>
             <p className="mt-2 text-sm text-neutral-600 dark:text-cream-text">
-              Gira as preferências da utilização da NegóMapa. Os dados do perfil público continuam separados desta área.
+              Escolha a área da conta que pretende gerir.
             </p>
           </header>
 

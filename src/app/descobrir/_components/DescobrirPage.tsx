@@ -6,8 +6,6 @@ import { FiltrosDescobrir, FiltrosProdutosLinha } from './FiltrosDescobrir';
 import Link from 'next/link';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PaginacaoDescobrir } from './PaginacaoDescobrir';
-import { RecomendacoesCliente } from './RecomendacoesCliente';
-import type { RecomendacaoDescobrir } from '@/lib/descobrir/recomendacoes';
 import { PageHeader, SearchBar, FilterChips, SettingsSheet, ResultsHeader, ProductCard, ServiceCard } from '@/components/ui/CatalogComponents';
 import { EditorialPageImage } from '@/components/ui/EditorialPageImage';
 
@@ -18,10 +16,9 @@ interface DescobrirPageProps {
   totalPaginas: number;
   servicos?: ResultadoDescobrir;
   produtos?: ResultadoProdutos;
-  recomendacoes: RecomendacaoDescobrir[];
 }
 
-export function DescobrirPage({ params, categorias, municipios, totalPaginas, servicos, produtos, recomendacoes }: DescobrirPageProps) {
+export function DescobrirPage({ params, categorias, municipios, totalPaginas, servicos, produtos }: DescobrirPageProps) {
   const ehProdutos = params.tipo === 'produtos';
   const resultados = ehProdutos ? produtos?.produtos ?? [] : servicos?.servicos ?? [];
   const total = ehProdutos ? produtos?.total ?? 0 : servicos?.total ?? 0;
@@ -42,7 +39,6 @@ export function DescobrirPage({ params, categorias, municipios, totalPaginas, se
         <div className="mt-5">
           <SearchBar action={`/descobrir?tipo=${params.tipo}`} defaultValue={params.q} placeholder="O que procura hoje?" />
         </div>
-        <RecomendacoesCliente itens={recomendacoes} />
         <SeparadoresTipo params={params} />
         <div className="mt-5 space-y-4">
           <FilterChips items={categoriasRapidas} value={params.categoria} />

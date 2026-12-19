@@ -2,11 +2,12 @@ name: Testes RLS por papel
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'supabase/**'
       - '.github/workflows/rls-testes.yml'
   push:
-    branches: [main]
+    branches: [main, fix/negomapa-contas-pedidos-interface]
     paths:
       - 'supabase/**'
   workflow_dispatch:
