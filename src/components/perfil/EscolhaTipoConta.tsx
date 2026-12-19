@@ -16,7 +16,9 @@ export function EscolhaTipoConta({ tipo, sigla }: { tipo: Tipo; sigla: string })
     start(async () => {
       const resultado = await escolherTipoConta(tipo)
       if (resultado.ok) {
-        router.refresh()
+        if (tipo === 'profissional') router.push('/cadastrar-profissional')
+        else if (tipo === 'empresa') router.push('/cadastrar-empresa')
+        else router.refresh()
       } else {
         setErro(resultado.message)
       }
