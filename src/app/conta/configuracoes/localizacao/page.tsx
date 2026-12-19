@@ -37,6 +37,7 @@ export default async function LocalizacaoContaPage() {
           consentimentoActualizadoEm={perfil.consentimento_actualizado_em ?? null}
           categorias={[]}
           preferenciasIniciais={[]}
+          mostrarPreferencias={false}
         />
       </div>
     ) : (
