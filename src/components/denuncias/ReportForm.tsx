@@ -30,16 +30,16 @@ export function ReportForm({ alvo, userId, className, triggerLabel = 'Denunciar'
   const [erro, setErro] = useState('')
   const [denunciaPendente, setDenunciaPendente] = useState<DenunciaWithDetails | null>(null)
 
+  const verificarDenunciaPendente = async () => {
+    const denuncia = await getDenunciaPendenteDoUsuario(alvo, userId!)
+    setDenunciaPendente(denuncia)
+  }
+
   useEffect(() => {
     if (userId) {
       verificarDenunciaPendente()
     }
   }, [userId, alvo])
-
-  const verificarDenunciaPendente = async () => {
-    const denuncia = await getDenunciaPendenteDoUsuario(alvo, userId!)
-    setDenunciaPendente(denuncia)
-  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
