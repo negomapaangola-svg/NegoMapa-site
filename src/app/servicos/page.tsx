@@ -122,6 +122,7 @@ async function getServices(params: {
       municipio,
       created_at,
       profissional_id,
+      company_id,
       categoria:categoria_id (id, nome, slug)
     `, { count: 'exact' })
     .eq('estado', 'aprovado')
