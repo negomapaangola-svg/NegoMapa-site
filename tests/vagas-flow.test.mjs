@@ -51,3 +51,18 @@ test('vaga encerrada não aceita novas candidaturas e duplicados são impedidos'
   assert.ok(migration.includes('encerrada_em IS NULL'))
   assert.ok(migration.includes('candidaturas_vaga_user_unica'))
 })
+
+test('migração protege transições no PostgreSQL sem expor a função de trigger', async () => {
+  const migration = await read('../supabase/migrations/20261220171038_candidaturas_transicoes_seguras.sql')
+  const rollback = await read('../supabase/rollback/20261220171038_candidaturas_transicoes_seguras.sql')
+  const sqlTest = await read('../supabase/tests/candidaturas_transicoes.sql')
+  const baseline = await read('../supabase/baseline/applied-migrations.txt')
+
+  assert.ok(migration.includes('SECURITY INVOKER'))
+  assert.ok(migration.includes('REVOKE ALL ON FUNCTION'))
+  assert.ok(migration.includes('candidaturas_validar_transicao_estado'))
+  assert.ok(migration.includes("OLD.estado = 'em_analise'"))
+  assert.ok(rollback.includes('DROP TRIGGER IF EXISTS'))
+  assert.ok(sqlTest.includes('WHEN check_violation'))
+  assert.ok(baseline.includes('20261220171038|candidaturas_transicoes_seguras'))
+})
