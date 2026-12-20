@@ -7,15 +7,23 @@ import { criarCandidatura } from '@/lib/actions/candidaturas'
 
 type Props = {
   vagaId: string
+  nomeInicial?: string
+  contactoInicial?: string
 }
 
 const campo =
   'w-full px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream'
 
-export function CandidaturaForm({ vagaId }: Props) {
+export function CandidaturaForm({ vagaId, nomeInicial = '', contactoInicial = '' }: Props) {
   const [pending, startTransition] = React.useTransition()
   const [feedback, setFeedback] = React.useState<{ tipo: 'sucesso' | 'erro'; texto: string } | null>(null)
   const formRef = React.useRef<HTMLFormElement>(null)
+  const feedbackRef = React.useRef<HTMLDivElement>(null)
+
+  // Leva o foco e o scroll à mensagem de resultado (Peak-End).
+  React.useEffect(() => {
+    if (feedback) feedbackRef.current?.focus()
+  }, [feedback])
 
   function submeter(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -30,7 +38,12 @@ export function CandidaturaForm({ vagaId }: Props) {
       const resultado = await criarCandidatura(vagaId, formData)
       if (resultado.success) {
         setFeedback({ tipo: 'sucesso', texto: 'Candidatura enviada. Pode acompanhá-la em As Minhas Candidaturas.' })
-        formRef.current?.reset()
+        // Mantém nome e contacto pré-preenchidos; limpa só a mensagem e o CV.
+        const form = formRef.current
+        if (form) {
+          form.querySelector<HTMLTextAreaElement>('#candidatura-mensagem')!.value = ''
+          form.querySelector<HTMLInputElement>('#candidatura-cv')!.value = ''
+        }
       } else {
         setFeedback({ tipo: 'erro', texto: resultado.error ?? 'Não foi possível enviar a candidatura.' })
       }
@@ -43,7 +56,7 @@ export function CandidaturaForm({ vagaId }: Props) {
         <label htmlFor="candidatura-nome" className="block text-sm font-medium text-ink dark:text-cream mb-1">
           Nome do candidato <span aria-hidden="true">*</span>
         </label>
-        <input id="candidatura-nome" name="nome_candidato" type="text" required minLength={3} maxLength={120} className={campo} />
+        <input id="candidatura-nome" name="nome_candidato" type="text" defaultValue={nomeInicial} autoComplete="name" required minLength={3} maxLength={120} className={campo} />
       </div>
 
       <div>
@@ -54,6 +67,7 @@ export function CandidaturaForm({ vagaId }: Props) {
           id="candidatura-contacto"
           name="contacto"
           type="text"
+          defaultValue={contactoInicial}
           required
           minLength={5}
           maxLength={120}
@@ -80,9 +94,9 @@ export function CandidaturaForm({ vagaId }: Props) {
       </div>
 
       {feedback && (
-        <div role={feedback.tipo === 'erro' ? 'alert' : 'status'} aria-live="polite" className={feedback.tipo === 'sucesso'
-          ? 'px-4 py-3 rounded-[4px] border border-green-300 bg-green-50 text-green-800 dark:bg-green-900/20 dark:text-green-300 dark:border-green-800'
-          : 'px-4 py-3 rounded-[4px] border border-red-300 bg-red-50 text-red-800 dark:bg-red-900/20 dark:text-red-300 dark:border-red-800'}>
+        <div ref={feedbackRef} tabIndex={-1} role={feedback.tipo === 'erro' ? 'alert' : 'status'} aria-live="polite" className={feedback.tipo === 'sucesso'
+          ? 'scroll-mt-24 px-4 py-3 rounded-[4px] border border-green-300 bg-green-50 text-green-800 dark:bg-green-900/20 dark:text-green-300 dark:border-green-800'
+          : 'scroll-mt-24 px-4 py-3 rounded-[4px] border border-red-300 bg-red-50 text-red-800 dark:bg-red-900/20 dark:text-red-300 dark:border-red-800'}>
           {feedback.texto}
           {feedback.tipo === 'sucesso' && (
             <>

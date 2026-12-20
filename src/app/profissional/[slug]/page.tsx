@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { BarraAcaoMovel } from '@/components/ui/BarraAcaoMovel';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -22,7 +23,7 @@ import { obterPerfilProfissionalDoUtilizador } from '@/lib/actions/profissional-
 import { getAvaliacoesPublicasPorProfissional, getMediaAvaliacoes } from '@/lib/actions/avaliacoes';
 import { verificarPodeContactar } from '@/lib/actions/conversas';
 import { EnviarMensagemButton } from './_components/EnviarMensagemButton';
-import { ProfissionalWhatsApp } from './_components/ProfissionalWhatsApp';
+import { ProfissionalWhatsApp, linkWhatsAppValido } from './_components/ProfissionalWhatsApp';
 import { AvaliacoesProfissional } from './_components/AvaliacoesProfissional';
 import { ReviewForm } from '@/components/avaliacoes/ReviewForm';
 import { PortfolioProfissional } from './_components/PortfolioProfissional';
@@ -341,6 +342,16 @@ export default async function ProfissionalPublicoPage({ params }: { params: Para
           </section>
         </div>
       </main>
+      {!eDono && (
+        <BarraAcaoMovel
+          acoes={[
+            ...(linkWhatsAppValido(dados.whatsapp)
+              ? [{ rotulo: 'WhatsApp', href: linkWhatsAppValido(dados.whatsapp) as string, variante: 'whatsapp' as const, externa: true }]
+              : []),
+            { rotulo: 'Ver serviços', href: '#servicos', variante: 'primaria' },
+          ]}
+        />
+      )}
     </MainLayout>
   );
 }
