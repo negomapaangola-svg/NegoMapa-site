@@ -83,7 +83,7 @@ export function PedidosCliente({ pedidos, prefill = null }: Props) {
             <span className="font-medium">{prefill.nome_profissional}</span>.
             <input type="hidden" name="servico_id" value={prefill.servico_id} />
             {prefill.profissional_id && <input type="hidden" name="profissional_id" value={prefill.profissional_id} />}
-            {prefill.empresa_id && <input type="hidden" name="empresa_id" value={prefill.empresa_id} />
+            {prefill.empresa_id && <input type="hidden" name="empresa_id" value={prefill.empresa_id} />}
           </div>
         ) : null}
 
