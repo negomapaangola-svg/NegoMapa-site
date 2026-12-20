@@ -36,7 +36,7 @@ export type ResultadoDescobrir = {
   limitado?: boolean;
 };
 
-type LinhaServico = Omit<ServicoDescobrir, 'avaliacao'> & { profissional_id: string };
+type LinhaServico = Omit<ServicoDescobrir, 'avaliacao'> & { profissional_id: string | null; company_id: string | null };
 type LinhaAvaliacao = { servico_id: string; nota: number };
 
 function validarAvaliacoes(data: unknown): LinhaAvaliacao[] {
@@ -81,15 +81,16 @@ export async function obterCategoriasDescobrir(): Promise<CategoriaDescobrir[]> 
 }
 
 export async function obterMunicipiosDescobrir(provincia: string): Promise<string[]> {
-  const idsProfissionais = await obterIdsProfissionaisPublicos();
-  if (idsProfissionais.length === 0) return [];
+  const [idsProfissionais, empresas] = await Promise.all([obterIdsProfissionaisPublicos(), createSupabaseServerClient().then((client) => client.from('empresas_publicas').select('id'))]);
+  const idsEmpresas = (empresas.data ?? []).map((empresa) => empresa.id);
+  if (idsProfissionais.length === 0 && idsEmpresas.length === 0) return [];
 
   const supabase = await createSupabaseServerClient();
   let query = supabase
     .from('servicos')
     .select('municipio')
     .eq('estado', 'aprovado')
-    .in('profissional_id', idsProfissionais)
+    .or([...(idsProfissionais.length ? ['profissional_id.in.(' + idsProfissionais.join(',') + ')'] : []), ...(idsEmpresas.length ? ['company_id.in.(' + idsEmpresas.join(',') + ')'] : [])].join(','))
     .not('municipio', 'is', null);
 
   if (provincia) query = query.eq('provincia', provincia);
@@ -105,29 +106,34 @@ export async function obterMunicipiosDescobrir(provincia: string): Promise<strin
 
 export async function buscarServicosDescobrir(params: ParamsDescobrir, localizacao: LocalizacaoAdministrativa = null): Promise<ResultadoDescobrir> {
   const vazio: ResultadoDescobrir = { servicos: [], total: 0 };
-  const [idsProfissionais, categorias] = await Promise.all([
+  const supabase = await createSupabaseServerClient();
+  const [idsProfissionais, empresasPublicas, categorias] = await Promise.all([
     obterIdsProfissionaisPublicos(),
+    supabase.from('empresas_publicas').select('id,name,slug,whatsapp'),
     obterCategoriasDescobrir(),
   ]);
-  if (idsProfissionais.length === 0 || categorias.length === 0) return vazio;
+  const empresas = empresasPublicas.data ?? [];
+  const idsEmpresas = empresas.map((empresa) => empresa.id);
+  if ((idsProfissionais.length === 0 && idsEmpresas.length === 0) || categorias.length === 0) return vazio;
 
   const categoria = params.categoria ? categorias.find((item) => item.slug === params.categoria) : undefined;
   if (params.categoria && !categoria) return vazio;
 
-  const supabase = await createSupabaseServerClient();
   const termo = params.q.replace(/[,()*"\\%_]/g, ' ').trim().slice(0, 100);
   let query = supabase
     .from('servicos')
-    .select('id, slug, titulo, descricao, preco, preco_tipo, provincia, municipio, profissional_id', { count: 'exact' })
+    .select('id, slug, titulo, descricao, preco, preco_tipo, provincia, municipio, profissional_id, company_id', { count: 'exact' })
     .eq('estado', 'aprovado')
-    .in('profissional_id', idsProfissionais)
+    .or([...(idsProfissionais.length ? ['profissional_id.in.(' + idsProfissionais.join(',') + ')'] : []), ...(idsEmpresas.length ? ['company_id.in.(' + idsEmpresas.join(',') + ')'] : [])].join(','))
     .in('categoria_id', categorias.map((item) => item.id))
     .order('created_at', { ascending: false });
 
   if (termo) {
     const idsPorNome = await obterIdsProfissionaisPublicosPorNome(termo);
+    const empresasPorNome = empresas.filter((empresa) => empresa.name.toLowerCase().includes(termo.toLowerCase())).map((empresa) => empresa.id);
     const condicoes = [`titulo.ilike.*${termo}*`];
     if (idsPorNome.length > 0) condicoes.push(`profissional_id.in.(${idsPorNome.join(',')})`);
+    if (empresasPorNome.length > 0) condicoes.push(`company_id.in.(${empresasPorNome.join(',')})`);
     query = query.or(condicoes.join(','));
   }
   if (categoria) query = query.eq('categoria_id', categoria.id);
@@ -170,7 +176,8 @@ export async function buscarServicosDescobrir(params: ParamsDescobrir, localizac
     console.error('Erro ao calcular avaliações dos serviços. Código:', erroAvaliacoes.code);
   }
   const resumos = resumirAvaliacoes(validarAvaliacoes(avaliacoes));
-  const contactos = await obterProfissionaisContactoPorIds(linhas.map((linha) => linha.profissional_id));
+  const contactos = await obterProfissionaisContactoPorIds(linhas.map((linha) => linha.profissional_id).filter((id): id is string => Boolean(id)));
+  const mapaEmpresas = new Map(empresas.map((empresa) => [empresa.id, empresa]));
 
   const distancias = await obterDistanciasAproximadas('servico', linhas.map((linha) => linha.id));
   let resultados: ServicoDescobrir[] = linhas.map((linha) => ({
@@ -178,9 +185,9 @@ export async function buscarServicosDescobrir(params: ParamsDescobrir, localizac
     slug: linha.slug,
     titulo: linha.titulo,
     descricao: linha.descricao,
-    prestador_nome: contactos.get(linha.profissional_id)?.nome ?? null,
-    prestador_slug: contactos.get(linha.profissional_id)?.slug ?? null,
-    prestador_whatsapp: contactos.get(linha.profissional_id)?.whatsapp ?? null,
+    prestador_nome: (linha.profissional_id ? contactos.get(linha.profissional_id)?.nome : null) ?? (linha.company_id ? mapaEmpresas.get(linha.company_id)?.name : null) ?? null,
+    prestador_slug: (linha.profissional_id ? contactos.get(linha.profissional_id)?.slug : null) ?? (linha.company_id ? mapaEmpresas.get(linha.company_id)?.slug : null) ?? null,
+    prestador_whatsapp: (linha.profissional_id ? contactos.get(linha.profissional_id)?.whatsapp : null) ?? (linha.company_id ? mapaEmpresas.get(linha.company_id)?.whatsapp : null) ?? null,
     preco: linha.preco,
     preco_tipo: linha.preco_tipo,
     provincia: linha.provincia,
