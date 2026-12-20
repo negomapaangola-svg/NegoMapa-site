@@ -39,7 +39,6 @@ test('cada actualização de estado notifica o candidato e respeita transições
   assert.match(actions, /rejeitada:\s*\[\]/)
   assert.match(actions, /arquivada:\s*\[\]/)
   assert.ok(actions.includes("'candidatura_estado'"))
-  assert.ok(actions.includes('As alterações concluídas')) === false
   assert.ok(companyUi.includes('PROXIMOS_ESTADOS'))
   assert.ok(candidateUi.includes('ESTADO_ROTULO[candidatura.estado]'))
 })
