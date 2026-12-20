@@ -36,8 +36,13 @@ export function ReportForm({ alvo, userId, className, triggerLabel = 'Denunciar'
   }
 
   useEffect(() => {
-    if (userId) {
-      verificarDenunciaPendente()
+    if (!userId) return
+    let cancelado = false
+    getDenunciaPendenteDoUsuario(alvo, userId).then((denuncia) => {
+      if (!cancelado) setDenunciaPendente(denuncia)
+    })
+    return () => {
+      cancelado = true
     }
   }, [userId, alvo])
 
