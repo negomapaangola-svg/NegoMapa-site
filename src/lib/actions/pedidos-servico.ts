@@ -26,7 +26,8 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 
 export type ServicoParaPedido = {
   servico_id: string
-  profissional_id: string
+  profissional_id: string | null
+  empresa_id: string | null
   titulo_servico: string
   nome_profissional: string
 }
@@ -50,18 +51,17 @@ export async function obterServicoParaPedido(
     .maybeSingle()
 
   if (error || !data) return null
-  if (data.profissional_id !== profissionalId) return null
-
-  const embed = data.profissional as unknown
-  const profissional = (Array.isArray(embed) ? embed[0] : embed) as { nome: string; estado: string } | null
-  if (!profissional || profissional.estado !== 'aprovado') return null
-
-  return {
-    servico_id: data.id,
-    profissional_id: profissionalId,
-    titulo_servico: data.titulo,
-    nome_profissional: profissional.nome,
+  if (data.profissional_id) {
+    if (data.profissional_id !== profissionalId) return null
+    const embed = data.profissional as unknown
+    const profissional = (Array.isArray(embed) ? embed[0] : embed) as { nome: string; estado: string } | null
+    if (!profissional || profissional.estado !== 'aprovado') return null
+    return { servico_id: data.id, profissional_id: profissionalId, empresa_id: null, titulo_servico: data.titulo, nome_profissional: profissional.nome }
   }
+  const empresaEmbed = data.empresa as unknown
+  const empresa = (Array.isArray(empresaEmbed) ? empresaEmbed[0] : empresaEmbed) as { name: string; is_approved: boolean; estado: string } | null
+  if (!data.company_id || data.company_id !== profissionalId || !empresa || empresa.is_approved !== true || empresa.estado !== 'aprovado') return null
+  return { servico_id: data.id, profissional_id: null, empresa_id: data.company_id, titulo_servico: data.titulo, nome_profissional: empresa.name }
 }
 
 async function contaClienteActiva(supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>, userId: string): Promise<boolean> {
