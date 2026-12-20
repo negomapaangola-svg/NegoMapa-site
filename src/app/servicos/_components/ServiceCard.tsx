@@ -24,6 +24,7 @@ interface Service {
     nome: string;
     slug: string;
   } | null;
+  tipo_prestador: 'empresa' | 'profissional';
   profissional: {
     id: string;
     nome: string;
@@ -139,9 +140,10 @@ export function ServiceCard({ service }: { service: Service }) {
       </CardContent>
       <CardFooter className="pt-4">
         <div className="flex items-center justify-between w-full gap-2">
-          <span className="text-xs text-neutral-500 dark:text-cream-text/70 flex-1 truncate">
-            Por: {service.profissional?.nome || 'Profissional'}
+          <span className="text-xs text-neutral-600 dark:text-cream-text/80 flex-1 min-w-0 truncate">
+            {service.tipo_prestador === 'empresa' ? 'Empresa:' : 'Profissional:'} <span className="font-semibold">{service.profissional?.nome || (service.tipo_prestador === 'empresa' ? 'Empresa' : 'Profissional')}</span>
           </span>
+          <span aria-hidden="true" className="relative z-10 inline-flex min-h-[44px] items-center rounded-lg px-2 text-xs font-semibold text-orange-700 dark:text-orange-300">Ver serviço →</span>
           <WhatsAppButton telefone={whatsappNumber} />
         </div>
       </CardFooter>
