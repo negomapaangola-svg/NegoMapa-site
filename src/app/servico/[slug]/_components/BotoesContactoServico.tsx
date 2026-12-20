@@ -12,13 +12,13 @@ type Props = {
   ehProfissional?: boolean
 }
 
-export function BotoesContactoServico({ servicoId, profissionalId, ehProfissional = false }: Props) {
+export function BotoesContactoServico({ servicoId, profissionalId, empresaId = null, ehProfissional = false }: Props) {
   const router = useRouter()
   const [pending, startTransition] = React.useTransition()
   const [erro, setErro] = React.useState<string | null>(null)
 
   function pedirOrcamento() {
-    router.push(`/pedidos?servico=${encodeURIComponent(servicoId)}&profissional=${encodeURIComponent(profissionalId)}`)
+    router.push(`/pedidos?servico=${encodeURIComponent(servicoId)}&${empresaId ? `empresa=${encodeURIComponent(empresaId)}` : `profissional=${encodeURIComponent(profissionalId ?? '')}`}`)
   }
 
   function enviarMensagem() {
