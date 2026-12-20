@@ -28,7 +28,8 @@ export function EstadoSemResultados({ params, categorias }: EstadoSemResultadosP
         <Link
           href={hrefDescobrir(params, {
             q: '', categoria: '', provincia: '', municipio: '', preco: '',
-            avaliacao: '', estado_produto: '', entrega: '', pagina: 1,
+            avaliacao: '', estado_produto: '', entrega: '', disponibilidade: '',
+            bairro: '', faz_entrega: '', pagina: 1,
           })}
           className={botaoSugestao}
         >

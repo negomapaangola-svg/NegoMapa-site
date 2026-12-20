@@ -2,9 +2,8 @@ import { hrefDescobrir, type ParamsDescobrir } from '@/lib/descobrir/params';
 import type { CategoriaDescobrir, ResultadoDescobrir } from '@/lib/descobrir/buscar-servicos';
 import type { ResultadoProdutos } from '@/lib/descobrir/buscar-produtos';
 import { SeparadoresTipo } from './SeparadoresTipo';
-import { FiltrosDescobrir, FiltrosProdutosLinha } from './FiltrosDescobrir';
-import Link from 'next/link';
-import { EmptyState } from '@/components/ui/EmptyState';
+import { FiltrosDescobrir } from './FiltrosDescobrir';
+import { EstadoSemResultados } from './EstadoSemResultados';
 import { PaginacaoDescobrir } from './PaginacaoDescobrir';
 import { PageHeader, SearchBar, FilterChips, SettingsSheet, ResultsHeader, ProductCard, ServiceCard } from '@/components/ui/CatalogComponents';
 import { EditorialPageImage } from '@/components/ui/EditorialPageImage';
@@ -42,7 +41,7 @@ export function DescobrirPage({ params, categorias, municipios, totalPaginas, se
         <SeparadoresTipo params={params} />
         <div className="mt-5 space-y-4">
           <FilterChips items={categoriasRapidas} value={params.categoria} />
-          {ehProdutos ? <FiltrosProdutosLinha params={params} categorias={categorias} /> : <SettingsSheet activeCount={[params.q, params.categoria, params.provincia, params.municipio, params.preco, params.avaliacao].filter(Boolean).length}><FiltrosDescobrir params={params} categorias={categorias} municipios={municipios} /></SettingsSheet>}
+          <SettingsSheet activeCount={[params.q, params.categoria, params.provincia, params.municipio, params.preco, params.avaliacao, params.estado_produto, params.entrega, params.disponibilidade, params.bairro, params.faz_entrega].filter(Boolean).length}><FiltrosDescobrir params={params} categorias={categorias} municipios={municipios} /></SettingsSheet>
         </div>
         <div className="mt-6">
           <ResultsHeader count={total} label={ehProdutos ? 'produtos' : 'serviços'}>
@@ -50,7 +49,7 @@ export function DescobrirPage({ params, categorias, municipios, totalPaginas, se
           </ResultsHeader>
         </div>
         {resultados.length > 0 ? (
-          <ul className={ehProdutos ? "grid grid-cols-1 gap-5" : "grid grid-cols-1 gap-5 md:grid-cols-3 xl:grid-cols-4"} aria-label={ehProdutos ? 'Resultados de produtos' : 'Resultados de serviços'}>
+          <ul id="resultados-descobrir" className={(ehProdutos ? "grid grid-cols-1 gap-5" : "grid grid-cols-1 gap-5 md:grid-cols-3 xl:grid-cols-4") + " transition-opacity duration-200 aria-busy:opacity-50"} aria-label={ehProdutos ? 'Resultados de produtos' : 'Resultados de serviços'}>
             {ehProdutos ? (produtos?.produtos ?? []).map((item) => (
               <li key={item.id}>
                 <ProductCard product={{ name: item.titulo, description: item.resumo ?? (item.empresa_nome ? 'Loja: ' + item.empresa_nome : item.descricao), href: `/produto/${item.slug}`, price: item.preco_promocional ?? item.preco,
@@ -66,7 +65,7 @@ export function DescobrirPage({ params, categorias, municipios, totalPaginas, se
               </li>
             ))}
           </ul>
-        ) : <EmptyState title={ehProdutos ? 'Nenhum produto encontrado.' : 'Nenhum serviço encontrado.'} description="Experimente alterar a pesquisa ou remover os filtros aplicados." action={<Link href={`/descobrir?tipo=${params.tipo}`} className="text-sm font-semibold text-orange-700 dark:text-orange-300 underline">Remover filtros</Link>} />}
+        ) : <EstadoSemResultados params={params} categorias={categorias} />}
         <PaginacaoDescobrir params={params} totalPaginas={totalPaginas} />
       </div>
     </section>
