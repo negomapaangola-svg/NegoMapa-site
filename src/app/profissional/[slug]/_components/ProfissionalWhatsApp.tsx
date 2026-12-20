@@ -5,6 +5,13 @@ interface ProfissionalWhatsAppProps {
   tipoEntidade?: 'profissional' | 'empresa';
 }
 
+/** Devolve o link wa.me se o número for válido (9 dígitos ou 244 + 9), senão null. */
+export function linkWhatsAppValido(whatsapp: string | null | undefined): string | null {
+  const digitos = (whatsapp ?? '').replace(/\D/g, '');
+  if (!(digitos.length === 9 || (digitos.length === 12 && digitos.startsWith('244')))) return null;
+  return `https://wa.me/${digitos.startsWith('244') ? digitos : `244${digitos}`}`;
+}
+
 /** Contacto WhatsApp: só cria ligação quando o número tem formato válido. */
 export function ProfissionalWhatsApp({
   whatsapp,

@@ -3,6 +3,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { BarraAcaoMovel } from '@/components/ui/BarraAcaoMovel';
+import { linkWhatsAppValido } from '@/app/profissional/[slug]/_components/ProfissionalWhatsApp';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Avatar } from '@/components/ui/Avatar';
@@ -351,7 +353,7 @@ export default async function ServicoPage({ params }: { params: Promise<{ slug: 
                 </Link>
               </Card>
 
-              <Card variant="liquid" padding="md" className="border border-white/60 shadow-md shadow-slate-900/5 dark:border-white/10 dark:shadow-black/20 sm:p-6">
+              <Card id="contactar" variant="liquid" padding="md" className="scroll-mt-24 border border-white/60 shadow-md shadow-slate-900/5 dark:border-white/10 dark:shadow-black/20 sm:p-6">
                 <h2 className="text-lg font-semibold text-ink dark:text-cream">Contactar o profissional</h2>
                 <p className="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-cream-text">
                   Fale directamente com o profissional ou envie um pedido através do NegóMapa.
@@ -420,6 +422,16 @@ export default async function ServicoPage({ params }: { params: Promise<{ slug: 
           </section>
         </div>
       </section>
+      {!ehProprio && (
+        <BarraAcaoMovel
+          acoes={[
+            { rotulo: 'Pedir orçamento', href: '#contactar', variante: 'primaria' },
+            ...(linkWhatsAppValido(service.whatsapp || profissional.whatsapp)
+              ? [{ rotulo: 'WhatsApp', href: linkWhatsAppValido(service.whatsapp || profissional.whatsapp) as string, variante: 'whatsapp' as const, externa: true }]
+              : []),
+          ]}
+        />
+      )}
     </MainLayout>
   );
 }
