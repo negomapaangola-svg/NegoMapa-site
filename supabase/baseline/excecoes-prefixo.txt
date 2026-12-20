@@ -55,3 +55,4 @@
 20261127090000_fase4_pedidos_mudanca_tipo_conta.sql|20261127161043|aplicada em produção; versão remota do Supabase difere do prefixo do ficheiro; SHA-256 normalizado verificado
 20261201_company_onboarding_categories_legalizacao.sql|20261204142647|versão do registo difere do prefixo do ficheiro; SQL correspondente confirmado na entrada schema_migrations e nos objectos CHECK, RPC e tabela existentes em produção
 20261216220000_remover_auto_aprovacao_apos_imagem.sql|20261216220440|migração aplicada em produção pela ferramenta Supabase; versão remota gerada difere do prefixo do ficheiro; trigger removido e RPC/permissões verificados
+20261220190000_pedidos_servico_empresas.sql|20261220195018|migração aplicada em produção como versão remota 20261220195018; SHA normalizado e objectos verificados; não reaplicar.
