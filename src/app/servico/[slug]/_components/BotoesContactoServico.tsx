@@ -7,7 +7,8 @@ import { iniciarConversaComProfissional } from '@/lib/actions/conversas'
 
 type Props = {
   servicoId: string
-  profissionalId: string
+  profissionalId?: string
+  empresaId?: string | null
   /** Profissionais contactam outros profissionais, mas o pedido de orçamento é um fluxo de cliente. */
   ehProfissional?: boolean
 }
