@@ -37,11 +37,8 @@ export function PedidosCliente({ pedidos, prefill = null }: Props) {
   const [pending, startTransition] = React.useTransition()
   const [feedback, setFeedback] = React.useState<{ tipo: 'sucesso' | 'erro'; texto: string } | null>(null)
   const formRef = React.useRef<HTMLFormElement>(null)
-  const [lista, setLista] = React.useState<PedidoServico[]>(pedidos)
-
-  React.useEffect(() => {
-    setLista(pedidos)
-  }, [pedidos])
+  const [pedidosCancelados, setPedidosCancelados] = React.useState<string[]>([])
+  const lista = pedidos.map((pedido) => pedidosCancelados.includes(pedido.id) ? { ...pedido, estado: 'cancelado' } : pedido)
 
   function submeter(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -64,7 +61,7 @@ export function PedidosCliente({ pedidos, prefill = null }: Props) {
     startTransition(async () => {
       const resultado = await cancelarPedido(pedido.id)
       if (resultado.success) {
-        setLista((atuais) => atuais.map((p) => (p.id === pedido.id ? { ...p, estado: 'cancelado' } : p)))
+        setPedidosCancelados((atuais) => atuais.includes(pedido.id) ? atuais : [...atuais, pedido.id])
         setFeedback({ tipo: 'sucesso', texto: 'Pedido cancelado.' })
       } else {
         setFeedback({ tipo: 'erro', texto: 'Não foi possível cancelar o pedido.' })
