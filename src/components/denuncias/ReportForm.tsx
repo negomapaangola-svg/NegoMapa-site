@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect } from 'react'
 import { criarDenuncia, getDenunciaPendenteDoUsuario, AlvoDenuncia, DenunciaWithDetails } from '@/lib/actions/denuncias'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent } from '@/components/ui/Card'
@@ -30,15 +30,22 @@ export function ReportForm({ alvo, userId, className, triggerLabel = 'Denunciar'
   const [erro, setErro] = useState('')
   const [denunciaPendente, setDenunciaPendente] = useState<DenunciaWithDetails | null>(null)
 
-  const verificarDenunciaPendente = useCallback(async () => {
+  useEffect(() => {
+    if (!userId) return
+    let activo = true
+    getDenunciaPendenteDoUsuario(alvo, userId).then((denuncia) => {
+      if (activo) setDenunciaPendente(denuncia)
+    })
+    return () => {
+      activo = false
+    }
+  }, [alvo, userId])
+
+  const verificarDenunciaPendente = async () => {
     if (!userId) return
     const denuncia = await getDenunciaPendenteDoUsuario(alvo, userId)
     setDenunciaPendente(denuncia)
-  }, [alvo, userId])
-
-  useEffect(() => {
-    void verificarDenunciaPendente()
-  }, [verificarDenunciaPendente])
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
