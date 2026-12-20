@@ -44,7 +44,7 @@ export async function obterServicoParaPedido(
   const supabase = await createSupabaseServerClient()
   const { data, error } = await supabase
     .from('servicos')
-    .select('id, titulo, profissional_id, profissional:profissional_id(nome, estado)')
+    .select('id, titulo, profissional_id, company_id, profissional:profissional_id(nome, estado), empresa:companies!company_id(name, is_approved, estado)')
     .eq('id', servicoId)
     .eq('estado', 'aprovado')
     .maybeSingle()
