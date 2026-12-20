@@ -43,3 +43,54 @@ create policy "empresa actualiza pedidos dos seus servicos" on public.pedidos_se
 for update to authenticated
 using (exists (select 1 from public.companies c where c.id = empresa_id and c.user_id = auth.uid()))
 with check (exists (select 1 from public.companies c where c.id = empresa_id and c.user_id = auth.uid()));
+
+-- O cliente pode cancelar apenas pedidos ainda não tratados.
+drop policy if exists "cliente cancela pedido de servico empresa" on public.pedidos_servico_empresa;
+create policy "cliente cancela pedido de servico empresa" on public.pedidos_servico_empresa
+for update to authenticated
+using (cliente_id = auth.uid() and estado in ('novo','em_analise'))
+with check (cliente_id = auth.uid() and estado = 'cancelado');
+
+create or replace function public.validar_transicao_pedido_servico_empresa()
+returns trigger language plpgsql security invoker set search_path = ''
+as $$
+begin
+  if new.estado = old.estado then return new; end if;
+  if old.estado in ('novo','em_analise') and new.estado = 'cancelado' and old.cliente_id = auth.uid() then return new; end if;
+  if exists (select 1 from public.companies c where c.id = old.empresa_id and c.user_id = auth.uid()) then
+    if (old.estado = 'novo' and new.estado in ('em_analise','aceite','recusado'))
+      or (old.estado = 'em_analise' and new.estado in ('aceite','recusado'))
+      or (old.estado = 'aceite' and new.estado in ('concluido','cancelado')) then
+      return new;
+    end if;
+  end if;
+  raise exception 'Transição de estado não permitida.' using errcode = '42501';
+end;
+$$;
+
+drop trigger if exists trg_validar_transicao_pedido_servico_empresa on public.pedidos_servico_empresa;
+create trigger trg_validar_transicao_pedido_servico_empresa
+before update of estado on public.pedidos_servico_empresa
+for each row execute function public.validar_transicao_pedido_servico_empresa();
+
+create or replace function public.notificar_empresa_novo_pedido_servico()
+returns trigger language plpgsql security definer set search_path = ''
+as $$
+declare v_user_id uuid;
+begin
+  select c.user_id into v_user_id from public.companies c where c.id = new.empresa_id;
+  if v_user_id is not null then
+    insert into public.notificacoes (user_id, tipo, titulo, corpo, canal, referencia_id)
+    values (v_user_id, 'pedido_servico_novo', 'Novo pedido de serviço',
+      'A sua empresa recebeu um novo pedido de serviço. Consulte a área de pedidos.',
+      'plataforma', new.id);
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_notificar_empresa_novo_pedido_servico on public.pedidos_servico_empresa;
+create trigger trg_notificar_empresa_novo_pedido_servico
+after insert on public.pedidos_servico_empresa
+for each row execute function public.notificar_empresa_novo_pedido_servico();
+revoke all on function public.notificar_empresa_novo_pedido_servico() from public, anon, authenticated;
