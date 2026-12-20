@@ -15,16 +15,16 @@ export const metadata: Metadata = {
 export default async function PedidosPage({
   searchParams,
 }: {
-  searchParams: Promise<{ servico?: string; profissional?: string }>
+  searchParams: Promise<{ servico?: string; profissional?: string; empresa?: string }>
 }) {
   const user = await getUser()
   if (!user) {
     redirect('/login?redirectTo=/pedidos')
   }
 
-  const { servico, profissional } = await searchParams
-  const prefill = servico && profissional
-    ? await obterServicoParaPedido(servico, profissional)
+  const { servico, profissional, empresa } = await searchParams
+  const prefill = servico && (profissional || empresa)
+    ? await obterServicoParaPedido(servico, empresa || profissional || '')
     : null
 
   const resultado = await listarMeusPedidos()
