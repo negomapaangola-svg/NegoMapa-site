@@ -92,7 +92,13 @@ export async function listarMeusPedidos(): Promise<{ success: true; data: Pedido
     return { success: false, error: 'Não foi possível carregar os pedidos.' }
   }
 
-  return { success: true, data: (data ?? []) as PedidoServico[] }
+  const { data: pedidosEmpresa, error: erroEmpresa } = await supabase.from('pedidos_servico_empresa')
+    .select('id,titulo,descricao,provincia,data_preferida,orcamento,contacto,estado,criada_em')
+    .eq('cliente_id', user.id).order('criada_em', { ascending: false })
+  if (erroEmpresa) console.error('Erro ao listar pedidos para empresas:', erroEmpresa.code)
+  const todos = [...(data ?? []), ...(pedidosEmpresa ?? [])] as PedidoServico[]
+  todos.sort((a, b) => new Date(b.criada_em).getTime() - new Date(a.criada_em).getTime())
+  return { success: true, data: todos }
 }
 
 /** Conta de profissional? A RLS (utilizador_e_profissional) é a barreira real; isto só antecipa a mensagem. */
@@ -228,7 +234,10 @@ export async function cancelarPedido(pedidoId: string): Promise<ResultadoPedido>
     return { success: false, error: 'Não foi possível cancelar o pedido.' }
   }
   if (!data || data.length === 0) {
-    return { success: false, error: 'Só é possível cancelar pedidos novos ou em análise.' }
+    const { data: pedidoEmpresa, error: erroEmpresa } = await supabase.from('pedidos_servico_empresa')
+      .update({ estado: 'cancelado', actualizado_em: new Date().toISOString() })
+      .eq('id', pedidoId).eq('cliente_id', user.id).in('estado', [...ESTADOS_CANCELAVEIS]).select('id')
+    if (erroEmpresa || !pedidoEmpresa?.length) return { success: false, error: 'Só é possível cancelar pedidos novos ou em análise.' }
   }
 
   revalidatePath('/pedidos')
