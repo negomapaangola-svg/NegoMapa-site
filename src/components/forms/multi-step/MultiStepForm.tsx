@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import type { FormErrors, StepDefinition } from './types'
@@ -12,7 +12,62 @@ export interface MultiStepFormProps<T> {
   onSubmit: (data: T) => void | Promise<void>
   submitLabel?: string
   submitting?: boolean
+  /** Se definida, guarda o rascunho em sessionStorage (só dados de texto, não ficheiros). */
+  draftKey?: string
 }
+
+interface Rascunho<T> {
+  data: Partial<T>
+  index: number
+}
+
+const PREFIXO_RASCUNHO = 'negomapa:rascunho:'
+
+/** Apaga o rascunho de um formulário (chamar depois de um envio bem-sucedido). */
+export function limparRascunho(draftKey: string): void {
+  try {
+    window.sessionStorage.removeItem(PREFIXO_RASCUNHO + draftKey)
+  } catch {
+    /* sessionStorage indisponível */
+  }
+}
+
+function lerRascunho<T extends object>(draftKey: string | undefined, inicial: T): Rascunho<T> | null {
+  if (!draftKey) return null
+  try {
+    const bruto = window.sessionStorage.getItem(PREFIXO_RASCUNHO + draftKey)
+    if (!bruto) return null
+    const guardado = JSON.parse(bruto) as { data?: Record<string, unknown>; index?: number }
+    if (!guardado || typeof guardado.data !== 'object' || guardado.data === null) return null
+    const base = inicial as Record<string, unknown>
+    const data: Record<string, unknown> = {}
+    for (const chave of Object.keys(base)) {
+      const valor = guardado.data[chave]
+      // Só aceita valores do mesmo tipo que o valor inicial; ficheiros nunca são guardados.
+      if (valor === undefined || valor === null) continue
+      if (Array.isArray(valor) !== Array.isArray(base[chave])) continue
+      if (typeof valor !== typeof base[chave]) continue
+      data[chave] = valor
+    }
+    const index = typeof guardado.index === 'number' && guardado.index >= 0 ? guardado.index : 0
+    return { data: data as Partial<T>, index }
+  } catch {
+    return null
+  }
+}
+
+function guardarRascunho(draftKey: string, data: unknown, index: number): void {
+  try {
+    const texto = JSON.stringify({ data, index }, (_chave, valor) =>
+      typeof File !== 'undefined' && valor instanceof File ? undefined : valor,
+    )
+    window.sessionStorage.setItem(PREFIXO_RASCUNHO + draftKey, texto)
+  } catch {
+    /* sem espaço ou indisponível: o formulário continua a funcionar sem rascunho */
+  }
+}
+
+const noopSubscribe = () => () => {}
 
 /**
  * Formulário multi-etapas genérico.
@@ -20,15 +75,27 @@ export interface MultiStepFormProps<T> {
  * - "Continuar" valida só os campos obrigatórios da etapa atual.
  * - A última etapa mostra o botão de submissão (submitLabel).
  */
-export function MultiStepForm<T extends object>({
+export function MultiStepForm<T extends object>(props: MultiStepFormProps<T>) {
+  // Com rascunho, só monta o formulário no cliente para ler o sessionStorage sem
+  // diferenças de hidratação.
+  const montado = useSyncExternalStore(noopSubscribe, () => true, () => false)
+  if (props.draftKey && !montado) {
+    return <div role="status" className="p-6 text-sm text-neutral-600 dark:text-neutral-400">A carregar o formulário…</div>
+  }
+  return <MultiStepFormInterno {...props} />
+}
+
+function MultiStepFormInterno<T extends object>({
   steps,
   initialData,
   onSubmit,
   submitLabel = 'Concluir',
   submitting = false,
+  draftKey,
 }: MultiStepFormProps<T>) {
-  const [data, setData] = useState<T>(initialData)
-  const [index, setIndex] = useState(0)
+  const [rascunho] = useState(() => lerRascunho<T>(draftKey, initialData))
+  const [data, setData] = useState<T>(() => (rascunho ? { ...initialData, ...rascunho.data } : initialData))
+  const [index, setIndex] = useState(() => Math.min(rascunho?.index ?? 0, steps.length - 1))
   const [errors, setErrors] = useState<FormErrors>({})
   const headingRef = useRef<HTMLHeadingElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
@@ -39,6 +106,19 @@ export function MultiStepForm<T extends object>({
   const step = steps[index]
   const isFirst = index === 0
   const isLast = index === total - 1
+
+  // Guarda o rascunho a cada alteração e avisa antes de sair com dados por enviar.
+  useEffect(() => {
+    if (!draftKey) return
+    guardarRascunho(draftKey, data, index)
+    const alterado = JSON.stringify(data) !== JSON.stringify(initialData)
+    if (!alterado) return
+    const aviso = (e: BeforeUnloadEvent) => {
+      e.preventDefault()
+    }
+    window.addEventListener('beforeunload', aviso)
+    return () => window.removeEventListener('beforeunload', aviso)
+  }, [data, index, draftKey, initialData])
 
   // Ao mudar de etapa, leva o foco ao título e volta ao topo do formulário.
   useEffect(() => {
