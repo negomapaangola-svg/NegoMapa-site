@@ -124,10 +124,12 @@ export async function criarPedido(formData: FormData): Promise<ResultadoPedido> 
   const contacto = String(formData.get('contacto') ?? '').trim()
   const servicoId = String(formData.get('servico_id') ?? '').trim()
   const profissionalId = String(formData.get('profissional_id') ?? '').trim()
+  const empresaId = String(formData.get('empresa_id') ?? '').trim()
 
-  if (servicoId && !profissionalId) {
-    return { success: false, error: 'Um pedido de serviço tem de indicar o profissional.' }
+  if (servicoId && !profissionalId && !empresaId) {
+    return { success: false, error: 'Um pedido de serviço tem de indicar o prestador.' }
   }
+  if (empresaId && !UUID_REGEX.test(empresaId)) return { success: false, error: 'Empresa inválida.' }
   if (profissionalId && !UUID_REGEX.test(profissionalId)) {
     return { success: false, error: 'Profissional inválido.' }
   }
@@ -156,6 +158,23 @@ export async function criarPedido(formData: FormData): Promise<ResultadoPedido> 
   }
   if (contacto.length < 3 || contacto.length > 120) {
     return { success: false, error: 'Indique um contacto (entre 3 e 120 caracteres).' }
+  }
+
+  if (empresaId) {
+    const { data: servico, error: erroServico } = await supabase.from('servicos')
+      .select('id,company_id,estado').eq('id', servicoId).eq('company_id', empresaId).eq('estado', 'aprovado').maybeSingle()
+    if (erroServico || !servico) return { success: false, error: 'Este serviço de empresa já não está disponível.' }
+    const { error } = await supabase.from('pedidos_servico_empresa').insert({
+      servico_id: servico.id, empresa_id: empresaId, cliente_id: user.id, titulo, descricao, provincia,
+      data_preferida: dataPreferida || null, orcamento, contacto, estado: 'novo',
+    })
+    if (error) {
+      console.error('Erro ao criar pedido para empresa:', error.code)
+      return { success: false, error: 'Não foi possível enviar o pedido. Tente novamente.' }
+    }
+    revalidatePath('/pedidos')
+    revalidatePath('/empresa/painel/pedidos-servico')
+    return { success: true }
   }
 
   if (await utilizadorEProfissional(supabase)) {
