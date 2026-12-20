@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/Button';
+import { linkWhatsApp } from '@/lib/telefone';
 
 interface ProfissionalWhatsAppProps {
   whatsapp: string | null | undefined;
@@ -7,9 +8,7 @@ interface ProfissionalWhatsAppProps {
 
 /** Devolve o link wa.me se o número for válido (9 dígitos ou 244 + 9), senão null. */
 export function linkWhatsAppValido(whatsapp: string | null | undefined): string | null {
-  const digitos = (whatsapp ?? '').replace(/\D/g, '');
-  if (!(digitos.length === 9 || (digitos.length === 12 && digitos.startsWith('244')))) return null;
-  return `https://wa.me/${digitos.startsWith('244') ? digitos : `244${digitos}`}`;
+  return linkWhatsApp(whatsapp);
 }
 
 /** Contacto WhatsApp: só cria ligação quando o número tem formato válido. */
@@ -19,10 +18,9 @@ export function ProfissionalWhatsApp({
 }: ProfissionalWhatsAppProps) {
   const entidade = tipoEntidade === 'empresa' ? 'empresa' : 'profissional';
   const demonstrativo = tipoEntidade === 'empresa' ? 'esta empresa' : 'este profissional';
-  const digitos = (whatsapp ?? '').replace(/\D/g, '');
-  const numeroValido = digitos.length === 9 || (digitos.length === 12 && digitos.startsWith('244'));
+  const href = linkWhatsApp(whatsapp);
 
-  if (!numeroValido) {
+  if (!href) {
     return (
       <p role="status" className="rounded-xl border border-card-border bg-neutral-50/80 px-4 py-3 text-sm leading-relaxed text-neutral-600 dark:bg-white/5 dark:text-cream-text">
         {entidade === 'empresa' ? 'Esta empresa' : 'Este profissional'} ainda não disponibilizou um número de WhatsApp válido.
@@ -30,12 +28,10 @@ export function ProfissionalWhatsApp({
     );
   }
 
-  const numero = digitos.startsWith('244') ? digitos : `244${digitos}`;
-
   return (
     <Button variant="whatsapp" size="lg" fullWidth asChild>
       <a
-        href={`https://wa.me/${numero}`}
+        href={href}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`Contactar ${demonstrativo} pelo WhatsApp (abre numa nova janela)`}

@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { telefoneAngolanoValido } from "@/lib/telefone"
 import type { User } from "@supabase/supabase-js"
 import { createBrowserSupabaseClient } from "@/lib/supabase-browser"
 import { createVaga } from "@/lib/actions/vagas"
@@ -130,9 +131,7 @@ export function NovaVagaForm({ companyId }: { companyId: string }) {
     if (!formData.provincia.trim()) newErrors.provincia = "Província é obrigatória"
     if (!formData.whatsapp.trim()) newErrors.whatsapp = "WhatsApp é obrigatório"
 
-    const cleanWhatsApp = formData.whatsapp.replace(/[\s+\-()]/g, "")
-    const angolaPhoneRegex = /^(?:\+?244|0)?[92]\d{8}$/
-    if (formData.whatsapp.trim() && !angolaPhoneRegex.test(cleanWhatsApp)) {
+    if (formData.whatsapp.trim() && !telefoneAngolanoValido(formData.whatsapp)) {
       newErrors.whatsapp = "WhatsApp deve ser um número válido de Angola (ex: +244 9XX XXX XXX)"
     }
 

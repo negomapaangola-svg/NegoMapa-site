@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { linkWhatsApp } from '@/lib/telefone';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -87,7 +88,7 @@ export default async function ProdutoPage({ params }: { params: Promise<{ slug: 
   const localizacao = [produto.provincia, produto.municipio].filter(Boolean).join(', ') || 'Angola';
   const precoActual = produto.preco_promocional ?? produto.preco;
   const precoTexto = produto.preco_tipo === 'sob_consulta' ? 'Sob consulta' : `${formatCurrency(precoActual ?? 0)} Kz`;
-  const whatsapp = produto.empresa_whatsapp?.replace(/\D/g, '') ?? '';
+  const whatsapp = linkWhatsApp(produto.empresa_whatsapp);
   const localizacaoLoja = [produto.empresa_bairro, produto.municipio, produto.provincia].filter(Boolean).join(', ');
 
   return (
@@ -143,7 +144,7 @@ export default async function ProdutoPage({ params }: { params: Promise<{ slug: 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-card-border bg-white/95 p-3 backdrop-blur dark:bg-neutral-900/95">
         <div className="mx-auto grid max-w-5xl grid-cols-2 gap-3">
           <Link href={`/produto/${produto.slug}/pedido`} className="rounded-xl bg-orange-500 px-4 py-3 text-center font-bold text-ink">Fazer Pedido</Link>
-          {whatsapp ? <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer" className="rounded-xl border border-green-600 px-4 py-3 text-center font-bold text-green-700 dark:text-green-300">WhatsApp</a> : <span className="rounded-xl border border-card-border px-4 py-3 text-center text-sm text-neutral-600 dark:text-neutral-400">WhatsApp indisponível</span>}
+          {whatsapp ? <a href={whatsapp} target="_blank" rel="noreferrer" className="rounded-xl border border-green-600 px-4 py-3 text-center font-bold text-green-700 dark:text-green-300">WhatsApp</a> : <span className="rounded-xl border border-card-border px-4 py-3 text-center text-sm text-neutral-600 dark:text-neutral-400">WhatsApp indisponível</span>}
         </div>
       </div>
     </MainLayout>

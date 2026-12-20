@@ -1,6 +1,7 @@
 'use client';
 
 import type { FormEvent, ReactNode } from 'react';
+import { linkWhatsApp } from '@/lib/telefone';
 import Link from 'next/link';
 import { AppImage } from './AppImage';
 import { Avatar } from './Avatar';
@@ -92,9 +93,7 @@ export function AvailabilityDisplay({ available, label }: { available: boolean; 
 }
 
 function whatsappHref(phone?: string | null, message?: string) {
-  const digits = (phone ?? '').replace(/\D/g, '');
-  if (!digits) return undefined;
-  return `https://wa.me/${digits}${message ? `?text=${encodeURIComponent(message)}` : ''}`;
+  return linkWhatsApp(phone, message) ?? undefined;
 }
 
 export function ContactCTA({ whatsapp, message = 'Olá! Encontrei o seu contacto no NegoMapa.', label = 'WhatsApp', className }: {
