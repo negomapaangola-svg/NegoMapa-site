@@ -36,6 +36,9 @@ jobs:
       - name: Verificar lint
         run: npm run lint
 
+      - name: Testar fluxo de vagas e candidaturas
+        run: npm run test:vagas-flow
+
       - name: Verificar TypeScript
         run: npx tsc --noEmit
 
