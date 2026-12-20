@@ -180,6 +180,7 @@ async function getServices(params: {
       provincia: item.provincia, municipio: item.municipio, created_at: item.created_at,
       distancia_km: item.distancia_km,
       categoria: Array.isArray(item.categoria) ? item.categoria[0] ?? null : item.categoria,
+      tipo_prestador: empresa ? 'empresa' : 'profissional',
       profissional: p ? { id: p.id, nome: p.nome, slug: p.slug, whatsapp: p.whatsapp } : empresa ? { id: empresa.id, nome: empresa.name, slug: empresa.slug, whatsapp: empresa.whatsapp } : null,
     };
   });
