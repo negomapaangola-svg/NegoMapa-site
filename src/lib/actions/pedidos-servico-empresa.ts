@@ -21,14 +21,14 @@ export async function listarPedidosServicoEmpresa(empresaId?: string) {
   return { success: true as const, data: data ?? [] }
 }
 
-export async function actualizarEstadoPedidoServicoEmpresa(pedidoId: string, estado: string) {
+export async function actualizarEstadoPedidoServicoEmpresa(pedidoId: string, estado: string, empresaId?: string) {
   if (!UUID.test(pedidoId) || !['em_analise','aceite','recusado','concluido','cancelado'].includes(estado)) {
     return { success: false, error: 'Pedido ou estado inválido.' }
   }
   const supabase = await createSupabaseServerClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { success: false, error: 'Sessão expirada.' }
-  const empresa = await getUserCompany()
+  const empresa = await getUserCompany(empresaId)
   if (!empresa) return { success: false, error: 'Empresa não encontrada.' }
   const { data: atual, error: leitura } = await supabase.from('pedidos_servico_empresa')
     .select('id,estado').eq('id', pedidoId).eq('empresa_id', empresa.id).maybeSingle()
