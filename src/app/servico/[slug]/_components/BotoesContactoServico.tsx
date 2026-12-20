@@ -7,19 +7,18 @@ import { iniciarConversaComProfissional } from '@/lib/actions/conversas'
 
 type Props = {
   servicoId: string
-  profissionalId?: string
-  empresaId?: string | null
+  profissionalId: string
   /** Profissionais contactam outros profissionais, mas o pedido de orçamento é um fluxo de cliente. */
   ehProfissional?: boolean
 }
 
-export function BotoesContactoServico({ servicoId, profissionalId, empresaId = null, ehProfissional = false }: Props) {
+export function BotoesContactoServico({ servicoId, profissionalId, ehProfissional = false }: Props) {
   const router = useRouter()
   const [pending, startTransition] = React.useTransition()
   const [erro, setErro] = React.useState<string | null>(null)
 
   function pedirOrcamento() {
-    router.push(`/pedidos?servico=${encodeURIComponent(servicoId)}&${empresaId ? `empresa=${encodeURIComponent(empresaId)}` : `profissional=${encodeURIComponent(profissionalId ?? '')}`}`)
+    router.push(`/pedidos?servico=${encodeURIComponent(servicoId)}&profissional=${encodeURIComponent(profissionalId)}`)
   }
 
   function enviarMensagem() {
