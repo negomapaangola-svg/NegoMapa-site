@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main, master]
   push:
-    branches: [main, master, feat/reconstrucao-paginas-produtos]
+    branches: [main, master, feat/reconstrucao-paginas-produtos, feat/fluxo-vagas-candidaturas]
   workflow_dispatch:
 
 permissions:
