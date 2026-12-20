@@ -49,8 +49,13 @@ export default async function ConteudosEmpresaPage({ searchParams }: { searchPar
           </div>
 
           <Card variant="liquid" padding="lg">
-            <CardHeader>
+            <CardHeader className="flex flex-row items-center justify-between gap-3">
               <CardTitle as="h2">Serviços</CardTitle>
+              {company.is_approved && company.estado === 'aprovado' && (
+                <Link href="/cadastrar-servico">
+                  <Button>Adicionar serviço</Button>
+                </Link>
+              )}
             </CardHeader>
             <CardContent>
               {servicos.length === 0 ? (
