@@ -18,6 +18,6 @@ function getSupabase(): SupabaseClient {
 export const supabase = new Proxy({} as SupabaseClient, {
   get(_target, prop) {
     const client = getSupabase()
-    return (client as any)[prop]
+    return Reflect.get(client, prop)
   }
 }) as SupabaseClient

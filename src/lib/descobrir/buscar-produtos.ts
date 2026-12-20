@@ -168,7 +168,7 @@ export async function buscarProdutosDescobrir(params: ParamsDescobrir, localizac
   if (params.faz_entrega) query = query.eq('faz_entrega', params.faz_entrega === 'sim');
 
   const inicio = (params.pagina - 1) * RESULTADOS_POR_PAGINA;
-  const { data, error, count } = await query.limit(1000);
+  const { data, error } = await query.limit(1000);
   if (error) {
     console.error('Erro ao buscar produtos públicos (descobrir). Código:', error.code);
     return vazio;
@@ -177,12 +177,15 @@ export async function buscarProdutosDescobrir(params: ParamsDescobrir, localizac
   const linhasOriginais = (data ?? []) as LinhaProduto[];
   const distancias = await obterDistanciasAproximadas('produto', linhasOriginais.map((linha) => linha.id));
   const linhasComDistancias = linhasOriginais.map((linha) => ({ ...linha, distancia_km: distancias[linha.id] ?? null }));
-  const ordenadas = ordenarPorDistanciaEAdministrativa(linhasComDistancias, localizacao);
-  const linhas = ordenadas.slice(inicio, inicio + RESULTADOS_POR_PAGINA);
-  const ids = linhas.map((linha) => linha.id);
-  const { data: imagens } = ids.length
-    ? await supabase.from('produto_imagens_publicas').select('produto_id,url,ordem').in('produto_id', ids).order('ordem')
+  const idsOriginais = linhasOriginais.map((linha) => linha.id);
+  const { data: imagensDisponiveis } = idsOriginais.length
+    ? await supabase.from('produto_imagens_publicas').select('produto_id,url,ordem').in('produto_id', idsOriginais).order('ordem')
     : { data: [] };
+  const idsComFoto = new Set((imagensDisponiveis ?? []).map((imagem) => imagem.produto_id));
+  const ordenadas = ordenarPorDistanciaEAdministrativa(linhasComDistancias.filter((linha) => idsComFoto.has(linha.id)), localizacao);
+  const linhas = ordenadas.slice(inicio, inicio + RESULTADOS_POR_PAGINA);
+  const ids = new Set(linhas.map((linha) => linha.id));
+  const imagens = (imagensDisponiveis ?? []).filter((imagem) => ids.has(imagem.produto_id));
   const empresasIds = [...new Set(linhas.map((linha) => linha.company_id))];
   const { data: avaliacoes } = empresasIds.length
     ? await supabase.from('avaliacoes').select('company_id,nota').in('company_id', empresasIds)
@@ -221,5 +224,5 @@ export async function buscarProdutosDescobrir(params: ParamsDescobrir, localizac
       estado_produto: linha.estado_produto, imagem, distancia_km: linha.distancia_km,
     });
   }
-  return { produtos, total: count ?? 0 };
+  return { produtos, total: ordenadas.length };
 }
