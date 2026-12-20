@@ -63,5 +63,4 @@ export const GRUPOS_MENU_MOBILE = [
  {id:'publicar',titulo:'Publicar',itens:['publicar-servico','publicar-vaga','cadastrar-empresa','cadastrar-profissional']},
  {id:'conta',titulo:'A minha conta',itens:['minha-conta','perfil','candidaturas','mensagens','pedidos','painel-profissional','painel-empresa','pedidos-empresa','administracao','eliminar-conta','entrar','registar','sair']},
  {id:'configuracoes',titulo:'Configurações',itens:['configuracoes','notificacoes','preferencias']},
- {id:'apoio',titulo:'Apoio',itens:['contacto','termos','privacidade','cookies','regras-empresas','regras-profissionais']},
 ] as const

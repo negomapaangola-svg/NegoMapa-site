@@ -4,7 +4,7 @@ export function HomeSearch() {
   return (
     <section className="nm-search-section" aria-labelledby="pesquisa-titulo">
       <h2 id="pesquisa-titulo" className="sr-only">Pesquisar serviços</h2>
-      <form action="/servicos" method="get" role="search" className="nm-search">
+      <form action="/descobrir" method="get" role="search" className="nm-search">
         <label className="sr-only" htmlFor="hq">Serviço ou categoria</label>
         <input
           id="hq"
