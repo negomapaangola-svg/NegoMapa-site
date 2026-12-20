@@ -5,13 +5,11 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function formatCurrency(value: number, currency = 'AOA'): string {
-  return new Intl.NumberFormat('pt-AO', {
-    style: 'currency',
-    currency,
+export function formatCurrency(value: number, _currency = 'AOA'): string {
+  return `${new Intl.NumberFormat('pt-AO', {
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
-  }).format(value);
+  }).format(value)} Kz`;
 }
 
 export function formatDate(date: Date | string, locale = 'pt-AO'): string {
