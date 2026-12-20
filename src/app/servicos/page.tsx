@@ -63,6 +63,7 @@ interface Service {
     slug: string;
   } | null;
   distancia_km?: number | null;
+  tipo_prestador: 'empresa' | 'profissional';
   profissional: {
     id: string;
     nome: string;
