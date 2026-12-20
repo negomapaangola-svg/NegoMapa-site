@@ -3,9 +3,9 @@
  * Não altera o design system global nem o tema da aplicação.
  */
 const css = `
-.nm-home{--shadow-soft:0 12px 36px -24px rgb(0 0 0/.28);--bg:#fffaf6;--text:#171717;--muted:#626262;--line:rgba(120,100,85,.2);--card:rgba(255,255,255,.78);--soft:rgba(255,239,226,.72);--accent:#f36b21;--accent-d:#d95712;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:light;overflow-x:clip}
-.dark .nm-home{--bg:#101820;--text:#f5f1ed;--muted:#c0c8cf;--line:rgba(220,230,240,.17);--card:rgba(28,39,49,.82);--soft:rgba(89,55,34,.34);--accent:#ff914d;--accent-d:#f47731;color-scheme:dark}
-@media(prefers-color-scheme:dark){:root:not(.light) .nm-home{--bg:#101820;--text:#f5f1ed;--muted:#c0c8cf;--line:rgba(220,230,240,.17);--card:rgba(28,39,49,.82);--soft:rgba(89,55,34,.34);--accent:#ff914d;--accent-d:#f47731;color-scheme:dark}}
+.nm-home{--shadow-soft:0 12px 36px -24px rgb(0 0 0/.28);--bg:#fffaf6;--text:#171717;--muted:#626262;--line:rgba(120,100,85,.2);--card:rgba(255,255,255,.78);--soft:rgba(255,239,226,.72);--accent:#B3330F;--accent-d:#8A2810;--on-accent:#fff;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:light;overflow-x:clip}
+.dark .nm-home{--bg:#101820;--text:#f5f1ed;--muted:#c0c8cf;--line:rgba(220,230,240,.17);--card:rgba(28,39,49,.82);--soft:rgba(89,55,34,.34);--accent:#ff914d;--accent-d:#f47731;--on-accent:#10222E;color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not(.light) .nm-home{--bg:#101820;--text:#f5f1ed;--muted:#c0c8cf;--line:rgba(220,230,240,.17);--card:rgba(28,39,49,.82);--soft:rgba(89,55,34,.34);--accent:#ff914d;--accent-d:#f47731;--on-accent:#10222E;color-scheme:dark}}
 .nm-home *{box-sizing:border-box}
 .nm-home a{color:inherit}
 .nm-home h1,.nm-home h2,.nm-home h3{margin:0;line-height:1.2;text-wrap:balance}
@@ -27,8 +27,8 @@ const css = `
 .nm-search select{border-left:1px solid var(--line);border-radius:0}
 .nm-search input:focus-visible,.nm-search select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .nm-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:1px solid transparent;border-radius:13px;padding:12px 22px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;transition:background .15s,border-color .15s,transform .15s;white-space:nowrap}
-.nm-home .nm-btn-p{background:var(--accent);color:#fff}
-.nm-home .nm-btn-p:hover{background:var(--accent-d);color:#fff;transform:translateY(-1px)}
+.nm-home .nm-btn-p{background:var(--accent);color:var(--on-accent)}
+.nm-home .nm-btn-p:hover{background:var(--accent-d);color:var(--on-accent);transform:translateY(-1px)}
 .nm-home .nm-btn-g{background:var(--card);color:var(--text);border-color:var(--line)}
 .nm-home .nm-btn-g:hover{border-color:var(--accent);background:var(--soft)}
 .nm-hero-secondary{display:inline-flex;align-items:center;gap:8px;margin-top:20px;color:var(--text)!important;font-weight:650;text-decoration:none}
