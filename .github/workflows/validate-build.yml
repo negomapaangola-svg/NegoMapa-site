@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main, master]
   push:
-    branches: [main, master, feat/reconstrucao-paginas-produtos]
+    branches: [main, master, feat/reconstrucao-paginas-produtos, feat/fluxo-vagas-candidaturas]
   workflow_dispatch:
 
 permissions:
@@ -35,6 +35,12 @@ jobs:
 
       - name: Verificar lint
         run: npm run lint
+
+      - name: Testar fluxo de vagas e candidaturas
+        run: npm run test:vagas-flow
+
+      - name: Verificar integridade das migrações
+        run: python3 -I .github/scripts/guardiao_migracoes.py
 
       - name: Verificar TypeScript
         run: npx tsc --noEmit

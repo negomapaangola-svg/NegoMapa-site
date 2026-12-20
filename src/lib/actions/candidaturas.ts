@@ -41,6 +41,15 @@ const ESTADOS_CANDIDATURA: readonly EstadoCandidatura[] = [
   'arquivada',
 ]
 
+const TRANSICOES_POR_ESTADO: Record<EstadoCandidatura, readonly EstadoCandidatura[]> = {
+  enviada: ['vista', 'em_analise', 'aceite', 'rejeitada', 'arquivada'],
+  vista: ['em_analise', 'aceite', 'rejeitada', 'arquivada'],
+  em_analise: ['aceite', 'rejeitada', 'arquivada'],
+  aceite: [],
+  rejeitada: [],
+  arquivada: [],
+}
+
 const ROTULOS_ESTADO: Record<EstadoCandidatura, string> = {
   enviada: 'Enviada',
   vista: 'Vista',
@@ -308,6 +317,10 @@ export async function atualizarEstadoCandidatura(
   const vagaEmbed = candidatura.vaga as unknown as { company_id?: string } | { company_id?: string }[] | null
   const vagaEmpresaId = Array.isArray(vagaEmbed) ? vagaEmbed[0]?.company_id : vagaEmbed?.company_id
   if (!vagaEmpresaId || !idsEmpresas.includes(vagaEmpresaId) || (empresaActivaId && vagaEmpresaId !== empresaActivaId)) return { success: false, error: 'Acesso não autorizado.' }
+
+  if (!TRANSICOES_POR_ESTADO[candidatura.estado as EstadoCandidatura]?.includes(estado)) {
+    return { success: false, error: 'Esta alteração de estado não é permitida. As candidaturas concluídas não podem ser reabertas.' }
+  }
 
   const { data, error } = await supabase
     .from('candidaturas')

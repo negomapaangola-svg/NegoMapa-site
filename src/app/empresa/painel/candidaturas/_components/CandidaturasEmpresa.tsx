@@ -25,6 +25,15 @@ const ESTADOS: { valor: EstadoCandidatura; rotulo: string }[] = [
   { valor: 'arquivada', rotulo: 'Arquivada' },
 ]
 
+const PROXIMOS_ESTADOS: Record<string, EstadoCandidatura[]> = {
+  enviada: ['vista', 'em_analise', 'aceite', 'rejeitada', 'arquivada'],
+  vista: ['em_analise', 'aceite', 'rejeitada', 'arquivada'],
+  em_analise: ['aceite', 'rejeitada', 'arquivada'],
+  aceite: [],
+  rejeitada: [],
+  arquivada: [],
+}
+
 const ESTADO_ROTULO: Record<string, string> = Object.fromEntries(
   ESTADOS.map((opcao) => [opcao.valor, opcao.rotulo])
 )
@@ -115,7 +124,7 @@ export function CandidaturasEmpresa({ candidaturas, empresaId }: Props) {
           </div>
 
           <div className="flex flex-wrap gap-2 pt-1" role="group" aria-label="Alterar estado da candidatura">
-            {ESTADOS.map((opcao) => (
+            {(PROXIMOS_ESTADOS[candidatura.estado] ?? []).map((estadoSeguinte) => ESTADOS.find((opcao) => opcao.valor === estadoSeguinte)!).map((opcao) => (
               <Button
                 key={opcao.valor}
                 variant={opcao.valor === 'rejeitada' ? 'destructive' : 'outline'}
@@ -127,6 +136,9 @@ export function CandidaturasEmpresa({ candidaturas, empresaId }: Props) {
               </Button>
             ))}
           </div>
+          {PROXIMOS_ESTADOS[candidatura.estado]?.length === 0 && (
+            <p className="text-xs text-neutral-500 dark:text-cream-text/70">Estado final: esta candidatura já não pode ser alterada.</p>
+          )}
         </div>
       ))}
     </div>
