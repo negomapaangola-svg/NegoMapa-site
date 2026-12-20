@@ -50,7 +50,7 @@ export function PedidosCliente({ pedidos, prefill = null }: Props) {
     startTransition(async () => {
       const resultado = await criarPedido(formData)
       if (resultado.success) {
-        setFeedback({ tipo: 'sucesso', texto: 'Pedido enviado. Será contactado pelos profissionais disponíveis.' })
+        setFeedback({ tipo: 'sucesso', texto: 'Pedido enviado. O prestador recebeu o seu pedido. Poderá acompanhar aqui a resposta.' })
         formRef.current?.reset()
       } else {
         setFeedback({ tipo: 'erro', texto: resultado.error ?? 'Ocorreu um erro.' })
