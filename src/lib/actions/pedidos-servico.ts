@@ -45,7 +45,7 @@ export async function obterServicoParaPedido(
   const supabase = await createSupabaseServerClient()
   const { data, error } = await supabase
     .from('servicos')
-    .select('id, titulo, profissional_id, company_id, profissional:profissional_id(nome, estado), empresa:companies!company_id(name, is_approved, estado)')
+    .select('id, titulo, profissional_id, company_id, profissional:profissional_id(nome, estado)')
     .eq('id', servicoId)
     .eq('estado', 'aprovado')
     .maybeSingle()
@@ -58,9 +58,9 @@ export async function obterServicoParaPedido(
     if (!profissional || profissional.estado !== 'aprovado') return null
     return { servico_id: data.id, profissional_id: profissionalId, empresa_id: null, titulo_servico: data.titulo, nome_profissional: profissional.nome }
   }
-  const empresaEmbed = data.empresa as unknown
-  const empresa = (Array.isArray(empresaEmbed) ? empresaEmbed[0] : empresaEmbed) as { name: string; is_approved: boolean; estado: string } | null
-  if (!data.company_id || data.company_id !== profissionalId || !empresa || empresa.is_approved !== true || empresa.estado !== 'aprovado') return null
+  if (!data.company_id || data.company_id !== profissionalId) return null
+  const { data: empresa } = await supabase.from('empresas_publicas').select('id,name').eq('id', data.company_id).maybeSingle()
+  if (!empresa) return null
   return { servico_id: data.id, profissional_id: null, empresa_id: data.company_id, titulo_servico: data.titulo, nome_profissional: empresa.name }
 }
 
