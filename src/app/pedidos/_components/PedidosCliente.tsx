@@ -82,7 +82,8 @@ export function PedidosCliente({ pedidos, prefill = null }: Props) {
             Pedido de orçamento para <span className="font-medium">{prefill.titulo_servico}</span>, dirigido a{' '}
             <span className="font-medium">{prefill.nome_profissional}</span>.
             <input type="hidden" name="servico_id" value={prefill.servico_id} />
-            <input type="hidden" name="profissional_id" value={prefill.profissional_id} />
+            {prefill.profissional_id && <input type="hidden" name="profissional_id" value={prefill.profissional_id} />}
+            {prefill.empresa_id && <input type="hidden" name="empresa_id" value={prefill.empresa_id} />
           </div>
         ) : null}
 
