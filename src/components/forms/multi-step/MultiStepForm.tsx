@@ -31,6 +31,9 @@ export function MultiStepForm<T extends object>({
   const [index, setIndex] = useState(0)
   const [errors, setErrors] = useState<FormErrors>({})
   const headingRef = useRef<HTMLHeadingElement>(null)
+  const formRef = useRef<HTMLFormElement>(null)
+  const resumoRef = useRef<HTMLDivElement>(null)
+  const focarErroRef = useRef(false)
 
   const total = steps.length
   const step = steps[index]
@@ -44,6 +47,16 @@ export function MultiStepForm<T extends object>({
     }
     headingRef.current?.focus()
   }, [index])
+
+  // Após uma tentativa falhada de continuar, leva o foco ao primeiro campo inválido
+  // (ou ao resumo de erros, se o campo não for focável).
+  useEffect(() => {
+    if (!focarErroRef.current) return
+    focarErroRef.current = false
+    const primeiro = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')
+    if (primeiro) primeiro.focus()
+    else resumoRef.current?.focus()
+  }, [errors])
 
   function setField<K extends keyof T>(key: K, value: T[K]) {
     setData((prev) => ({ ...prev, [key]: value }))
@@ -59,6 +72,7 @@ export function MultiStepForm<T extends object>({
     e?.preventDefault()
     const stepErrors = validateStep(step, data)
     if (Object.keys(stepErrors).length > 0) {
+      focarErroRef.current = true
       setErrors(stepErrors)
       return
     }
@@ -109,7 +123,7 @@ export function MultiStepForm<T extends object>({
         </div>
       </div>
 
-      <form onSubmit={handleContinue} noValidate className="flex flex-col gap-6">
+      <form ref={formRef} onSubmit={handleContinue} noValidate className="flex flex-col gap-6">
         <header>
           <h2
             ref={headingRef}
@@ -129,6 +143,8 @@ export function MultiStepForm<T extends object>({
         {errorCount > 0 && (
           <div
             id={erroId}
+            ref={resumoRef}
+            tabIndex={-1}
             role="alert"
             className="rounded-[4px] border border-red-600 bg-red-50 p-4 text-sm font-semibold text-red-700 dark:bg-red-950/30 dark:text-red-200"
           >
@@ -144,7 +160,7 @@ export function MultiStepForm<T extends object>({
         </div>
 
         {/* Barra de ações sempre visível no fundo do cartão */}
-        <div className="sticky bottom-0 z-10 -mx-8 -mb-8 mt-2 flex flex-col-reverse gap-3 border-t border-neutral-100 bg-white p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div className="sticky bottom-0 z-10 -mx-8 -mb-8 mt-2 flex flex-col-reverse gap-3 border-t border-neutral-100 bg-white p-6 dark:border-neutral-700 dark:bg-neutral-900 sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <Button
             type="button"
             variant="secondary"

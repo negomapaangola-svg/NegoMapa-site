@@ -163,21 +163,30 @@ body {
   box-sizing: border-box;
 }
 
-:focus-visible {
-  outline: none;
-  ring: 2px;
-  ring-color: var(--color-primary-500);
-  ring-offset: 2px;
-  ring-offset-color: white;
+/* Foco visível por teclado (UX Fase 1, U1).
+   A regra anterior usava propriedades inexistentes (ring, ring-color, ring-offset)
+   e só removia o contorno, deixando sem indicador os elementos sem classes próprias.
+   Fica na camada base: as utilidades (focus-visible:outline-none, ring-*) continuam
+   a ganhar, por isso os componentes que já têm indicador próprio não ficam duplicados.
+   Cor: laranja escuro no claro (contraste ≥ 3:1 sobre o fundo) e laranja claro no escuro. */
+:root {
+  --focus-ring: var(--color-orange-700);
 }
 
-.dark :focus-visible {
-  ring-offset-color: var(--color-neutral-950);
+:root.dark {
+  --focus-ring: var(--color-orange-300);
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not(.light) :focus-visible {
-    ring-offset-color: var(--color-neutral-950);
+  :root:not(.light) {
+    --focus-ring: var(--color-orange-300);
+  }
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
   }
 }
 
