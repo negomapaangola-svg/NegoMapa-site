@@ -39,6 +39,9 @@ jobs:
       - name: Testar fluxo de vagas e candidaturas
         run: npm run test:vagas-flow
 
+      - name: Verificar integridade das migrações
+        run: python3 -I .github/scripts/guardiao_migracoes.py
+
       - name: Verificar TypeScript
         run: npx tsc --noEmit
 
