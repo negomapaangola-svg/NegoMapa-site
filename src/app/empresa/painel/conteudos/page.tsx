@@ -44,13 +44,18 @@ export default async function ConteudosEmpresaPage({ searchParams }: { searchPar
         <div className="mx-auto max-w-4xl space-y-6">
           <div>
             <h1 className="text-2xl font-bold text-ink dark:text-cream">Serviços e produtos</h1>
-            <div className="mt-3 flex flex-wrap gap-2"><Link href="/empresa/painel/pedidos"><Button variant="outline">Ver pedidos recebidos</Button></Link></div>
+            <div className="mt-3 flex flex-wrap gap-2"><Link href="/empresa/painel/pedidos"><Button variant="outline">Pedidos de produtos</Button></Link><Link href="/empresa/painel/pedidos-servico"><Button variant="outline">Pedidos de serviços</Button></Link></div>
             <p className="mt-1 text-sm text-neutral-600 dark:text-cream-text">Empresa: {company.name}</p>
           </div>
 
           <Card variant="liquid" padding="lg">
-            <CardHeader>
+            <CardHeader className="flex flex-row items-center justify-between gap-3">
               <CardTitle as="h2">Serviços</CardTitle>
+              {company.is_approved && company.estado === 'aprovado' && (
+                <Link href="/cadastrar-servico">
+                  <Button>Adicionar serviço</Button>
+                </Link>
+              )}
             </CardHeader>
             <CardContent>
               {servicos.length === 0 ? (

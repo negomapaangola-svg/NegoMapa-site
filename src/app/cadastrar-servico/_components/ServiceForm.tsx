@@ -1,7 +1,6 @@
 'use client'
 
 import * as React from 'react'
-import { useActionState } from 'react'
 import { createService } from '@/lib/actions/servicos'
 import { Button } from '@/components/ui/Button'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/Card'
@@ -35,6 +34,10 @@ export function ServiceForm({ categorias }: ServiceFormProps) {
   const [fieldErrors, setFieldErrors] = React.useState<Record<string, string>>({})
   const [status, setStatus] = React.useState<'idle' | 'submitting' | 'success'>('idle')
   const [generalError, setGeneralError] = React.useState<string | null>(null)
+
+  const camposObrigatorios = ['titulo', 'categoria_id', 'descricao', 'preco_tipo', 'whatsapp', 'provincia', 'municipio'] as const
+  const camposPreenchidos = camposObrigatorios.filter((campo) => Boolean(formData[campo].trim())).length
+  const progresso = Math.round((camposPreenchidos / camposObrigatorios.length) * 100)
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target
@@ -96,13 +99,25 @@ export function ServiceForm({ categorias }: ServiceFormProps) {
         </CardDescription>
       </CardHeader>
       <CardContent>
+        <div className="mb-6 rounded-xl border border-card-border bg-neutral-50 p-4 dark:bg-neutral-800/60" aria-label="Progresso do formulário">
+          <div className="flex items-center justify-between gap-3 text-sm">
+            <span className="font-semibold text-ink dark:text-cream">Progresso do serviço</span>
+            <span className="tabular-nums text-neutral-600 dark:text-cream-text">{camposPreenchidos} de {camposObrigatorios.length} campos obrigatórios</span>
+          </div>
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-700">
+            <div className="h-full rounded-full bg-orange-600 transition-[width] duration-200 motion-reduce:transition-none" style={{ width: progresso + '%' }} />
+          </div>
+          <p className="mt-2 text-xs text-neutral-600 dark:text-cream-text" aria-live="polite">{progresso === 100 ? 'Todos os campos obrigatórios estão preenchidos.' : 'Pode preencher por partes. Os dados permanecem no formulário se ocorrer um erro.'}</p>
+        </div>
         <form id="service-form" onSubmit={handleSubmit} className="space-y-5" noValidate>
           {generalError && (
-            <div className="p-4 rounded-[4px] bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-sm">
+            <div role="alert" aria-live="assertive" className="p-4 rounded-[4px] bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-sm">
               {generalError}
             </div>
           )}
 
+          <section aria-labelledby="dados-basicos-titulo" className="space-y-4">
+            <h3 id="dados-basicos-titulo" className="border-b border-card-border pb-2 text-base font-bold text-ink dark:text-cream">1. Dados do serviço</h3>
           <div>
             <label htmlFor="titulo" className="block text-sm font-medium text-ink dark:text-cream mb-2">
               Título do Serviço <span className="text-red-500">*</span>
@@ -114,7 +129,7 @@ export function ServiceForm({ categorias }: ServiceFormProps) {
               value={formData.titulo}
               onChange={handleChange}
               placeholder="Ex: Instalação de Ar Condicionado, Design de Logótipos, Aulas de Matemática..."
-              className={`w-full px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.titulo ? 'border-red-500' : ''}`}
+              className={`w-full min-h-11 px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.titulo ? 'border-red-500' : ''}`}
               disabled={status === 'submitting'}
               required
               maxLength={100}
@@ -131,7 +146,7 @@ export function ServiceForm({ categorias }: ServiceFormProps) {
               name="categoria_id"
               value={formData.categoria_id}
               onChange={handleChange}
-              className={`w-full px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.categoria_id ? 'border-red-500' : ''}`}
+              className={`w-full min-h-11 px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.categoria_id ? 'border-red-500' : ''}`}
               disabled={status === 'submitting'}
               required
             >
@@ -154,13 +169,16 @@ export function ServiceForm({ categorias }: ServiceFormProps) {
               onChange={handleChange}
               rows={5}
               placeholder="Descreva o serviço em detalhe: o que inclui, metodologia, materiais, prazos, garantias..."
-              className={`w-full px-3 py-2 border border-card-border rounded-[4px] shadow-sm resize-y focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.descricao ? 'border-red-500' : ''}`}
+              className={`w-full min-h-11 px-3 py-2 border border-card-border rounded-[4px] shadow-sm resize-y focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.descricao ? 'border-red-500' : ''}`}
               disabled={status === 'submitting'}
               required
             />
             {fieldErrors.descricao && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{fieldErrors.descricao}</p>}
           </div>
 
+          </section>
+          <section aria-labelledby="preco-titulo" className="space-y-4">
+          <h3 id="preco-titulo" className="border-b border-card-border pb-2 text-base font-bold text-ink dark:text-cream">2. Preço e contacto</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label htmlFor="preco" className="block text-sm font-medium text-ink dark:text-cream mb-2">
@@ -175,7 +193,7 @@ export function ServiceForm({ categorias }: ServiceFormProps) {
                 placeholder="0.00"
                 step="0.01"
                 min="0"
-                className={`w-full px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.preco ? 'border-red-500' : ''}`}
+                className={`w-full min-h-11 px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.preco ? 'border-red-500' : ''}`}
                 disabled={status === 'submitting'}
               />
               {fieldErrors.preco && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{fieldErrors.preco}</p>}
@@ -190,7 +208,7 @@ export function ServiceForm({ categorias }: ServiceFormProps) {
                 name="preco_tipo"
                 value={formData.preco_tipo}
                 onChange={handleChange}
-                className={`w-full px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.preco_tipo ? 'border-red-500' : ''}`}
+                className={`w-full min-h-11 px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.preco_tipo ? 'border-red-500' : ''}`}
                 disabled={status === 'submitting'}
                 required
               >
@@ -214,13 +232,16 @@ export function ServiceForm({ categorias }: ServiceFormProps) {
               value={formData.whatsapp}
               onChange={handleChange}
               placeholder="(99) 99999-9999"
-              className={`w-full px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.whatsapp ? 'border-red-500' : ''}`}
+              className={`w-full min-h-11 px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.whatsapp ? 'border-red-500' : ''}`}
               disabled={status === 'submitting'}
               required
             />
             {fieldErrors.whatsapp && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{fieldErrors.whatsapp}</p>}
           </div>
 
+          </section>
+          <section aria-labelledby="localizacao-titulo" className="space-y-4">
+          <h3 id="localizacao-titulo" className="border-b border-card-border pb-2 text-base font-bold text-ink dark:text-cream">3. Localização</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label htmlFor="provincia" className="block text-sm font-medium text-ink dark:text-cream mb-2">
@@ -231,7 +252,7 @@ export function ServiceForm({ categorias }: ServiceFormProps) {
                 name="provincia"
                 value={formData.provincia}
                 onChange={handleChange}
-                className={`w-full px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.provincia ? 'border-red-500' : ''}`}
+                className={`w-full min-h-11 px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.provincia ? 'border-red-500' : ''}`}
                 disabled={status === 'submitting'}
                 required
               >
@@ -277,6 +298,17 @@ export function ServiceForm({ categorias }: ServiceFormProps) {
             </div>
           </div>
 
+          </section>
+          <section aria-labelledby="revisao-titulo" className="rounded-xl border border-card-border p-4">
+            <h3 id="revisao-titulo" className="font-bold text-ink dark:text-cream">4. Rever antes de enviar</h3>
+            <p className="mt-1 text-sm text-neutral-600 dark:text-cream-text">Confirme se o título, a categoria, o preço, o contacto e a localização estão correctos. Depois de enviar, o serviço ficará pendente de aprovação.</p>
+            <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+              <div><dt className="text-neutral-500 dark:text-cream-text/70">Título</dt><dd className="font-medium text-ink dark:text-cream">{formData.titulo || 'Por preencher'}</dd></div>
+              <div><dt className="text-neutral-500 dark:text-cream-text/70">Categoria</dt><dd className="font-medium text-ink dark:text-cream">{categorias.find((categoria) => categoria.id === formData.categoria_id)?.nome || 'Por seleccionar'}</dd></div>
+              <div><dt className="text-neutral-500 dark:text-cream-text/70">Preço</dt><dd className="font-medium text-ink dark:text-cream">{PRECO_TIPOS.find((tipo) => tipo.value === formData.preco_tipo)?.label || 'Por definir'}{formData.preco ? ' · ' + formData.preco + ' Kz' : ''}</dd></div>
+              <div><dt className="text-neutral-500 dark:text-cream-text/70">Localização</dt><dd className="font-medium text-ink dark:text-cream">{[formData.municipio, formData.provincia].filter(Boolean).join(', ') || 'Por preencher'}</dd></div>
+            </dl>
+          </section>
           <div className="p-4 rounded-[4px] bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800">
             <p className="text-sm text-orange-700 dark:text-orange-300">
               <strong>Importante:</strong> O serviço será criado com estado <strong>pendente</strong> e passará por revisão
@@ -291,7 +323,7 @@ export function ServiceForm({ categorias }: ServiceFormProps) {
           type="submit"
           form="service-form"
           disabled={status === 'submitting'}
-          className="w-full sm:w-auto"
+          className="min-h-12 w-full sm:w-auto"
           size="lg"
         >
           {status === 'submitting' ? (
@@ -305,7 +337,7 @@ export function ServiceForm({ categorias }: ServiceFormProps) {
           ) : status === 'success' ? (
             'Serviço cadastrado! A redirecionar...'
           ) : (
-            'Cadastrar Serviço'
+            'Publicar serviço para aprovação'
           )}
         </Button>
       </CardFooter>

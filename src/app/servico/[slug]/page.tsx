@@ -41,7 +41,8 @@ interface ServiceRaw {
   municipio: string | null;
   created_at: string;
   estado: string;
-  profissional_id: string;
+  profissional_id: string | null;
+  company_id: string | null;
   categoria:
     | { id: string; nome: string; slug: string; ativo: boolean }
     | { id: string; nome: string; slug: string; ativo: boolean }[]
@@ -66,7 +67,7 @@ async function getService(slug: string): Promise<ServiceDetail | null> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from('servicos')
-    .select('id,slug,titulo,descricao,preco,preco_tipo,whatsapp,provincia,municipio,created_at,estado,profissional_id,categoria:categoria_id(id,nome,slug,ativo)')
+    .select('id,slug,titulo,descricao,preco,preco_tipo,whatsapp,provincia,municipio,created_at,estado,profissional_id,company_id,categoria:categoria_id(id,nome,slug,ativo)')
     .eq('slug', slug)
     .eq('estado', 'aprovado')
     .eq('categoria_id.ativo', true)
@@ -114,7 +115,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const service = await getService(slug);
   if (!service) return { title: 'Serviço não encontrado | NegóMapa' };
 
-  const profissional = await obterProfissionalContactoPorId(service.profissional_id);
+  const profissional = service.profissional_id ? await obterProfissionalContactoPorId(service.profissional_id) : null;
   return {
     title: `${service.titulo} | NegóMapa`,
     description: service.descricao || `Serviço de ${service.titulo} por ${profissional?.nome ?? 'profissional'}.`,
@@ -162,9 +163,15 @@ export default async function ServicoPage({ params }: { params: Promise<{ slug: 
   if (!service) notFound();
 
   // A vista pública só devolve profissionais aprovados; se não existir, o serviço não é publicado.
-  const profissional: ProfissionalContactoPublico | null =
-    await obterProfissionalContactoPorId(service.profissional_id);
-  if (!profissional) notFound();
+  const profissional: ProfissionalContactoPublico | null = service.profissional_id ? await obterProfissionalContactoPorId(service.profissional_id) : null;
+  if (!profissional) {
+    const supabase = await createSupabaseServerClient();
+    const { data: empresa } = service.company_id ? await supabase.from('empresas_publicas').select('id,name,slug,whatsapp,province,city').eq('id', service.company_id).eq('is_approved', true).maybeSingle() : { data: null };
+    if (!empresa) notFound();
+    const user = await getUser();
+    const local = [service.municipio, service.provincia].filter(Boolean).join(', ');
+    return <MainLayout><section className="min-h-screen bg-cream py-8 dark:bg-navy-dark"><div className="mx-auto max-w-4xl px-4"><Link href="/servicos" className="text-sm font-semibold text-orange-700">← Voltar aos serviços</Link><Card variant="liquid" padding="lg" className="mt-5"><Badge variant="neutral">Serviço aprovado</Badge><h1 className="mt-3 text-3xl font-bold text-ink dark:text-cream">{service.titulo}</h1><p className="mt-2 text-sm text-neutral-600 dark:text-cream-text">{local || 'Localização não indicada'}</p><p className="mt-5 text-2xl font-bold text-orange-700 dark:text-orange-300">{formatPreco(service)}</p><h2 className="mt-7 font-semibold text-ink dark:text-cream">Sobre este serviço</h2><p className="mt-2 whitespace-pre-wrap text-neutral-700 dark:text-cream-text">{service.descricao || 'Sem descrição adicional.'}</p><div className="mt-6 rounded-xl border border-card-border p-4"><p className="font-semibold text-ink dark:text-cream">{empresa.name}</p><p className="mt-1 text-sm text-neutral-600 dark:text-cream-text">{[empresa.city, empresa.province].filter(Boolean).join(', ')}</p><Link href={'/empresa/' + empresa.slug} className="mt-3 inline-flex text-sm font-semibold text-orange-700 underline">Ver perfil da empresa</Link></div><div className="mt-6 flex flex-wrap gap-3"><ServiceWhatsApp telefone={service.whatsapp || empresa.whatsapp} fallbackTelefone={empresa.whatsapp} label="Contactar no WhatsApp"/><Link href={user ? '/pedidos?servico=' + service.id + '&empresa=' + empresa.id : '/login?redirectTo=' + encodeURIComponent('/pedidos?servico=' + service.id + '&empresa=' + empresa.id)} className="inline-flex min-h-12 items-center rounded-xl bg-orange-700 px-5 py-3 text-sm font-bold text-white">Pedir orçamento</Link></div></Card></div></section></MainLayout>;
+  }
 
   const [user, permissaoContacto, media, avaliacoes, relacionados] = await Promise.all([
     getUser(),

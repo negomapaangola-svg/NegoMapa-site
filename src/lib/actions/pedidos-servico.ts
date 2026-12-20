@@ -26,7 +26,8 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 
 export type ServicoParaPedido = {
   servico_id: string
-  profissional_id: string
+  profissional_id: string | null
+  empresa_id: string | null
   titulo_servico: string
   nome_profissional: string
 }
@@ -44,24 +45,23 @@ export async function obterServicoParaPedido(
   const supabase = await createSupabaseServerClient()
   const { data, error } = await supabase
     .from('servicos')
-    .select('id, titulo, profissional_id, profissional:profissional_id(nome, estado)')
+    .select('id, titulo, profissional_id, company_id, profissional:profissional_id(nome, estado)')
     .eq('id', servicoId)
     .eq('estado', 'aprovado')
     .maybeSingle()
 
   if (error || !data) return null
-  if (data.profissional_id !== profissionalId) return null
-
-  const embed = data.profissional as unknown
-  const profissional = (Array.isArray(embed) ? embed[0] : embed) as { nome: string; estado: string } | null
-  if (!profissional || profissional.estado !== 'aprovado') return null
-
-  return {
-    servico_id: data.id,
-    profissional_id: profissionalId,
-    titulo_servico: data.titulo,
-    nome_profissional: profissional.nome,
+  if (data.profissional_id) {
+    if (data.profissional_id !== profissionalId) return null
+    const embed = data.profissional as unknown
+    const profissional = (Array.isArray(embed) ? embed[0] : embed) as { nome: string; estado: string } | null
+    if (!profissional || profissional.estado !== 'aprovado') return null
+    return { servico_id: data.id, profissional_id: profissionalId, empresa_id: null, titulo_servico: data.titulo, nome_profissional: profissional.nome }
   }
+  if (!data.company_id || data.company_id !== profissionalId) return null
+  const { data: empresa } = await supabase.from('empresas_publicas').select('id,name').eq('id', data.company_id).maybeSingle()
+  if (!empresa) return null
+  return { servico_id: data.id, profissional_id: null, empresa_id: data.company_id, titulo_servico: data.titulo, nome_profissional: empresa.name }
 }
 
 async function contaClienteActiva(supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>, userId: string): Promise<boolean> {
@@ -92,7 +92,13 @@ export async function listarMeusPedidos(): Promise<{ success: true; data: Pedido
     return { success: false, error: 'Não foi possível carregar os pedidos.' }
   }
 
-  return { success: true, data: (data ?? []) as PedidoServico[] }
+  const { data: pedidosEmpresa, error: erroEmpresa } = await supabase.from('pedidos_servico_empresa')
+    .select('id,titulo,descricao,provincia,data_preferida,orcamento,contacto,estado,criada_em')
+    .eq('cliente_id', user.id).order('criada_em', { ascending: false })
+  if (erroEmpresa) console.error('Erro ao listar pedidos para empresas:', erroEmpresa.code)
+  const todos = [...(data ?? []), ...(pedidosEmpresa ?? [])] as PedidoServico[]
+  todos.sort((a, b) => new Date(b.criada_em).getTime() - new Date(a.criada_em).getTime())
+  return { success: true, data: todos }
 }
 
 /** Conta de profissional? A RLS (utilizador_e_profissional) é a barreira real; isto só antecipa a mensagem. */
@@ -124,10 +130,12 @@ export async function criarPedido(formData: FormData): Promise<ResultadoPedido> 
   const contacto = String(formData.get('contacto') ?? '').trim()
   const servicoId = String(formData.get('servico_id') ?? '').trim()
   const profissionalId = String(formData.get('profissional_id') ?? '').trim()
+  const empresaId = String(formData.get('empresa_id') ?? '').trim()
 
-  if (servicoId && !profissionalId) {
-    return { success: false, error: 'Um pedido de serviço tem de indicar o profissional.' }
+  if (servicoId && !profissionalId && !empresaId) {
+    return { success: false, error: 'Um pedido de serviço tem de indicar o prestador.' }
   }
+  if (empresaId && !UUID_REGEX.test(empresaId)) return { success: false, error: 'Empresa inválida.' }
   if (profissionalId && !UUID_REGEX.test(profissionalId)) {
     return { success: false, error: 'Profissional inválido.' }
   }
@@ -156,6 +164,23 @@ export async function criarPedido(formData: FormData): Promise<ResultadoPedido> 
   }
   if (contacto.length < 3 || contacto.length > 120) {
     return { success: false, error: 'Indique um contacto (entre 3 e 120 caracteres).' }
+  }
+
+  if (empresaId) {
+    const { data: servico, error: erroServico } = await supabase.from('servicos')
+      .select('id,company_id,estado').eq('id', servicoId).eq('company_id', empresaId).eq('estado', 'aprovado').maybeSingle()
+    if (erroServico || !servico) return { success: false, error: 'Este serviço de empresa já não está disponível.' }
+    const { error } = await supabase.from('pedidos_servico_empresa').insert({
+      servico_id: servico.id, empresa_id: empresaId, cliente_id: user.id, titulo, descricao, provincia,
+      data_preferida: dataPreferida || null, orcamento, contacto, estado: 'novo',
+    })
+    if (error) {
+      console.error('Erro ao criar pedido para empresa:', error.code)
+      return { success: false, error: 'Não foi possível enviar o pedido. Tente novamente.' }
+    }
+    revalidatePath('/pedidos')
+    revalidatePath('/empresa/painel/pedidos-servico')
+    return { success: true }
   }
 
   if (await utilizadorEProfissional(supabase)) {
@@ -209,7 +234,10 @@ export async function cancelarPedido(pedidoId: string): Promise<ResultadoPedido>
     return { success: false, error: 'Não foi possível cancelar o pedido.' }
   }
   if (!data || data.length === 0) {
-    return { success: false, error: 'Só é possível cancelar pedidos novos ou em análise.' }
+    const { data: pedidoEmpresa, error: erroEmpresa } = await supabase.from('pedidos_servico_empresa')
+      .update({ estado: 'cancelado', actualizado_em: new Date().toISOString() })
+      .eq('id', pedidoId).eq('cliente_id', user.id).in('estado', [...ESTADOS_CANCELAVEIS]).select('id')
+    if (erroEmpresa || !pedidoEmpresa?.length) return { success: false, error: 'Só é possível cancelar pedidos novos ou em análise.' }
   }
 
   revalidatePath('/pedidos')
