@@ -1,6 +1,7 @@
 'use client'
 
 import * as React from 'react'
+import { useToast } from '@/components/ui/ToastProvider'
 import Link from 'next/link'
 import { Button } from '@/components/ui/Button'
 import { criarCandidatura } from '@/lib/actions/candidaturas'
@@ -16,6 +17,7 @@ const campo =
 
 export function CandidaturaForm({ vagaId, nomeInicial = '', contactoInicial = '' }: Props) {
   const [pending, startTransition] = React.useTransition()
+  const { toast } = useToast()
   const [feedback, setFeedback] = React.useState<{ tipo: 'sucesso' | 'erro'; texto: string } | null>(null)
   const formRef = React.useRef<HTMLFormElement>(null)
   const feedbackRef = React.useRef<HTMLDivElement>(null)
@@ -37,7 +39,9 @@ export function CandidaturaForm({ vagaId, nomeInicial = '', contactoInicial = ''
     startTransition(async () => {
       const resultado = await criarCandidatura(vagaId, formData)
       if (resultado.success) {
-        setFeedback({ tipo: 'sucesso', texto: 'Candidatura enviada. Pode acompanhá-la em As Minhas Candidaturas.' })
+        // Sucesso em toast (UX U20); erros continuam junto ao formulário.
+        toast({ type: 'success', title: 'Candidatura enviada', description: 'Pode acompanhá-la em As Minhas Candidaturas.' })
+        setFeedback(null)
         // Mantém nome e contacto pré-preenchidos; limpa só a mensagem e o CV.
         const form = formRef.current
         if (form) {
