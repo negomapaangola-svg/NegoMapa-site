@@ -6,15 +6,38 @@ import { HomeComoFunciona } from '@/components/home/HomeComoFunciona';
 import { HomeConfianca } from '@/components/home/HomeConfianca';
 import { HomeCtaFinal } from '@/components/home/HomeCtaFinal';
 import { HomeStyles } from '@/components/home/HomeStyles';
+import { HomeAtalhos } from '@/components/home/HomeAtalhos';
+import { obterContextoUtilizador, eProfissionalAprovado, eEmpresaAprovada, type ContextoUtilizador } from '@/lib/permissoes';
+import { getActiveCategories } from '@/lib/actions/servicos';
 
-export default function Home() {
+type CtaPublicar = { href: string; label: string } | null;
+
+/** Ação de publicar conforme o papel (UX U16). Falha em silêncio para a versão de visitante. */
+function ctaPublicarPara(contexto: ContextoUtilizador | null): CtaPublicar {
+  if (contexto?.administrador) return null;
+  if (contexto && (eProfissionalAprovado(contexto) || eEmpresaAprovada(contexto))) {
+    return { href: '/cadastrar-servico', label: 'Publicar serviço' };
+  }
+  if (contexto?.autenticado) {
+    return { href: '/cadastrar-profissional', label: 'Tornar-se profissional' };
+  }
+  return { href: '/registar?redirectTo=%2Fcadastrar-servico', label: 'Criar conta para publicar' };
+}
+
+export default async function Home() {
+  const [contexto, categorias] = await Promise.all([
+    obterContextoUtilizador().catch(() => null),
+    getActiveCategories().catch(() => []),
+  ]);
+
   return (
     <MainLayout hideGlobalSearch>
       <div className="nm-home">
         <HomeStyles />
         <div className="nm-wrap">
-          <HomeHero>
+          <HomeHero ctaPublicar={ctaPublicarPara(contexto)}>
             <HomeSearch />
+            <HomeAtalhos categorias={categorias} />
           </HomeHero>
           <HomeCaminhos />
           <HomeComoFunciona />

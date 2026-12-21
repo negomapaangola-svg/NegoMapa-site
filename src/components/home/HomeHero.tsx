@@ -4,9 +4,11 @@ import Link from 'next/link';
 
 interface HomeHeroProps {
   children?: ReactNode;
+  /** Ação de publicar, adaptada ao papel do visitante (UX U16). Sem valor, não aparece. */
+  ctaPublicar?: { href: string; label: string } | null;
 }
 
-export function HomeHero({ children }: HomeHeroProps) {
+export function HomeHero({ children, ctaPublicar }: HomeHeroProps) {
   return (
     <section className="nm-hero" aria-labelledby="hero-title">
       <div className="nm-hero-media">
@@ -27,9 +29,11 @@ export function HomeHero({ children }: HomeHeroProps) {
           Pesquise serviços e produtos perto de si, descubra profissionais qualificados, empresas e vagas de emprego.
         </p>
         {children}
-        <Link href="/cadastrar-servico" className="nm-hero-secondary">
-          Publicar serviço <span aria-hidden="true">→</span>
-        </Link>
+        {ctaPublicar && (
+          <Link href={ctaPublicar.href} className="nm-hero-secondary">
+            {ctaPublicar.label} <span aria-hidden="true">→</span>
+          </Link>
+        )}
       </div>
     </section>
   );
