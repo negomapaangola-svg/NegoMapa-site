@@ -7,6 +7,8 @@ const css = `
 .dark .nm-home{--bg:#101820;--text:#f5f1ed;--muted:#c0c8cf;--line:rgba(220,230,240,.17);--card:rgba(28,39,49,.82);--soft:rgba(89,55,34,.34);--accent:#ff914d;--accent-d:#f47731;--on-accent:#10222E;color-scheme:dark}
 @media(prefers-color-scheme:dark){:root:not(.light) .nm-home{--bg:#101820;--text:#f5f1ed;--muted:#c0c8cf;--line:rgba(220,230,240,.17);--card:rgba(28,39,49,.82);--soft:rgba(89,55,34,.34);--accent:#ff914d;--accent-d:#f47731;--on-accent:#10222E;color-scheme:dark}}
 .nm-home *{box-sizing:border-box}
+@keyframes nm-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.nm-home .nm-path-card,.nm-home .nm-step{animation:nm-rise var(--duration-fast) var(--ease-out-soft) both;animation-delay:calc(var(--i,0) * 20ms)}
 .nm-home a{color:inherit}
 .nm-home h1,.nm-home h2,.nm-home h3{margin:0;line-height:1.2;text-wrap:balance}
 .nm-home h1{font-size:clamp(2.15rem,5.2vw,4.1rem);letter-spacing:-.045em;font-weight:800;max-width:24ch}

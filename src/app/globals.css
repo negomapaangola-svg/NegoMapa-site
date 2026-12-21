@@ -116,9 +116,12 @@
   --radius-2xl: 1rem;
   --radius-full: 9999px;
 
-  --animate-fast: 150ms ease;
-  --animate-normal: 200ms ease;
-  --animate-slow: 300ms ease;
+  /* Movimento (UX U25): duração e curva únicas. Só 150–300 ms. A redução de movimento
+     é tratada na regra global de prefers-reduced-motion. */
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 300ms;
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   --breakpoint-sm: 640px;
   --breakpoint-md: 768px;
@@ -399,3 +402,11 @@ pre {
   .toast-viewport { left: max(.75rem, env(safe-area-inset-left)); right: max(.75rem, env(safe-area-inset-right)); width: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .toast-card { animation: none; } }
+
+/* Entrada do menu móvel (UX U26): só entrada, 200 ms. */
+@keyframes menu-enter { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+.mobile-menu-panel { animation: menu-enter var(--duration-base) var(--ease-out-soft) both; }
+
+/* Confirmação de sucesso (UX U28): entrada curta, sem atraso. */
+@keyframes sucesso-enter { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: none; } }
+.sucesso-enter { animation: sucesso-enter var(--duration-base) var(--ease-out-soft) both; }

@@ -95,7 +95,7 @@ export function CandidaturaForm({ vagaId, nomeInicial = '', contactoInicial = ''
 
       {feedback && (
         <div ref={feedbackRef} tabIndex={-1} role={feedback.tipo === 'erro' ? 'alert' : 'status'} aria-live="polite" className={feedback.tipo === 'sucesso'
-          ? 'scroll-mt-24 px-4 py-3 rounded-[4px] border border-green-300 bg-green-50 text-green-800 dark:bg-green-900/20 dark:text-green-300 dark:border-green-800'
+          ? 'sucesso-enter scroll-mt-24 px-4 py-3 rounded-[4px] border border-green-300 bg-green-50 text-green-800 dark:bg-green-900/20 dark:text-green-300 dark:border-green-800'
           : 'scroll-mt-24 px-4 py-3 rounded-[4px] border border-red-300 bg-red-50 text-red-800 dark:bg-red-900/20 dark:text-red-300 dark:border-red-800'}>
           {feedback.texto}
           {feedback.tipo === 'sucesso' && (
