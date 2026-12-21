@@ -3,10 +3,10 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getUser } from '@/lib/auth'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
-import { pedirEliminacaoPropria, confirmarEliminacaoPropria } from '@/lib/actions/conta-estado'
-import { FormSubmitButton } from '@/components/ui/FormSubmitButton'
+import { desativarContaComConfirmacao, eliminarContaPropria } from '@/lib/actions/conta-estado'
+import { AcoesConta } from './AcoesConta'
 
-export const metadata: Metadata = { title: 'Eliminar conta | NegóMapa' }
+export const metadata: Metadata = { title: 'Gerir conta | NegóMapa' }
 
 export default async function EliminarContaPage() {
   const user = await getUser()
@@ -15,12 +15,11 @@ export default async function EliminarContaPage() {
   const { data } = await supabase.from('profiles').select('account_status').eq('id', user.id).maybeSingle()
   const status = data?.account_status ?? 'active'
   return <section className="mx-auto max-w-2xl space-y-5">
-    <header><h1 className="text-2xl font-semibold text-red-700 dark:text-red-300">Eliminar conta</h1><p className="mt-1 text-sm text-slate-500">A eliminação é permanente. Leia as consequências antes de confirmar.</p></header>
-    <div className="space-y-4 rounded-2xl border border-red-300 bg-white p-5 dark:border-red-900 dark:bg-slate-900">
-      <p className="text-sm text-slate-600 dark:text-slate-300">O pedido inicia um processo de eliminação. Para concluir, terá de escrever exactamente ELIMINAR. Os dados e conteúdos associados serão removidos de acordo com as regras da plataforma.</p>
-      {status !== 'pending_deletion' && status !== 'deleted' && <form action={pedirEliminacaoPropria}><FormSubmitButton pendingText="A enviar pedido…" className="min-h-11 rounded-xl border border-red-400 px-4 text-sm font-semibold text-red-700">Pedir eliminação da conta</FormSubmitButton></form>}
-      {status === 'pending_deletion' && <form action={confirmarEliminacaoPropria} className="space-y-3"><label className="block space-y-1.5 text-sm font-medium">Escreva ELIMINAR para confirmar<input name="confirmacao" required autoComplete="off" className="min-h-11 w-full rounded-xl border border-red-300 bg-white px-3 dark:bg-slate-950" /></label><FormSubmitButton pendingText="A eliminar…" className="min-h-11 rounded-xl bg-red-700 px-4 text-sm font-semibold text-white">Confirmar eliminação permanente</FormSubmitButton></form>}
-      {status === 'deleted' && <p className="text-sm text-red-700">Esta conta foi eliminada.</p>}
+    <header><h1 className="text-2xl font-semibold tracking-tight">Gerir conta</h1><p className="mt-1 text-sm text-slate-500">Escolha entre desactivar temporariamente ou eliminar permanentemente a sua conta.</p></header>
+    <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+      <div><h2 className="font-semibold">Desactivar conta</h2><p className="mt-1 text-sm text-slate-600 dark:text-slate-300">O acesso será interrompido, mas os seus dados serão conservados para permitir a reactivação.</p></div>
+      <div><h2 className="font-semibold">Eliminar conta</h2><p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Remove permanentemente a conta e os dados associados. Esta acção não pode ser revertida.</p></div>
+      <AcoesConta status={status} desativarAction={desativarContaComConfirmacao} eliminarAction={eliminarContaPropria} />
     </div>
     <Link href="/conta/configuracoes" className="text-sm font-semibold text-orange-700 underline">Voltar às configurações</Link>
   </section>
