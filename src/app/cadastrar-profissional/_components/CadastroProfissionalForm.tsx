@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { Card } from "@/components/ui/Card"
-import { MultiStepForm } from "@/components/forms/multi-step/MultiStepForm"
+import { MultiStepForm, limparRascunho } from "@/components/forms/multi-step/MultiStepForm"
 import { criarPerfilProfissional } from "@/lib/actions/profissional-painel"
 import {
   buildEtapasProfissional,
@@ -26,6 +26,38 @@ export function CadastroProfissionalForm({ categorias }: { categorias: ReadonlyA
         </h2>
         <p className="mt-3 text-neutral-600 dark:text-cream-text">
           O seu cadastro foi gravado e enviado para aprovação. A sua conta continua como cliente até a equipa NegóMapa aprovar o perfil profissional.
+        </p>
+        <ol aria-label="Estado do cadastro" className="mt-6 space-y-3">
+          {[
+            { rotulo: "Enviado", detalhe: "Recebemos os seus dados.", estado: "feito" },
+            { rotulo: "Em análise", detalhe: "A equipa NegóMapa revê o seu perfil.", estado: "atual" },
+            { rotulo: "Aprovado", detalhe: "O seu perfil fica público e passa a receber pedidos.", estado: "pendente" },
+          ].map((passo) => (
+            <li key={passo.rotulo} className="flex items-start gap-3" aria-current={passo.estado === "atual" ? "step" : undefined}>
+              <span
+                aria-hidden="true"
+                className={
+                  passo.estado === "feito"
+                    ? "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-green-700 text-sm font-bold text-white"
+                    : passo.estado === "atual"
+                      ? "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-orange-700 text-xs font-bold text-orange-700 dark:border-orange-300 dark:text-orange-300"
+                      : "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-neutral-300 text-xs text-neutral-500 dark:border-neutral-600"
+                }
+              >
+                {passo.estado === "feito" ? "✓" : passo.estado === "atual" ? "•" : ""}
+              </span>
+              <span>
+                <span className="block font-semibold text-neutral-900 dark:text-neutral-50">
+                  {passo.rotulo}
+                  <span className="sr-only">{passo.estado === "feito" ? " (concluído)" : passo.estado === "atual" ? " (em curso)" : " (por fazer)"}</span>
+                </span>
+                <span className="block text-sm text-neutral-600 dark:text-cream-text">{passo.detalhe}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-4 text-sm text-neutral-600 dark:text-cream-text">
+         X
         </p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           <Link
@@ -54,6 +86,7 @@ export function CadastroProfissionalForm({ categorias }: { categorias: ReadonlyA
       <MultiStepForm<DadosProfissional>
         steps={etapas}
         initialData={dadosVazios}
+        draftKey="cadastro-profissional"
         submitting={submitting}
         onSubmit={(data) => {
           setErro(null)
@@ -74,7 +107,10 @@ export function CadastroProfissionalForm({ categorias }: { categorias: ReadonlyA
               telefone: data.telefone,
               whatsapp: data.mesmoNumeroWhatsapp ? data.telefone : data.whatsapp,
             })
-            if (resultado.success) setEnviado(true)
+            if (resultado.success) {
+              limparRascunho("cadastro-profissional")
+              setEnviado(true)
+            }
             else setErro(resultado.error ?? "Não foi possível guardar o cadastro. Tente novamente.")
           })
         }}
