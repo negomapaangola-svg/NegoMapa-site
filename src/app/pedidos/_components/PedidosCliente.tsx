@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button'
 import { PROVINCIAS_ANGOLA } from '@/lib/listas-selecao'
 import { PedidoServico, ServicoParaPedido, cancelarPedido, criarPedido } from '@/lib/actions/pedidos-servico'
 import { formatDate } from '@/lib/utils'
+import { useToast } from '@/components/ui/ToastProvider'
 
 type Props = {
   pedidos: PedidoServico[]
@@ -35,6 +36,7 @@ const campo =
 
 export function PedidosCliente({ pedidos, prefill = null }: Props) {
   const [pending, startTransition] = React.useTransition()
+  const { toast } = useToast()
   const [feedback, setFeedback] = React.useState<{ tipo: 'sucesso' | 'erro'; texto: string } | null>(null)
   const formRef = React.useRef<HTMLFormElement>(null)
   const [lista, setLista] = React.useState<PedidoServico[]>(pedidos)
@@ -54,7 +56,9 @@ export function PedidosCliente({ pedidos, prefill = null }: Props) {
     startTransition(async () => {
       const resultado = await criarPedido(formData)
       if (resultado.success) {
-        setFeedback({ tipo: 'sucesso', texto: 'Pedido enviado. Será contactado pelos profissionais disponíveis.' })
+        // Sucesso em toast (UX U20); erros continuam junto ao formulário.
+        toast({ type: 'success', title: 'Pedido enviado', description: 'Será contactado pelos profissionais disponíveis.' })
+        setFeedback(null)
         formRef.current?.reset()
       } else {
         setFeedback({ tipo: 'erro', texto: resultado.error ?? 'Ocorreu um erro.' })
@@ -69,7 +73,8 @@ export function PedidosCliente({ pedidos, prefill = null }: Props) {
       const resultado = await cancelarPedido(pedido.id)
       if (resultado.success) {
         setLista((atuais) => atuais.map((p) => (p.id === pedido.id ? { ...p, estado: 'cancelado' } : p)))
-        setFeedback({ tipo: 'sucesso', texto: 'Pedido cancelado.' })
+        toast({ type: 'success', title: 'Pedido cancelado' })
+        setFeedback(null)
       } else {
         setFeedback({ tipo: 'erro', texto: 'Não foi possível cancelar o pedido.' })
       }
