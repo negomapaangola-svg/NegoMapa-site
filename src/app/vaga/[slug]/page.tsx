@@ -1,13 +1,10 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
-import { IMAGENS } from "@/lib/imagens";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 import { MainLayout } from "@/components/layout/MainLayout";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
-import { Button } from "@/components/ui/Button";
-import { formatDate, truncate } from "@/lib/utils";
+import { Card } from "@/components/ui/Card";
+import { formatDate } from "@/lib/utils";
 import { getUser } from "@/lib/auth";
 import { getMediaAvaliacoes, getAvaliacoesPorAlvo, AlvoAvaliacao } from "@/lib/actions/avaliacoes";
 import { Rating, RatingStarsOnly } from "@/components/avaliacoes/Rating";
