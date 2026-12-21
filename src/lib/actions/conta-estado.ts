@@ -28,6 +28,12 @@ export async function desativarContaPropria() {
   await signOutAndRedirect('/login?conta=desativada')
 }
 
+export async function desativarContaComConfirmacao(formData: FormData) {
+  await requireUser()
+  if (String(formData.get('confirmacao') ?? '') !== 'DESACTIVAR') redirect('/conta/configuracoes?erro=confirmacao')
+  await desativarContaPropria()
+}
+
 export async function reativarContaPropria() {
   const user = await requireUser()
   const supabase = await createSupabaseServerClient()
@@ -66,12 +72,20 @@ export async function pedirEliminacaoPropria() {
   redirect('/conta/configuracoes?pedido=1')
 }
 
-export async function confirmarEliminacaoPropria(formData: FormData) {
+export async function eliminarContaPropria(formData: FormData) {
   await requireUser()
   const confirmacao = String(formData.get('confirmacao') ?? '')
   if (confirmacao !== 'ELIMINAR') redirect('/conta/configuracoes?erro=confirmacao')
 
   const supabase = await createSupabaseServerClient()
+  // The pending state is only an internal prerequisite for the deletion RPC.
+  // Both steps now run from the single explicit confirmation in the modal.
+  const { error: requestError } = await supabase.rpc('request_delete_own_account')
+  if (requestError) {
+    registarErro('Erro ao iniciar eliminação permanente da conta:', requestError)
+    redirect('/conta/configuracoes?erro=estado')
+  }
+
   const { data: manifest, error: manifestError } = await supabase.rpc('get_own_account_deletion_storage_manifest')
   if (manifestError) {
     registarErro('Erro ao obter ficheiros associados à conta:', manifestError)
@@ -81,7 +95,6 @@ export async function confirmarEliminacaoPropria(formData: FormData) {
   const objects = (manifest as { objects?: Array<{ bucket_id: string; name: string }> } | null)?.objects
   if (!Array.isArray(objects)) redirect('/conta/configuracoes?erro=storage')
 
-  // A Storage API remove os ficheiros físicos; nunca se apagam registos em storage.objects por SQL.
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
   const storageSecret = process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!supabaseUrl || !storageSecret) {
@@ -94,9 +107,7 @@ export async function confirmarEliminacaoPropria(formData: FormData) {
   })
   const byBucket = new Map<string, Set<string>>()
   for (const object of objects) {
-    if (!object || typeof object.bucket_id !== 'string' || typeof object.name !== 'string') {
-      redirect('/conta/configuracoes?erro=storage')
-    }
+    if (!object || typeof object.bucket_id !== 'string' || typeof object.name !== 'string') redirect('/conta/configuracoes?erro=storage')
     const paths = byBucket.get(object.bucket_id) ?? new Set<string>()
     paths.add(object.name)
     byBucket.set(object.bucket_id, paths)
@@ -113,7 +124,6 @@ export async function confirmarEliminacaoPropria(formData: FormData) {
     }
   }
 
-  // A RPC volta a verificar que não restam ficheiros antes da eliminação relacional transaccional.
   const { error } = await supabase.rpc('confirm_delete_own_account', { p_confirmation: confirmacao })
   if (error) {
     registarErro('Erro ao eliminar permanentemente a conta:', error)
@@ -123,4 +133,10 @@ export async function confirmarEliminacaoPropria(formData: FormData) {
   revalidatePath('/')
   await supabase.auth.signOut({ scope: 'local' })
   redirect('/?conta=eliminada')
+}
+
+// Legacy endpoint retained for existing links/forms. The confirmation now performs
+// the entire deletion in one server action instead of redirecting to a second page.
+export async function confirmarEliminacaoPropria(formData: FormData) {
+  await eliminarContaPropria(formData)
 }
