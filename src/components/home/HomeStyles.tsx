@@ -10,9 +10,9 @@ const css = `
 .nm-home .nm-atalhos{margin-top:14px;display:grid;gap:10px}
 .nm-home .nm-atalho-lista{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .nm-home .nm-atalhos-titulo{margin:4px 0 0;font-size:13px;color:var(--muted)}
-.nm-home .nm-atalho{display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;padding:6px 8px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text);font-size:13px;font-weight:600;line-height:1.2;text-align:center;text-decoration:none;overflow-wrap:anywhere}
+.nm-home .nm-atalho{display:flex;align-items:center;justify-content:center;min-width:0;min-height:64px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--shadow-soft);text-decoration:none}
+.nm-home .nm-atalho img{width:36px;height:36px;max-width:100%}
 .nm-home .nm-atalho:hover{border-color:var(--accent)}
-.nm-home .nm-atalho-exemplo{font-weight:500;color:var(--muted)}
 .nm-home .nm-atalho:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .nm-home a{color:inherit}
 .nm-home h1,.nm-home h2,.nm-home h3{margin:0;line-height:1.2;text-wrap:balance}
