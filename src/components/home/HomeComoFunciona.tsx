@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import Image from 'next/image';
 
 const passos = [
@@ -31,8 +32,8 @@ export function HomeComoFunciona() {
         <h2 id="como-funciona-title">Como funciona</h2>
       </div>
       <div className="nm-steps">
-        {passos.map((passo) => (
-          <article className="nm-step" key={passo.numero}>
+        {passos.map((passo, i) => (
+          <article className="nm-step" key={passo.numero} style={{ '--i': Math.min(i, 7) } as CSSProperties}>
             <div className="nm-step-media">
               <Image
                 src={passo.imagem}

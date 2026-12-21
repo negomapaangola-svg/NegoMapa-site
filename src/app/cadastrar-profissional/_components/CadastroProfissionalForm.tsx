@@ -20,7 +20,7 @@ export function CadastroProfissionalForm({ categorias }: { categorias: ReadonlyA
 
   if (enviado) {
     return (
-      <Card padding="lg" className="w-full max-w-2xl mx-auto">
+      <Card padding="lg" className="sucesso-enter w-full max-w-2xl mx-auto">
         <h2 className="font-heading text-2xl font-bold text-neutral-900 dark:text-neutral-50">
           Cadastro enviado
         </h2>

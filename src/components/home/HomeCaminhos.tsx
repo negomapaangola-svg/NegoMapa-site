@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -46,8 +47,8 @@ export function HomeCaminhos() {
         <h2 id="caminhos-title">O que procura?</h2>
       </div>
       <div className="nm-path-grid">
-        {caminhos.map((caminho) => (
-          <Link key={caminho.titulo} href={caminho.href} className="nm-path-card">
+        {caminhos.map((caminho, i) => (
+          <Link key={caminho.titulo} href={caminho.href} className="nm-path-card" style={{ '--i': Math.min(i, 7) } as CSSProperties}>
             <span className="nm-path-media">
               <Image
                 src={caminho.imagem}
