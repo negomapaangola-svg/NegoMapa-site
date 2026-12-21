@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises'
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8')
 
-test('candidato pode submeter e acompanhar a candidatura', async () => {
+test('contas cliente e profissional activas podem candidatar-se e acompanhar candidaturas; empresa e admin não', async () => {
   const detail = await read('../src/app/vaga/[slug]/page.tsx')
   const form = await read('../src/app/vaga/[slug]/_components/CandidaturaForm.tsx')
   const actions = await read('../src/lib/actions/candidaturas.ts')
@@ -13,8 +13,12 @@ test('candidato pode submeter e acompanhar a candidatura', async () => {
   assert.ok(detail.includes('<CandidaturaForm vagaId={vaga.id} />'))
   assert.ok(form.includes("criarCandidatura(vagaId, formData)"))
   assert.ok(actions.includes(".insert({"))
+  assert.ok(actions.includes("['cliente', 'profissional'].includes(perfil?.account_type ?? '')"))
+  assert.ok(actions.includes("if (await isAdmin()) return { success: false, error: 'Contas administrativas não podem candidatar-se a vagas.' }"))
+  assert.ok(actions.includes("Apenas contas de cliente ou profissional activas podem candidatar-se a vagas."))
   assert.ok(actions.includes("estado: 'enviada'"))
   assert.ok(candidatePage.includes('listarMinhasCandidaturas()'))
+  assert.ok(actions.includes("Esta área está disponível apenas para contas de cliente ou profissional activas."))
   assert.ok(candidatePage.includes('As Minhas Candidaturas'))
 })
 
