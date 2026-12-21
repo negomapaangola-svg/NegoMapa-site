@@ -116,14 +116,14 @@ export interface ProductCardData {
 
 export function ProductCard({ product }: { product: ProductCardData }) {
   const price = product.priceLabel ?? (product.priceType === 'sob_consulta' || product.price == null ? 'Sob consulta' : formatCurrency(product.price));
-  return <Card padding="none" className="flex h-full flex-col overflow-hidden">
-    <Link href={product.href} className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500">
+  return <Card padding="none" className="relative flex h-full flex-col overflow-hidden focus-within:ring-2 focus-within:ring-orange-500">
+    <Link href={product.href} tabIndex={-1} aria-hidden="true" className="group block">
       <div className="aspect-[4/3] overflow-hidden bg-neutral-100 dark:bg-neutral-800">
         <AppImage src={product.image} alt={product.name} width={800} height={600} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" fallback={<span className="flex h-full items-center justify-center text-4xl text-neutral-600 dark:text-neutral-400" aria-hidden="true">🛒</span>} />
       </div>
     </Link>
     <div className="flex flex-1 flex-col gap-2 p-4">
-      <h3 className="line-clamp-2 text-base font-bold text-ink dark:text-cream"><Link href={product.href} className="hover:text-orange-600">{product.name}</Link></h3>
+      <h3 className="line-clamp-2 text-base font-bold text-ink dark:text-cream"><Link href={product.href} className="hover:text-orange-600 after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{product.name}</Link></h3>
       {product.description && <p className="line-clamp-2 text-sm text-neutral-600 dark:text-cream-text">{product.description}</p>}
       <p className="text-lg font-bold text-orange-700 dark:text-orange-300">{price}</p>
       {product.location && <p className="text-sm text-neutral-600 dark:text-cream-text">⌖ {product.location}</p>}
@@ -131,8 +131,8 @@ export function ProductCard({ product }: { product: ProductCardData }) {
       {product.fulfilment && <InfoChip>{product.fulfilment}</InfoChip>}
       {product.rating ? <p className="text-sm text-amber-600" aria-label={product.rating.media.toFixed(1) + ' de 5 estrelas, ' + product.rating.total + ' avaliações'}>{'★'.repeat(Math.round(product.rating.media))}{'☆'.repeat(5-Math.round(product.rating.media))} <span className="text-neutral-500">({product.rating.total})</span></p> : <p className="text-sm text-neutral-500">Sem avaliações</p>}
       <div className="mt-auto space-y-3 border-t border-card-border pt-3">
-        {product.companyName ? (product.companyHref ? <Link href={product.companyHref} className="inline-flex min-h-8 items-center text-sm font-semibold text-ink hover:text-orange-600 dark:text-cream">{product.companyName}</Link> : <span className="inline-flex min-h-8 text-sm font-semibold text-ink dark:text-cream">{product.companyName}</span>) : null}
-        <div className="grid grid-cols-3 gap-2"><ContactCTA whatsapp={product.whatsapp} message={`Olá! Tenho interesse em ${product.name}.`} className="w-full px-1 text-center text-xs" />{product.mapHref && <a href={product.mapHref} target="_blank" rel="noreferrer" className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-card-border px-1 text-center text-xs font-semibold">Ver no mapa</a>}<Link href={product.href} className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-orange-500 px-1 text-center text-xs font-bold text-ink">Ver detalhes</Link></div>
+        {product.companyName ? (product.companyHref ? <Link href={product.companyHref} className="relative z-10 inline-flex min-h-11 items-center text-sm font-semibold text-ink hover:text-orange-600 dark:text-cream">{product.companyName}</Link> : <span className="inline-flex min-h-8 text-sm font-semibold text-ink dark:text-cream">{product.companyName}</span>) : null}
+        <div className="relative z-10 grid grid-cols-3 gap-2"><ContactCTA whatsapp={product.whatsapp} message={`Olá! Tenho interesse em ${product.name}.`} className="w-full px-1 text-center text-xs" />{product.mapHref && <a href={product.mapHref} target="_blank" rel="noreferrer" className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-card-border px-1 text-center text-xs font-semibold">Ver no mapa</a>}<Link href={product.href} className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-orange-500 px-1 text-center text-xs font-bold text-ink">Ver detalhes</Link></div>
       </div>
     </div>
   </Card>;
@@ -147,21 +147,21 @@ export interface ServiceCardData {
 
 export function ServiceCard({ service }: { service: ServiceCardData }) {
   const price = service.priceLabel ?? (service.priceType === 'sob_consulta' || service.price == null ? 'Sob consulta' : formatCurrency(service.price));
-  return <Card padding="none" className="flex h-full flex-col overflow-hidden">
-    <Link href={service.href} className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500">
+  return <Card padding="none" className="relative flex h-full flex-col overflow-hidden focus-within:ring-2 focus-within:ring-orange-500">
+    <Link href={service.href} tabIndex={-1} aria-hidden="true" className="group block">
       <div className="aspect-[4/3] overflow-hidden bg-neutral-100 dark:bg-neutral-800">
         <AppImage src={service.image} alt={service.name} width={800} height={600} className="h-full w-full object-cover" fallback={<span className="flex h-full items-center justify-center text-4xl text-neutral-600 dark:text-neutral-400" aria-hidden="true">🛠</span>} />
       </div>
     </Link>
     <div className="flex flex-1 flex-col gap-2 p-4">
-      <h3 className="line-clamp-2 text-base font-bold text-ink dark:text-cream"><Link href={service.href} className="hover:text-orange-600">{service.name}</Link></h3>
+      <h3 className="line-clamp-2 text-base font-bold text-ink dark:text-cream"><Link href={service.href} className="hover:text-orange-600 after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{service.name}</Link></h3>
       {service.description && <p className="line-clamp-2 text-sm text-neutral-600 dark:text-cream-text">{service.description}</p>}
       <p className="text-lg font-bold text-orange-700 dark:text-orange-300">{price}</p>
       {service.location && <p className="text-sm text-neutral-600 dark:text-cream-text">⌖ {service.location}</p>}
       {service.providerType && <InfoChip>{service.providerType}</InfoChip>}
       <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-card-border pt-3">
-        {service.providerName && service.providerHref ? <Link href={service.providerHref} className="min-h-11 inline-flex items-center text-sm font-semibold text-ink hover:text-orange-600 dark:text-cream">{service.providerName}</Link> : <span />}
-        <ContactCTA whatsapp={service.whatsapp} message={`Olá! Tenho interesse no serviço ${service.name}.`} />
+        {service.providerName && service.providerHref ? <Link href={service.providerHref} className="relative z-10 min-h-11 inline-flex items-center text-sm font-semibold text-ink hover:text-orange-600 dark:text-cream">{service.providerName}</Link> : <span />}
+        <span className="relative z-10"><ContactCTA whatsapp={service.whatsapp} message={`Olá! Tenho interesse no serviço ${service.name}.`} /></span>
       </div>
     </div>
   </Card>;

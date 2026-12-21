@@ -5,6 +5,7 @@ import Image from "next/image";
 import { IMAGENS } from "@/lib/imagens";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { BarraAcaoMovel } from '@/components/ui/BarraAcaoMovel';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { formatDate, truncate } from "@/lib/utils";
@@ -15,6 +16,7 @@ import { ReviewForm } from "@/components/avaliacoes/ReviewForm";
 import { ReportForm } from "@/components/denuncias/ReportForm";
 import { AlvoDenuncia } from "@/lib/actions/denuncias";
 import { CandidaturaForm } from "./_components/CandidaturaForm";
+import { obterPerfilPessoal } from "@/lib/actions/perfil-pessoal";
 
 interface Vaga {
   id: string;
@@ -137,6 +139,19 @@ export default async function VagaDetailPage({
     getMediaAvaliacoes({ tipo: 'vaga', id: vaga.id }),
     getAvaliacoesPorAlvo({ tipo: 'vaga', id: vaga.id }),
   ]);
+
+  // Pré-preenche a candidatura com o perfil (Tesler): falha em silêncio, o formulário fica vazio.
+  let nomeInicial = '';
+  let contactoInicial = '';
+  if (user) {
+    try {
+      const perfil = await obterPerfilPessoal();
+      nomeInicial = perfil.nome;
+      contactoInicial = perfil.whatsapp || perfil.telefone || perfil.email;
+    } catch {
+      /* sem pré-preenchimento */
+    }
+  }
 
   const company = vaga.company[0];
   const publishedDate = formatDate(vaga.created_at);
@@ -305,12 +320,12 @@ export default async function VagaDetailPage({
                 </div>
               )}
 
-              <div className="border-t border-card-border dark:border-neutral-800 pt-6">
+              <div id="candidatar" className="scroll-mt-24 border-t border-card-border dark:border-neutral-800 pt-6">
                 <h2 className="text-xl font-bold text-ink dark:text-cream mb-4">
                   Candidatar-se
                 </h2>
                 {user ? (
-                  <CandidaturaForm vagaId={vaga.id} />
+                  <CandidaturaForm vagaId={vaga.id} nomeInicial={nomeInicial} contactoInicial={contactoInicial} />
                 ) : (
                   <div className="space-y-4">
                     <p className="text-neutral-600 dark:text-cream-text/80">
@@ -386,6 +401,7 @@ export default async function VagaDetailPage({
           </Card>
         </div>
       </div>
+      <BarraAcaoMovel acoes={[{ rotulo: 'Candidatar-me', href: '#candidatar', variante: 'primaria' }]} />
     </MainLayout>
   );
 }

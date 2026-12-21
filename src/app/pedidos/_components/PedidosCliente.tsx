@@ -38,10 +38,14 @@ export function PedidosCliente({ pedidos, prefill = null }: Props) {
   const [feedback, setFeedback] = React.useState<{ tipo: 'sucesso' | 'erro'; texto: string } | null>(null)
   const formRef = React.useRef<HTMLFormElement>(null)
   const [lista, setLista] = React.useState<PedidoServico[]>(pedidos)
+  const [pedidosAnteriores, setPedidosAnteriores] = React.useState(pedidos)
 
-  React.useEffect(() => {
+  // Sincroniza com as props durante a renderização (padrão recomendado pelo React,
+  // em vez de setState dentro de um efeito).
+  if (pedidosAnteriores !== pedidos) {
+    setPedidosAnteriores(pedidos)
     setLista(pedidos)
-  }, [pedidos])
+  }
 
   function submeter(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()

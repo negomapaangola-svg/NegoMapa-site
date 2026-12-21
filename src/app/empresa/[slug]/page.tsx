@@ -10,6 +10,7 @@ import { Card, CardContent } from "@/components/ui/Card"
 import { SectionHeader } from "@/components/ui/SectionHeader"
 import { EmptyState } from "@/components/ui/EmptyState"
 import { MainLayout } from "@/components/layout/MainLayout"
+import { BarraAcaoMovel } from "@/components/ui/BarraAcaoMovel"
 import { ReviewForm } from "@/components/avaliacoes/ReviewForm"
 import { ReportForm } from "@/components/denuncias/ReportForm"
 import { getMediaAvaliacoes, getAvaliacoesPorAlvo } from "@/lib/actions/avaliacoes"
@@ -21,7 +22,7 @@ import { Rating } from "@/components/avaliacoes/Rating"
 import { verificarPodeContactar } from "@/lib/actions/conversas"
 import { AvaliacoesProfissional } from "@/app/profissional/[slug]/_components/AvaliacoesProfissional"
 import { PortfolioProfissional } from "@/app/profissional/[slug]/_components/PortfolioProfissional"
-import { ProfissionalWhatsApp } from "@/app/profissional/[slug]/_components/ProfissionalWhatsApp"
+import { ProfissionalWhatsApp, linkWhatsAppValido } from "@/app/profissional/[slug]/_components/ProfissionalWhatsApp"
 
 interface EmpresaPublica {
   id: string
@@ -179,6 +180,7 @@ function EmpresaContent() {
       {(endereco || empresa.referencia_localizacao) && <section aria-labelledby="empresa-localizacao" className="space-y-2 rounded-xl border border-card-border p-4"><h2 id="empresa-localizacao" className="text-lg font-semibold">Localização</h2>{endereco && <p className="break-words text-sm text-neutral-600 dark:text-cream-text">{endereco}</p>}{empresa.referencia_localizacao && <p className="break-words text-sm text-neutral-600 dark:text-cream-text">Referência: {empresa.referencia_localizacao}</p>}</section>}
       <section className="space-y-3 border-t border-card-border pt-4"><SectionHeader title="Segurança" />{userId ? <ReportForm alvo={alvoDenuncia} userId={userId} triggerLabel="Denunciar esta empresa" /> : <EmptyState title="Denúncia indisponível" description="Crie uma conta para denunciar informações desta empresa." />}</section>
     </div>
+    {linkWhatsAppValido(empresa.whatsapp) && <BarraAcaoMovel acoes={[{ rotulo: 'Contactar no WhatsApp', href: linkWhatsAppValido(empresa.whatsapp) as string, variante: 'whatsapp', externa: true }]} />}
   </MainLayout>
 }
 
