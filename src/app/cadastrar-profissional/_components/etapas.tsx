@@ -75,30 +75,16 @@ const CLASSE_FICHEIRO =
   "w-full rounded-[4px] border border-neutral-300 bg-white px-4 py-3 text-base text-neutral-900 file:mr-3 file:rounded-[4px] file:border-0 file:bg-neutral-100 file:px-3 file:py-2 file:text-sm file:font-semibold dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-50 dark:file:bg-neutral-800"
 
 /**
- * As seis etapas do cadastro de profissional. Os ficheiros escolhidos permanecem locais e não são enviados.
+ * As cinco etapas do cadastro de profissional. Os campos de fotografia ficam ocultos até o envio de imagens estar ligado a este cadastro.
  */
 export function buildEtapasProfissional(
   categorias: ReadonlyArray<CategoriaOpcao>
 ): ReadonlyArray<StepDefinition<DadosProfissional>> {
   return [
     {
-      id: "tipo-conta",
-      title: "Tipo de conta",
-      description: "A sua conta é de profissional. Pode alterar isto mais tarde, antes de publicar.",
-      requiredFields: [],
-      render: () => (
-        <div className="rounded-[4px] border-2 border-orange-500 bg-orange-50 p-4 dark:bg-orange-950/30">
-          <p className="font-heading text-lg font-bold text-neutral-900 dark:text-neutral-50">Profissional</p>
-          <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
-            Mostre os seus serviços e receba pedidos de clientes em Angola, depois de aprovado.
-          </p>
-        </div>
-      ),
-    },
-    {
       id: "dados-pessoais",
       title: "Dados pessoais",
-      description: "Como os clientes o vão encontrar.",
+      description: "A sua conta é de profissional. Estes dados mostram como os clientes o vão encontrar.",
       requiredFields: ["nome", "provincia", "municipio"],
       render: ({ data, errors, setField }) => {
         const municipios = municipiosDeProvincia(data.provincia)
@@ -113,23 +99,6 @@ export function buildEtapasProfissional(
               error={errors.nome}
               autoComplete="name"
             />
-            <div className="flex flex-col gap-2">
-              <label htmlFor="foto-perfil" className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
-                Foto de perfil <span className="font-normal text-neutral-500">(opcional)</span>
-              </label>
-              <input
-                id="foto-perfil"
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                onChange={(e) => setField("fotoPerfil", e.target.files?.[0] ?? null)}
-                className={CLASSE_FICHEIRO}
-              />
-              <p className="text-sm text-neutral-500 dark:text-neutral-400">
-                {data.fotoPerfil
-                  ? `Selecionada: ${data.fotoPerfil.name}. Ainda não é enviada.`
-                  : "PNG, JPG ou WebP. Ainda não é enviada nesta versão."}
-              </p>
-            </div>
             <SelectSearchField
               id="provincia"
               label="Província"
@@ -255,24 +224,6 @@ export function buildEtapasProfissional(
             onChange={(v) => setField("disponibilidade", v)}
             options={OPCOES_DISPONIBILIDADE}
           />
-          <div className="flex flex-col gap-2">
-            <label htmlFor="fotos-trabalho" className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
-              Fotos de trabalhos <span className="font-normal text-neutral-500">(opcional)</span>
-            </label>
-            <input
-              id="fotos-trabalho"
-              type="file"
-              multiple
-              accept="image/png,image/jpeg,image/webp"
-              onChange={(e) => setField("fotosTrabalho", Array.from(e.target.files ?? []))}
-              className={CLASSE_FICHEIRO}
-            />
-            <p className="text-sm text-neutral-500 dark:text-neutral-400">
-              {data.fotosTrabalho.length > 0
-                ? `${data.fotosTrabalho.length} foto(s) selecionada(s). Ainda não são enviadas.`
-                : "Pode escolher várias imagens. Ainda não são enviadas nesta versão."}
-            </p>
-          </div>
         </>
       ),
     },
@@ -325,7 +276,6 @@ export function buildEtapasProfissional(
         const linhas: Array<[string, string]> = [
           ["Tipo de conta", "Profissional"],
           ["Nome", data.nome],
-          ["Foto de perfil", data.fotoPerfil?.name ?? ""],
           ["Província", data.provincia],
           ["Município", data.municipio],
           ["Zona ou bairro", data.bairro],
@@ -335,7 +285,6 @@ export function buildEtapasProfissional(
           ["Experiência", rotuloExperiencia],
           ["Preço desde", rotuloPreco],
           ["Disponibilidade", rotuloDisponibilidade],
-          ["Fotos de trabalhos", data.fotosTrabalho.length ? `${data.fotosTrabalho.length} foto(s)` : ""],
           ["Telefone", data.telefone],
           ["WhatsApp", data.mesmoNumeroWhatsapp ? data.telefone : data.whatsapp],
         ]
@@ -351,10 +300,10 @@ export function buildEtapasProfissional(
             </dl>
             <div className="flex flex-wrap gap-2">
               {[
-                { etapa: 1, rotulo: "dados pessoais" },
-                { etapa: 2, rotulo: "profissão" },
-                { etapa: 3, rotulo: "preço" },
-                { etapa: 4, rotulo: "contactos" },
+                { etapa: 0, rotulo: "dados pessoais" },
+                { etapa: 1, rotulo: "profissão" },
+                { etapa: 2, rotulo: "preço" },
+                { etapa: 3, rotulo: "contactos" },
               ].map((b) => (
                 <button
                   key={b.etapa}
