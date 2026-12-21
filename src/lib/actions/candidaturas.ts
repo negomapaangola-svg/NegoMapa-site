@@ -88,13 +88,13 @@ async function criarNotificacao(
 }
 
 export async function listarMinhasCandidaturas(): Promise<Resultado<CandidaturaCandidato[]>> {
-  if (await isAdmin()) return { success: false, error: 'Contas administrativas não podem utilizar candidaturas de cliente.' }
+  if (await isAdmin()) return { success: false, error: 'Contas administrativas não podem utilizar candidaturas.' }
   const supabase = await createSupabaseServerClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { success: false, error: 'Sessão expirada. Inicie sessão novamente.' }
 
   const { data: perfil, error: perfilError } = await supabase.from('profiles').select('account_type,is_active').eq('id', user.id).maybeSingle()
-  if (perfilError || perfil?.account_type !== 'cliente' || perfil.is_active !== true) return { success: false, error: 'Esta área está disponível apenas para contas de cliente activas.' }
+  if (perfilError || !['cliente', 'profissional'].includes(perfil?.account_type ?? '') || perfil?.is_active !== true) return { success: false, error: 'Esta área está disponível apenas para contas de cliente ou profissional activas.' }
 
   const { data, error } = await supabase
     .from('candidaturas')
@@ -118,10 +118,10 @@ export async function criarCandidatura(vagaId: string, formData: FormData): Prom
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { success: false, error: 'Sessão expirada. Inicie sessão novamente.' }
 
-  // Defesa em profundidade: candidaturas são exclusivas de contas de cliente.
+  // Defesa em profundidade: apenas contas cliente e profissional activas podem candidatar-se.
   const { data: perfil, error: perfilError } = await supabase.from('profiles').select('account_type,is_active').eq('id', user.id).maybeSingle()
   if (perfilError || perfil?.account_type !== 'cliente' || perfil.is_active !== true) {
-    return { success: false, error: 'Apenas contas de cliente activas podem candidatar-se a vagas.' }
+    return { success: false, error: 'Apenas contas de cliente ou profissional activas podem candidatar-se a vagas.' }
   }
 
   const nome = String(formData.get('nome_candidato') ?? '').trim()
