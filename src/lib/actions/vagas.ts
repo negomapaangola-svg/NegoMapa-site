@@ -1,6 +1,7 @@
 'use server'
 
 import { createSupabaseServerClient } from '@/lib/supabase-server'
+import { telefoneAngolanoValido } from '@/lib/telefone'
 import { obterContextoUtilizador, podePublicarVaga } from '@/lib/permissoes'
 import { isAdmin } from '@/lib/auth'
 import { revalidatePath } from 'next/cache'
@@ -35,9 +36,7 @@ function generateSlug(text: string): string {
 }
 
 function validateWhatsApp(whatsapp: string): boolean {
-  const clean = whatsapp.replace(/[\s+\-()]/g, '')
-  const angolaPhoneRegex = /^(?:\+?244|0)?[92]\d{8}$/
-  return angolaPhoneRegex.test(clean)
+  return telefoneAngolanoValido(whatsapp)
 }
 
 function validateVaga(data: VagaFormData): Record<string, string> {

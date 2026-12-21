@@ -1,28 +1,22 @@
 'use client';
 
+import { linkWhatsApp } from '@/lib/telefone';
+
 interface ServiceWhatsAppProps {
   telefone: string | null | undefined;
   fallbackTelefone?: string | null;
   label?: string;
 }
 
-/** Normaliza apenas números angolanos completos; nunca cria ligações com números incompletos. */
-function normalizarNumeroAngolano(valor: string | null | undefined): string | null {
-  if (!valor) return null;
-  const digitos = valor.replace(/\D/g, '');
-  const local = digitos.startsWith('244') ? digitos.slice(3) : digitos;
-  if (!/^9\d{8}$/.test(local)) return null;
-  return '244' + local;
-}
 
 export function ServiceWhatsApp({
   telefone,
   fallbackTelefone,
   label = 'Contactar no WhatsApp',
 }: ServiceWhatsAppProps) {
-  const numero = normalizarNumeroAngolano(telefone) ?? normalizarNumeroAngolano(fallbackTelefone);
+  const href = linkWhatsApp(telefone) ?? linkWhatsApp(fallbackTelefone);
 
-  if (!numero) {
+  if (!href) {
     return (
       <p role="status" className="w-full rounded-xl border border-card-border bg-neutral-50 px-4 py-3 text-sm leading-relaxed text-neutral-700 dark:bg-white/5 dark:text-cream-text">
         Este profissional ainda não disponibilizou um número de WhatsApp válido para contacto.
@@ -32,7 +26,7 @@ export function ServiceWhatsApp({
 
   return (
     <a
-      href={'https://wa.me/' + numero}
+      href={href}
       target="_blank"
       rel="noopener noreferrer"
       aria-label={label}

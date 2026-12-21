@@ -24,6 +24,8 @@ export interface StepDefinition<T> {
    * (ex.: NIF só quando a empresa é legalizada).
    */
   requiredFields: ReadonlyArray<string> | ((data: T) => ReadonlyArray<string>)
+  /** Validação extra opcional (formato), executada em "Continuar" além dos obrigatórios. */
+  validate?: (data: T) => FormErrors
   /** Conteúdo da etapa. Os dados vêm sempre do estado do formulário. */
   render: (props: StepRenderProps<T>) => ReactNode
 }

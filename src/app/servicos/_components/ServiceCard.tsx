@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { linkWhatsApp } from '@/lib/telefone';
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/Card';
 import { ServiceImage } from '@/components/ui/ServiceImage';
@@ -35,9 +36,8 @@ interface Service {
 function WhatsAppButton({ telefone }: { telefone: string | null | undefined }) {
   if (!telefone) return null;
 
-  const digits = telefone.replace(/\D/g, '');
-  const numeroInternacional = digits.startsWith('244') ? digits : `244${digits.replace(/^0+/, '')}`;
-  const url = `https://wa.me/${numeroInternacional}`;
+  const url = linkWhatsApp(telefone);
+  if (!url) return null;
 
   // Link próprio, acima da camada que cobre o cartão.
   return (

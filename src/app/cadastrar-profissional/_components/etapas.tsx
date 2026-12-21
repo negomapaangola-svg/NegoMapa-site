@@ -1,4 +1,5 @@
 import { SelectSearchField, SelectField, RadioGroupField } from "@/components/forms/multi-step/Fields"
+import { EXEMPLO_TELEFONE, telefoneAngolanoValido } from "@/lib/telefone"
 import { LocalizacaoPicker } from "@/components/localizacao/LocalizacaoPicker"
 import { TextField, CheckboxField } from "@/components/forms/multi-step/FormFields"
 import type { StepDefinition } from "@/components/forms/multi-step/types"
@@ -232,6 +233,13 @@ export function buildEtapasProfissional(
       title: "Contactos",
       description: "Estes contactos ficam visíveis para clientes depois de aprovado.",
       requiredFields: (d) => (d.telefone.trim() || (!d.mesmoNumeroWhatsapp && d.whatsapp.trim()) ? [] : ["telefone"]),
+      validate: (d) => {
+        const erros: Record<string, string> = {}
+        const msg = "Número de Angola inválido. Use 9 dígitos (ex.: 923 456 789) ou +244."
+        if (d.telefone.trim() && !telefoneAngolanoValido(d.telefone)) erros.telefone = msg
+        if (!d.mesmoNumeroWhatsapp && d.whatsapp.trim() && !telefoneAngolanoValido(d.whatsapp)) erros.whatsapp = msg
+        return erros
+      },
       render: ({ data, errors, setField }) => (
         <>
           <TextField
@@ -241,7 +249,7 @@ export function buildEtapasProfissional(
             value={data.telefone}
             onChange={(v) => setField("telefone", v)}
             error={errors.telefone}
-            hint="Indique pelo menos um contacto: telefone ou WhatsApp."
+            hint={`Indique pelo menos um contacto: telefone ou WhatsApp. ${EXEMPLO_TELEFONE}`}
             autoComplete="tel"
           />
           <CheckboxField
@@ -258,6 +266,8 @@ export function buildEtapasProfissional(
               value={data.whatsapp}
               onChange={(v) => setField("whatsapp", v)}
               error={errors.whatsapp}
+              hint={EXEMPLO_TELEFONE}
+              autoComplete="tel"
             />
           )}
         </>

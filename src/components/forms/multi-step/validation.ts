@@ -26,5 +26,9 @@ export function validateStep<T>(step: StepDefinition<T>, data: T): FormErrors {
       errors[field] = REQUIRED_MESSAGE
     }
   }
+  const extra = step.validate?.(data) ?? {}
+  for (const [campo, msg] of Object.entries(extra)) {
+    if (msg && !errors[campo]) errors[campo] = msg
+  }
   return errors
 }
