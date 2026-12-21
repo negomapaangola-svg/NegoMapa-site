@@ -52,6 +52,7 @@ export const Header = forwardRef<HTMLElement, { className?: string; hideGlobalSe
       return () => { delete document.documentElement.dataset.accountRole }
     }, [contexto])
 
+    const isVagaPage = pathname.startsWith('/vaga/')
     const estaActivo = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
     const linksCabecalho = ['inicio','descobrir','servicos','profissionais','empresas','produtos','vagas'].map((id) => ITENS_NAVEGACAO.find((item) => item.id === id)!).filter(Boolean)
     const itemMinhaConta = ITENS_NAVEGACAO.find((item) => item.id === 'minha-conta')
@@ -67,7 +68,7 @@ export const Header = forwardRef<HTMLElement, { className?: string; hideGlobalSe
           <div className="flex h-16 items-center justify-between gap-2 sm:gap-4">
             <div className="flex min-w-0 items-center gap-2">
               <Link href="/" aria-label="NegóMapa - Página inicial" className="inline-flex min-h-11 shrink-0 items-center rounded-full px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"><img src={isDark ? '/identidade/logo-negomapa-fundo-escuro.svg' : '/identidade/logo-negomapa-fundo-claro.svg'} alt="NegóMapa" className="site-header-logo block h-8 w-auto max-h-8 max-w-[120px] shrink-0 object-contain sm:h-10 sm:max-h-10 sm:max-w-[160px]" width="560" height="120" /></Link>
-              <nav aria-label="Navegação principal" className="hidden min-w-0 items-center gap-0.5 xl:flex xl:gap-1">
+              <nav aria-label="Navegação principal" className={cn("hidden min-w-0 items-center gap-0.5 xl:flex xl:gap-1", isVagaPage && "!hidden")}>
                 {linksCabecalho.map((item) => <Link key={item.id} href={item.rota} aria-current={estaActivo(item.rota) ? 'page' : undefined} className={cn('inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500', estaActivo(item.rota) ? 'bg-orange-500/10 text-orange-700 dark:text-orange-400' : 'text-neutral-800 hover:bg-white/50 hover:text-orange-600 dark:text-cream-text dark:hover:bg-white/10 dark:hover:text-orange-400')}>{item.rotulo}</Link>)}
               </nav>
             </div>
