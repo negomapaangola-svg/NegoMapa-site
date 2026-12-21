@@ -70,3 +70,23 @@ test('migração protege transições no PostgreSQL sem expor a função de trig
   assert.ok(sqlTest.includes('WHEN check_violation'))
   assert.ok(baseline.includes('20261220171038|candidaturas_transicoes_seguras'))
 })
+
+test('página pública da vaga organiza identificação, abas e acção fixa de candidatura', async () => {
+  const page = await read('../src/app/vaga/[slug]/page.tsx')
+  const tabs = await read('../src/app/vaga/[slug]/_components/VagaTabs.tsx')
+  const header = await read('../src/components/layout/Header.tsx')
+
+  assert.ok(page.includes('<VagaTabs'))
+  assert.ok(page.includes('Salário'))
+  assert.ok(page.includes('Empresa:'))
+  assert.ok(page.includes('Localização:'))
+  assert.ok(page.includes('Publicada:'))
+  assert.ok(tabs.includes("const abas = ['Detalhes', 'Requisitos', 'Avaliações']"))
+  assert.ok(tabs.includes('Descrição da Vaga'))
+  assert.ok(tabs.includes('Mostrar mais'))
+  assert.ok(tabs.includes('fixed inset-x-0 bottom-0'))
+  assert.ok(tabs.includes('Enviar candidatura'))
+  assert.ok(tabs.includes('role="dialog"'))
+  assert.ok(header.includes('isVagaPage && "absolute left-1/2 -translate-x-1/2"'))
+  assert.ok(header.includes('aria-label="Voltar às vagas"'))
+})
