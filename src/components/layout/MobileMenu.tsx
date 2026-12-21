@@ -119,7 +119,7 @@ export function MobileMenu({ aberto, onFechar, pathname }: MobileMenuProps) {
 
   return <div className="fixed inset-0 z-300 xl:hidden" role="dialog" aria-modal="true" aria-label="Menu principal">
     <button type="button" aria-label="Fechar menu" onClick={onFechar} className="absolute inset-0 h-full w-full bg-navy/45 backdrop-blur-[2px] dark:bg-black/60" />
-    <div id="mobile-menu" ref={painelRef} className="absolute right-0 top-0 flex h-full w-[85%] max-w-sm flex-col overflow-hidden rounded-l-3xl border-l border-white/60 bg-white/90 shadow-2xl shadow-navy/20 backdrop-blur-xl dark:border-white/10 dark:bg-navy-dark/95 dark:shadow-black/40">
+    <div id="mobile-menu" ref={painelRef} className="mobile-menu-panel absolute right-0 top-0 flex h-full w-[85%] max-w-sm flex-col overflow-hidden rounded-l-3xl border-l border-white/60 bg-white/90 shadow-2xl shadow-navy/20 backdrop-blur-xl dark:border-white/10 dark:bg-navy-dark/95 dark:shadow-black/40">
       <div className="flex min-h-16 shrink-0 items-center justify-between border-b border-card-border/80 bg-white/55 px-5 py-3 dark:bg-white/[0.04]">
         <div>
           <p className="text-base font-semibold tracking-tight text-navy dark:text-cream">Menu</p>

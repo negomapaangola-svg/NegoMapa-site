@@ -78,14 +78,9 @@ export async function eliminarContaPropria(formData: FormData) {
   if (confirmacao !== 'ELIMINAR') redirect('/conta/configuracoes?erro=confirmacao')
 
   const supabase = await createSupabaseServerClient()
-  // The pending state is only an internal prerequisite for the deletion RPC.
-  // Both steps now run from the single explicit confirmation in the modal.
-  const { error: requestError } = await supabase.rpc('request_delete_own_account')
-  if (requestError) {
-    registarErro('Erro ao iniciar eliminação permanente da conta:', requestError)
-    redirect('/conta/configuracoes?erro=estado')
-  }
-
+  // Read and remove Storage objects while the account is still active.
+  // Only after Storage cleanup succeeds do we mark the account pending and
+  // immediately run the permanent database deletion.
   const { data: manifest, error: manifestError } = await supabase.rpc('get_own_account_deletion_storage_manifest')
   if (manifestError) {
     registarErro('Erro ao obter ficheiros associados à conta:', manifestError)
@@ -122,6 +117,12 @@ export async function eliminarContaPropria(formData: FormData) {
         redirect('/conta/configuracoes?erro=storage')
       }
     }
+  }
+
+  const { error: requestError } = await supabase.rpc('request_delete_own_account')
+  if (requestError) {
+    registarErro('Erro ao iniciar eliminação permanente da conta:', requestError)
+    redirect('/conta/configuracoes?erro=estado')
   }
 
   const { error } = await supabase.rpc('confirm_delete_own_account', { p_confirmation: confirmacao })

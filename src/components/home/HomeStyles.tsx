@@ -14,6 +14,8 @@ const css = `
 .nm-home .nm-atalho img{width:36px;height:36px;max-width:100%}
 .nm-home .nm-atalho:hover{border-color:var(--accent)}
 .nm-home .nm-atalho:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@keyframes nm-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.nm-home .nm-path-card,.nm-home .nm-step{animation:nm-rise var(--duration-fast) var(--ease-out-soft) both;animation-delay:calc(var(--i,0) * 20ms)}
 .nm-home a{color:inherit}
 .nm-home h1,.nm-home h2,.nm-home h3{margin:0;line-height:1.2;text-wrap:balance}
 .nm-home h1{font-size:clamp(2.15rem,5.2vw,4.1rem);letter-spacing:-.045em;font-weight:800;max-width:24ch}
