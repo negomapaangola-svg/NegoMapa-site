@@ -609,7 +609,9 @@ export async function alterarPalavraPasse(form: FormData): Promise<void> {
   if (!atual || password.length < SENHA_MINIMA || password.length > SENHA_MAXIMA || password !== confirmation) redirect('/conta/configuracoes/palavra-passe?erro=password')
   // Reautenticação: a palavra-passe actual tem de estar correcta antes de a alterar.
   if (!user.email) redirect('/conta/configuracoes/palavra-passe?erro=password')
-  const { error: erroAtual } = await supabase.auth.signInWithPassword({ email: user.email, password: atual })
+  // O token do captcha (quando activo) é de uso único e vem do formulário; sem ele a reautenticação é recusada.
+  const captchaToken = field(form, 'captchaToken') || undefined
+  const { error: erroAtual } = await supabase.auth.signInWithPassword({ email: user.email, password: atual, options: { captchaToken } })
   if (erroAtual) redirect('/conta/configuracoes/palavra-passe?erro=password')
   const { error } = await supabase.auth.updateUser({ password })
   if (error) redirect('/conta/configuracoes/palavra-passe?erro=password')
