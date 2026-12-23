@@ -41,8 +41,11 @@ export async function GET(request: NextRequest) {
         const elegivel = perfilActualizado?.account_type === 'cliente' &&
           perfilActualizado.account_status === 'active'
         if (!elegivel) return NextResponse.redirect(new URL('/escolher-tipo', origin))
+        // Cliente não tem aprovação: se o registo partiu de uma página protegida,
+        // volta a essa página. Profissional e empresa seguem para a candidatura.
+        const redirectPedido = destinoSeguro(destinoSolicitado.searchParams.get('redirectTo'))
         const destinoPorTipo = tipoSolicitado === 'cliente'
-          ? '/cadastrar-cliente'
+          ? (redirectPedido ?? '/cadastrar-cliente')
           : tipoSolicitado === 'profissional' ? '/cadastrar-profissional' : '/cadastrar-empresa'
         return NextResponse.redirect(new URL(destinoPorTipo, origin))
       }
