@@ -165,7 +165,7 @@ export async function criarPerfilProfissional(dados: DadosCadastroProfissional):
 
   const { data: existente, error: erroExistente } = await supabase
     .from('profissionais')
-    .select('id')
+    .select('id, estado')
     .eq('user_id', user.id)
     .limit(1)
     .maybeSingle()
@@ -173,7 +173,8 @@ export async function criarPerfilProfissional(dados: DadosCadastroProfissional):
     console.error('Erro ao verificar perfil profissional existente. Código:', erroExistente.code)
     return { success: false, error: 'Não foi possível verificar o seu perfil. Tente novamente.' }
   }
-  if (existente) return { success: false, error: 'Já existe um perfil profissional associado a esta conta.' }
+  // Perfil recusado pode ser reaberto (a RPC reaproveita a linha); outros estados continuam bloqueados.
+  if (existente && existente.estado !== 'rejeitado') return { success: false, error: 'Já existe um perfil profissional associado a esta conta.' }
 
   const { error } = await supabase.rpc('create_professional_profile_and_request', {
     p_profile_data: {
