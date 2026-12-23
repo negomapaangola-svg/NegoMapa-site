@@ -16,6 +16,12 @@ export async function GET(request: NextRequest) {
     const supabase = await createSupabaseServerClient()
     const { data, error } = await supabase.auth.exchangeCodeForSession(code)
 
+    // O código de verificação (PKCE) fica no navegador onde o registo foi feito.
+    // Se o link for aberto noutro navegador ou dispositivo, a troca falha com este código.
+    if (error?.code === 'bad_code_verifier') {
+      return NextResponse.redirect(new URL('/login?erro=confirmacao-navegador', origin))
+    }
+
     if (!error && data.user) {
       const { data: perfil } = await supabase
         .from('profiles')
