@@ -60,6 +60,11 @@ export async function proxy(request: NextRequest) {
 
   if (accountType) return supabaseResponse
 
+  // Administradores não escolhem tipo de conta: sem esta excepção, /admin e
+  // /escolher-tipo redirecionam-se mutuamente. Só se consulta para contas sem tipo.
+  const { data: eAdmin, error: adminError } = await supabase.rpc('is_admin')
+  if (!adminError && eAdmin === true) return supabaseResponse
+
   const destino = request.nextUrl.clone()
   destino.pathname = '/escolher-tipo'
   destino.search = ''

@@ -85,6 +85,8 @@ function LoginForm() {
   React.useEffect(() => {
     if (searchParams.get('erro') === 'conta-desactivada') {
       toast({ type: 'error', title: 'Conta desactivada', description: 'Pode reativá-la na sua área de conta.' })
+    } else if (searchParams.get('erro') === 'confirmacao-navegador') {
+      toast({ type: 'error', title: 'Abra o link no mesmo navegador', description: 'Confirme o email no navegador onde criou a conta, ou entre com a sua palavra-passe.' })
     } else if (searchParams.get('erro') === 'confirmacao') {
       toast({ type: 'error', title: 'Falha na confirmação', description: 'Não foi possível confirmar o seu email. Tente novamente.' })
     } else if (searchParams.get('mensagem') === 'senha-atualizada') {
