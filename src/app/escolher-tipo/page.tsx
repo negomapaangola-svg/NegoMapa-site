@@ -6,7 +6,6 @@ import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { MainLayout } from '@/components/layout/MainLayout'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card'
 import { EscolhaTipoConta } from '@/components/perfil/EscolhaTipoConta'
-import { escolherTipoConta } from '@/lib/actions/perfil-pessoal'
 
 export const metadata: Metadata = {
   title: 'Tipo de conta | NegóMapa',
@@ -47,12 +46,8 @@ export default async function EscolherTipoPage({ searchParams }: { searchParams:
   const user = await getUser()
   if (!user) redirect('/login?redirectTo=' + encodeURIComponent('/escolher-tipo?tipo=' + (tipo ?? '')))
 
-  if (tipo === 'cliente' || tipo === 'profissional' || tipo === 'empresa') {
-    const escolha = await escolherTipoConta('cliente')
-    if (!escolha.ok) redirect('/escolher-tipo?erro=tipo')
-    redirect(tipo === 'cliente' ? '/cadastrar-cliente' : tipo === 'profissional' ? '/cadastrar-profissional' : '/cadastrar-empresa')
-  }
-
+  // Esta página só lê. A escrita (criar o papel de cliente) é feita pelo
+  // botão do componente cliente ou pelo callback de autenticação, nunca no render.
   const supabase = await createSupabaseServerClient()
   const { data: perfil, error } = await supabase
     .from('profiles')
@@ -102,14 +97,6 @@ export default async function EscolherTipoPage({ searchParams }: { searchParams:
                     <Link
                       href={o.tipo === 'profissional' ? '/cadastrar-profissional' : '/cadastrar-empresa'}
                       className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-orange-500 bg-white px-3 py-2 font-heading text-sm font-bold text-orange-600 transition-all duration-200 hover:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 dark:border-orange-400 dark:bg-transparent dark:text-orange-300 dark:hover:bg-orange-950/40 dark:focus-visible:ring-offset-neutral-950"
-                    >
-                      {o.tipo === 'profissional' ? 'Tornar-me profissional' : 'Tornar-me empresa'}
-                    </Link>
-                  )}
-                  {o.tipo !== 'cliente' && eCliente && (
-                    <Link
-                      href={o.tipo === 'profissional' ? '/cadastrar-profissional' : '/cadastrar-empresa'}
-                      className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-orange-500 bg-white px-3 py-2 font-heading text-sm font-bold text-orange-600 hover:bg-orange-50 dark:border-orange-400 dark:bg-transparent dark:text-orange-300"
                     >
                       {o.tipo === 'profissional' ? 'Tornar-me profissional' : 'Tornar-me empresa'}
                     </Link>
