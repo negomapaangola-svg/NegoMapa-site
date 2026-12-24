@@ -108,6 +108,9 @@ security definer
 set search_path to ''
 as $function$
 BEGIN
+  -- Anonimização: os triggers de proteção de pedidos bloqueiam a anulação de colunas.
+  ALTER TABLE public.pedidos_produto DISABLE TRIGGER trg_proteger_pedido_produto;
+  ALTER TABLE public.pedidos_servico DISABLE TRIGGER pedidos_servico_validar_servico;
   -- Candidaturas de terceiros ficam registadas, sem vaga.
   UPDATE public.candidaturas SET vaga_id = NULL
   WHERE vaga_id IN (SELECT id FROM public.vagas WHERE company_id = p_company_id);
@@ -146,6 +149,8 @@ BEGIN
 
   UPDATE public.avaliacoes SET company_id = NULL WHERE company_id = p_company_id;
   UPDATE public.denuncias SET company_id = NULL WHERE company_id = p_company_id;
+  ALTER TABLE public.pedidos_produto ENABLE TRIGGER trg_proteger_pedido_produto;
+  ALTER TABLE public.pedidos_servico ENABLE TRIGGER pedidos_servico_validar_servico;
   DELETE FROM public.companies WHERE id = p_company_id;
 END;
 $function$;
@@ -158,6 +163,9 @@ security definer
 set search_path to ''
 as $function$
 BEGIN
+  -- Anonimização: os triggers de proteção de pedidos bloqueiam a anulação de colunas.
+  ALTER TABLE public.pedidos_produto DISABLE TRIGGER trg_proteger_pedido_produto;
+  ALTER TABLE public.pedidos_servico DISABLE TRIGGER pedidos_servico_validar_servico;
   UPDATE public.pedidos_servico SET servico_id = NULL
   WHERE servico_id IN (SELECT id FROM public.servicos WHERE profissional_id = p_profissional_id);
   UPDATE public.pedidos_servico SET profissional_id = NULL WHERE profissional_id = p_profissional_id;
@@ -174,6 +182,8 @@ BEGIN
 
   UPDATE public.avaliacoes SET profissional_id = NULL WHERE profissional_id = p_profissional_id;
   UPDATE public.denuncias SET profissional_id = NULL WHERE profissional_id = p_profissional_id;
+  ALTER TABLE public.pedidos_produto ENABLE TRIGGER trg_proteger_pedido_produto;
+  ALTER TABLE public.pedidos_servico ENABLE TRIGGER pedidos_servico_validar_servico;
   DELETE FROM public.profissionais WHERE id = p_profissional_id;
 END;
 $function$;
@@ -234,9 +244,13 @@ BEGIN
   WHERE parent_id IN (SELECT id FROM public.admin_messages WHERE sender_id = p_account_id OR recipient_id = p_account_id);
   DELETE FROM public.admin_messages WHERE sender_id = p_account_id OR recipient_id = p_account_id;
 
+  ALTER TABLE public.pedidos_produto DISABLE TRIGGER trg_proteger_pedido_produto;
+  ALTER TABLE public.pedidos_servico DISABLE TRIGGER pedidos_servico_validar_servico;
   UPDATE public.conversas SET cliente_id = NULL WHERE cliente_id = p_account_id;
   UPDATE public.mensagens SET remetente_id = NULL WHERE remetente_id = p_account_id;
   UPDATE public.pedidos_servico SET cliente_id = NULL WHERE cliente_id = p_account_id;
+  ALTER TABLE public.pedidos_produto ENABLE TRIGGER trg_proteger_pedido_produto;
+  ALTER TABLE public.pedidos_servico ENABLE TRIGGER pedidos_servico_validar_servico;
 
   DELETE FROM public.candidaturas WHERE user_id = p_account_id;
   UPDATE public.avaliacoes SET user_id = NULL WHERE user_id = p_account_id;
