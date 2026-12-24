@@ -103,58 +103,12 @@ export async function eliminarEmpresa(companyId: string): Promise<ActionResult> 
     return { success: false, error: 'Esta empresa tem vagas associadas. Encerre as vagas antes de solicitar a eliminação da empresa.' }
   }
 
-  const { data: conversas } = await supabase
-    .from('conversas')
-    .select('id')
-    .eq('empresa_id', company.id)
-  const conversaIds = (conversas ?? []).map((item) => item.id)
-
-  if (conversaIds.length > 0) {
-    await supabase.from('mensagens').delete().in('conversa_id', conversaIds)
-  }
-  await supabase.from('conversas').delete().eq('empresa_id', company.id)
-
-  const { data: vagas } = await supabase.from('vagas').select('id').eq('company_id', company.id)
-  const vagaIds = (vagas ?? []).map((item) => item.id)
-
-  if (vagaIds.length > 0) {
-    await supabase.from('candidaturas').delete().in('vaga_id', vagaIds)
-    await supabase.from('avaliacoes').delete().in('vaga_id', vagaIds)
-    await supabase.from('denuncias').delete().in('vaga_id', vagaIds)
-  }
-
-  const { data: servicos } = await supabase.from('servicos').select('id').eq('company_id', company.id)
-  const servicoIds = (servicos ?? []).map((item) => item.id)
-
-  if (servicoIds.length > 0) {
-    await supabase.from('pedidos_servico').delete().in('servico_id', servicoIds)
-    await supabase.from('avaliacoes').delete().in('servico_id', servicoIds)
-    await supabase.from('denuncias').delete().in('servico_id', servicoIds)
-  }
-
-  const { data: produtos } = await supabase.from('produtos').select('id').eq('company_id', company.id)
-  const produtoIds = (produtos ?? []).map((item) => item.id)
-
-  if (produtoIds.length > 0) {
-    await supabase.from('produto_imagens').delete().in('produto_id', produtoIds)
-  }
-
-  await supabase.from('avaliacoes').delete().eq('company_id', company.id)
-  await supabase.from('denuncias').delete().eq('company_id', company.id)
-  await supabase.from('servicos').delete().eq('company_id', company.id)
-  await supabase.from('produtos').delete().eq('company_id', company.id)
-  await supabase.from('vagas').delete().eq('company_id', company.id)
-
-  const { data: { user } } = await supabase.auth.getUser()
-  const { error } = await supabase
-    .from('companies')
-    .delete()
-    .eq('id', company.id)
-    .eq('user_id', user?.id ?? '')
-
+  // Remoção e devolução a cliente numa só operação na base de dados (M7).
+  // Os registos de outras pessoas são preservados (M9).
+  const { error } = await supabase.rpc('eliminar_empresa_propria', { p_company_id: company.id })
   if (error) {
     registarErro('Erro ao eliminar empresa:', error)
-    return { success: false, error: 'Não foi possível eliminar a empresa porque existem registos associados.' }
+    return { success: false, error: 'Não foi possível eliminar a empresa. Tente novamente.' }
   }
 
   revalidatePath('/empresa/painel')

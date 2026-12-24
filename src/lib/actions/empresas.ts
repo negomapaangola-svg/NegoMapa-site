@@ -107,40 +107,21 @@ export async function aprovarEmpresa(empresaId: string): Promise<ActionResult> {
     return { success: false, error: 'Empresa não encontrada.' }
   }
 
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return { success: false, error: 'Sessão expirada.' }
+  const { data: sessao } = await supabase.auth.getUser()
+  if (!sessao.user) return { success: false, error: 'Sessão expirada.' }
 
-  const emailValido = typeof empresa.email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(empresa.email)
-  const contactoValido = Boolean((empresa.phone ?? '').trim() || (empresa.whatsapp ?? '').trim())
-  const perfilCompleto = Boolean(
-    empresa.name?.trim() &&
-    empresa.sector?.trim() &&
-    empresa.province?.trim() &&
-    empresa.city?.trim() &&
-    empresa.description?.trim() &&
-    emailValido &&
-    contactoValido
-  )
-
-  const { data, error } = await supabase
-    .from('companies')
-    .update({
-      is_approved: true,
-      estado: 'aprovado',
-      motivo_decisao: null,
-      decidido_em: new Date().toISOString(),
-      decidido_por: user.id,
-      ...(perfilCompleto ? { profile_completed_at: new Date().toISOString() } : {}),
-    })
-    .eq('id', empresaId)
-    .select('id')
+  // Uma só decisão (M6): aprova a empresa e resolve o pedido de tipo pendente.
+  const { data, error } = await supabase.rpc('admin_aprovar_empresa', {
+    p_company_id: empresa.id,
+    p_reason: 'Aprovação da empresa pela administração.',
+  })
 
   if (error) {
     console.error('Erro ao aprovar empresa. Código:', error?.code)
     return { success: false, error: 'Erro ao aprovar empresa. Tente novamente.' }
   }
 
-  if (!data || data.length === 0) {
+  if (!data) {
     return { success: false, error: 'A aprovação falhou ou o utilizador não tem permissão.' }
   }
 
