@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/Button"
 import { createBrowserSupabaseClient } from "@/lib/supabase-browser"
 import { TurnstileWidget, TURNSTILE_ATIVO } from "@/components/auth/TurnstileWidget"
+import { escolherTipoConta } from "@/lib/actions/perfil-pessoal"
 
 type Props = {
   /** Destino interno já validado no servidor (redirectSeguro). */
@@ -134,12 +135,14 @@ export function RegistarForm({ destino, tipoInicial }: Props) {
     }
 
     setASubmeter(true)
+    const proximoAposConfirmacao = '/escolher-tipo?tipo=' + tipo +
+      (destino !== '/' ? '&redirectTo=' + encodeURIComponent(destino) : '')
     const supabase = createBrowserSupabaseClient()
     const { data, error } = await supabase.auth.signUp({
       email: emailLimpo,
       password: palavraPasse,
       options: {
-        emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent('/escolher-tipo?tipo=' + tipo)}`,
+        emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(proximoAposConfirmacao)}`,
         captchaToken: captchaToken ?? undefined,
       },
     })
@@ -157,7 +160,17 @@ export function RegistarForm({ destino, tipoInicial }: Props) {
     }
     // Confirmação de email desativada: a sessão já existe.
     if (data.session) {
-      router.replace('/escolher-tipo?tipo=' + tipo)
+      // Sessão já activa: a escrita do papel de cliente acontece aqui, no cliente,
+      // e não durante o render da página.
+      const escolha = await escolherTipoConta('cliente')
+      if (!escolha.ok) {
+        router.replace('/escolher-tipo?erro=tipo')
+        return
+      }
+      const destinoFinal = tipo === 'cliente'
+        ? (destino !== '/' ? destino : '/cadastrar-cliente')
+        : tipo === 'profissional' ? '/cadastrar-profissional' : '/cadastrar-empresa'
+      router.replace(destinoFinal)
       router.refresh()
       return
     }
