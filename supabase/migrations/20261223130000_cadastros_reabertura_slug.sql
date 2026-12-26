@@ -71,7 +71,8 @@ BEGIN
       END IF;
 
       IF new.account_type IS DISTINCT FROM old.account_type
-         AND old.account_type IS NOT NULL THEN
+         AND old.account_type IS NOT NULL
+         AND coalesce(current_setting('negomapa.devolucao_cliente', true), '') IS DISTINCT FROM 'on' THEN
         RAISE EXCEPTION 'O tipo de conta já foi escolhido e não pode ser alterado.'
           USING ERRCODE = '42501';
       END IF;
