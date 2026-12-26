@@ -92,7 +92,7 @@ export async function eliminarContaAdmin(
   if (typeof reason !== 'string' || reason.trim().length < 10 || reason.trim().length > 1000) {
     return { success: false, error: 'O motivo é obrigatório e deve ter entre 10 e 1000 caracteres.' }
   }
-  if (confirmation !== 'ELIMINAR') return { success: false, error: 'Escreva ELIMINAR para confirmar explicitamente.' }
+  if (confirmation !== 'SUSPENDER') return { success: false, error: 'Escreva SUSPENDER para confirmar explicitamente.' }
 
   const supabase = await createSupabaseServerClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -108,7 +108,7 @@ export async function eliminarContaAdmin(
 
   if (error || !data?.audit_id) {
     console.error('[admin-account-deletion] deactivation failed:', error?.code ?? 'missing-audit-id')
-    return { success: false, error: 'Não foi possível desactivar a conta. Nenhuma eliminação física foi executada.' }
+    return { success: false, error: 'Não foi possível suspender a conta. Nenhuma eliminação física foi executada.' }
   }
 
   const auditId = String(data.audit_id)
@@ -126,12 +126,12 @@ export async function eliminarContaAdmin(
     })
     if (banError) {
       console.error('[admin-account-deletion] auth ban failed:', banError.message)
-      warning = 'A conta foi desactivada e auditada na plataforma, mas o bloqueio adicional de autenticação não foi confirmado. O acesso normal à aplicação continua bloqueado pelo estado da conta.'
+      warning = 'A conta foi suspensa e auditada na plataforma, mas o bloqueio adicional de autenticação não foi confirmado. O acesso normal à aplicação continua bloqueado pelo estado da conta.'
     } else {
       authBanStatus = 'banned'
     }
   } else {
-    warning = 'A conta foi desactivada e auditada na plataforma. Falta configurar a chave de serviço apenas no servidor para bloquear também novas autenticações directamente no Supabase.'
+    warning = 'A conta foi suspensa e auditada na plataforma. Falta configurar a chave de serviço apenas no servidor para bloquear também novas autenticações directamente no Supabase.'
   }
 
   const { error: auditStatusError } = await supabase.rpc('admin_update_account_deletion_auth_status', {
@@ -142,7 +142,7 @@ export async function eliminarContaAdmin(
     console.error('[admin-account-deletion] audit auth status update failed:', auditStatusError.code)
     warning = warning
       ? `${warning} O estado do bloqueio externo também não pôde ser actualizado na auditoria.`
-      : 'A conta foi desactivada e auditada, mas não foi possível actualizar o estado do bloqueio externo no registo de auditoria.'
+      : 'A conta foi suspensa e auditada, mas não foi possível actualizar o estado do bloqueio externo no registo de auditoria.'
   }
 
   revalidatePath('/admin/contas')
