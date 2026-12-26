@@ -7,11 +7,11 @@ interface PaginacaoDescobrirProps {
 }
 
 const botao =
-  'inline-flex min-h-[44px] items-center justify-center rounded-[4px] border border-orange-500 px-3 py-2 text-sm font-semibold text-orange-600 hover:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:border-orange-400 dark:text-orange-300 dark:hover:bg-orange-900/20';
+  'inline-flex min-h-[44px] items-center justify-center rounded-lg border border-orange-500 px-3 py-2 text-sm font-semibold text-orange-600 hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:border-orange-400 dark:text-orange-300 dark:hover:bg-neutral-800';
 const botaoActivo =
-  'inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[4px] border border-orange-500 bg-orange-500 px-3 py-2 text-sm font-bold text-ink';
+  'inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-orange-500 bg-orange-500 px-3 py-2 text-sm font-semibold text-ink';
 const botaoDesactivado =
-  'inline-flex min-h-[44px] items-center justify-center rounded-[4px] border border-card-border px-3 py-2 text-sm font-semibold text-neutral-400 opacity-60';
+  'inline-flex min-h-[44px] items-center justify-center rounded-lg border border-card-border px-3 py-2 text-sm font-semibold text-neutral-400 opacity-60';
 
 export function PaginacaoDescobrir({ params, totalPaginas }: PaginacaoDescobrirProps) {
   if (totalPaginas <= 1) return null;

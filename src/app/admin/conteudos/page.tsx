@@ -82,11 +82,11 @@ export default async function AdminContentPage({
 
   return (
     <MainLayout>
-      <main className="min-h-screen bg-cream px-4 py-8 dark:bg-navy-dark sm:px-6">
+      <main className="min-h-screen bg-white px-4 py-8 dark:bg-navy-dark sm:px-6">
         <div className="mx-auto max-w-7xl">
           <header className="mb-7">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-orange-600 dark:text-orange-400">Administração</p>
-            <h1 className="mt-2 text-3xl font-bold text-ink dark:text-cream">Conteúdos e actividade</h1>
+            <p className="text-xs font-semibold text-orange-600 dark:text-orange-400">Administração</p>
+            <h1 className="mt-2 text-2xl font-semibold text-ink dark:text-cream">Conteúdos e actividade</h1>
             <p className="mt-2 text-sm text-neutral-600 dark:text-cream-text/70">Consulta, pesquisa e filtragem de registos.</p>
           </header>
 

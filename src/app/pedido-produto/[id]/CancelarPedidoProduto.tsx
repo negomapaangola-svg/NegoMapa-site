@@ -23,7 +23,7 @@ export function CancelarPedidoProduto({ pedidoId }: { pedidoId: string }) {
   }
 
   return (
-    <div className="mt-6 space-y-2 rounded-xl bg-white p-5 text-left dark:bg-neutral-800">
+    <div className="mt-6 space-y-2 rounded-lg bg-white p-5 text-left dark:bg-neutral-800">
       <p className="text-sm text-neutral-600 dark:text-cream-text">
         Se já não precisar do produto, pode cancelar o pedido enquanto estiver aceite.
       </p>
@@ -31,7 +31,7 @@ export function CancelarPedidoProduto({ pedidoId }: { pedidoId: string }) {
         type="button"
         onClick={cancelar}
         disabled={pending}
-        className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-red-300 px-4 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:cursor-wait disabled:opacity-60 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950/30"
+        className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-red-300 px-4 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:cursor-wait disabled:opacity-60 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950/30"
       >
         {pending ? 'A cancelar…' : 'Cancelar pedido'}
       </button>

@@ -18,7 +18,7 @@ type Props = {
 const PALAVRA_PASSE_MINIMA = SENHA_MINIMA
 
 const campo =
-  "w-full px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
+  "w-full px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
 
 function EyeIcon({ aberto }: { aberto: boolean }) {
   return (
@@ -88,7 +88,7 @@ function CampoSenha({
           onClick={alternarVisibilidade}
           aria-label={mostrar ? "Ocultar senha" : "Mostrar senha"}
           aria-pressed={mostrar}
-          className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded-[4px] text-neutral-500 transition-colors hover:text-orange-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:text-cream-text dark:hover:text-orange-400"
+          className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded-lg text-neutral-500 transition-colors hover:text-orange-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:text-cream-text dark:hover:text-orange-400"
           disabled={desativado}
         >
           <EyeIcon aberto={mostrar} />
@@ -167,8 +167,8 @@ export function RegistarForm({ destino, tipoInicial }: Props) {
 
   if (emailPendente) {
     return (
-      <div className="w-full max-w-2xl bg-white rounded-[4px] p-6 sm:p-10 shadow dark:bg-neutral-800 border border-card-border space-y-4">
-        <h1 className="text-2xl sm:text-3xl font-bold text-center text-ink dark:text-cream">Confirme o seu endereço de email</h1>
+      <div className="w-full max-w-2xl bg-white rounded-lg p-6 sm:p-10 dark:bg-neutral-800 border border-card-border space-y-4">
+        <h1 className="text-2xl sm:text-2xl font-semibold text-center text-ink dark:text-cream">Confirme o seu endereço de email</h1>
         <p className="text-neutral-600 dark:text-cream-text">
           Enviámos um link de confirmação para <strong>{emailPendente}</strong>.
         </p>
@@ -182,15 +182,15 @@ export function RegistarForm({ destino, tipoInicial }: Props) {
   }
 
   return (
-    <div className="w-full max-w-2xl bg-white rounded-[4px] p-6 sm:p-10 shadow dark:bg-neutral-800 border border-card-border">
+    <div className="w-full max-w-2xl bg-white rounded-lg p-6 sm:p-10 dark:bg-neutral-800 border border-card-border">
       <div className="mb-6 flex justify-center"><img src="/identidade/logo-negomapa-fundo-claro.svg" alt="NegóMapa" width="280" height="60" className="h-auto w-56 dark:hidden" /><img src="/identidade/logo-negomapa-fundo-escuro.svg" alt="NegóMapa" width="280" height="60" className="hidden h-auto w-56 dark:block" /></div>
-      <h1 className="text-2xl sm:text-3xl font-bold text-center mb-2 text-ink dark:text-cream">Criar conta</h1>
+      <h1 className="text-2xl sm:text-2xl font-semibold text-center mb-2 text-ink dark:text-cream">Criar conta</h1>
       <p className="text-center text-neutral-600 dark:text-cream-text mb-6">
         A escolha do tipo é feita agora. Profissionais e empresas ficam sujeitos a aprovação administrativa.
       </p>
 
       {erro && (
-        <div role="alert" className="mb-4 p-3 bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 rounded-[4px] text-sm">
+        <div role="alert" className="mb-4 p-3 bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 rounded-lg text-sm">
           {erro}
         </div>
       )}

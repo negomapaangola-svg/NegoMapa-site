@@ -98,7 +98,7 @@ export function ServiceForm({ categorias }: ServiceFormProps) {
       <CardContent>
         <form id="service-form" onSubmit={handleSubmit} className="space-y-5" noValidate>
           {generalError && (
-            <div className="p-4 rounded-[4px] bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-sm">
+            <div className="p-4 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-sm">
               {generalError}
             </div>
           )}
@@ -114,7 +114,7 @@ export function ServiceForm({ categorias }: ServiceFormProps) {
               value={formData.titulo}
               onChange={handleChange}
               placeholder="Ex: Instalação de Ar Condicionado, Design de Logótipos, Aulas de Matemática..."
-              className={`w-full px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.titulo ? 'border-red-500' : ''}`}
+              className={`w-full px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.titulo ? 'border-red-500' : ''}`}
               disabled={status === 'submitting'}
               required
               maxLength={100}
@@ -131,7 +131,7 @@ export function ServiceForm({ categorias }: ServiceFormProps) {
               name="categoria_id"
               value={formData.categoria_id}
               onChange={handleChange}
-              className={`w-full px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.categoria_id ? 'border-red-500' : ''}`}
+              className={`w-full px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.categoria_id ? 'border-red-500' : ''}`}
               disabled={status === 'submitting'}
               required
             >
@@ -154,7 +154,7 @@ export function ServiceForm({ categorias }: ServiceFormProps) {
               onChange={handleChange}
               rows={5}
               placeholder="Descreva o serviço em detalhe: o que inclui, metodologia, materiais, prazos, garantias..."
-              className={`w-full px-3 py-2 border border-card-border rounded-[4px] shadow-sm resize-y focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.descricao ? 'border-red-500' : ''}`}
+              className={`w-full px-3 py-2 border border-card-border rounded-lg resize-y focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.descricao ? 'border-red-500' : ''}`}
               disabled={status === 'submitting'}
               required
             />
@@ -175,7 +175,7 @@ export function ServiceForm({ categorias }: ServiceFormProps) {
                 placeholder="0.00"
                 step="0.01"
                 min="0"
-                className={`w-full px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.preco ? 'border-red-500' : ''}`}
+                className={`w-full px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.preco ? 'border-red-500' : ''}`}
                 disabled={status === 'submitting'}
               />
               {fieldErrors.preco && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{fieldErrors.preco}</p>}
@@ -190,7 +190,7 @@ export function ServiceForm({ categorias }: ServiceFormProps) {
                 name="preco_tipo"
                 value={formData.preco_tipo}
                 onChange={handleChange}
-                className={`w-full px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.preco_tipo ? 'border-red-500' : ''}`}
+                className={`w-full px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.preco_tipo ? 'border-red-500' : ''}`}
                 disabled={status === 'submitting'}
                 required
               >
@@ -214,7 +214,7 @@ export function ServiceForm({ categorias }: ServiceFormProps) {
               value={formData.whatsapp}
               onChange={handleChange}
               placeholder="(99) 99999-9999"
-              className={`w-full px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.whatsapp ? 'border-red-500' : ''}`}
+              className={`w-full px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.whatsapp ? 'border-red-500' : ''}`}
               disabled={status === 'submitting'}
               required
             />
@@ -231,7 +231,7 @@ export function ServiceForm({ categorias }: ServiceFormProps) {
                 name="provincia"
                 value={formData.provincia}
                 onChange={handleChange}
-                className={`w-full px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.provincia ? 'border-red-500' : ''}`}
+                className={`w-full px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.provincia ? 'border-red-500' : ''}`}
                 disabled={status === 'submitting'}
                 required
               >
@@ -269,7 +269,7 @@ export function ServiceForm({ categorias }: ServiceFormProps) {
                 value={formData.municipio}
                 onChange={handleChange}
                 placeholder="Ex: Luanda, Viana, Cacuaco..."
-                className={`w-full mt-1 px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.municipio ? 'border-red-500' : ''}`}
+                className={`w-full mt-1 px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.municipio ? 'border-red-500' : ''}`}
                 disabled={status === 'submitting'}
                 required
               />
@@ -277,7 +277,7 @@ export function ServiceForm({ categorias }: ServiceFormProps) {
             </div>
           </div>
 
-          <div className="p-4 rounded-[4px] bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800">
+          <div className="p-4 rounded-lg bg-neutral-50 dark:bg-neutral-800 border border-orange-200 dark:border-orange-800">
             <p className="text-sm text-orange-700 dark:text-orange-300">
               <strong>Importante:</strong> O serviço será criado com estado <strong>pendente</strong> e passará por revisão
               da equipa do NegóMapa antes de ficar visível publicamente. Não inclua dados sensíveis como passwords ou

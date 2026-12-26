@@ -8,7 +8,6 @@ import { ordenarPorDistanciaEAdministrativa } from '@/lib/localizacao/ordenar-re
 import { obterDistanciasAproximadas } from '@/lib/actions/proximidade';
 import { PageHeader, SearchBar, FilterChips, SettingsSheet, ResultsHeader, ProfessionalCard } from '@/components/ui/CatalogComponents';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { EditorialPageImage } from '@/components/ui/EditorialPageImage';
 
 export const metadata: Metadata = {
   title: 'Profissionais | NegóMapa',
@@ -49,9 +48,8 @@ export default async function ProfissionaisPage({ searchParams }: { searchParams
   const provincias=listaUnica(todos.map(p=>p.provincia));
 
   return <MainLayout>
-    <section className="bg-cream py-12 dark:bg-navy-dark lg:py-16">
+    <section className="bg-white py-8 dark:bg-navy-dark lg:py-10">
       <div className="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
-        <EditorialPageImage src="/images/home/profissionais.webp" alt="Profissional de costura no seu espaço de trabalho" />
         <PageHeader title="Profissionais" description="Encontre profissionais qualificados por área e localização em Angola." />
         <SearchBar action="/profissionais" defaultValue={filtros.q} placeholder="Nome, serviço ou província" />
         <FilterChips value={filtros.categoria} items={[

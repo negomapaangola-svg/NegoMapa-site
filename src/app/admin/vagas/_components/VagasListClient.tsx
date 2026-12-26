@@ -68,10 +68,10 @@ export function VagasListClient({ initialVagas, currentEstadoFilter }: VagasList
         <table className="w-full" role="table">
           <thead>
             <tr className="bg-white/50 dark:bg-neutral-800/50 border-b border-card-border">
-              <th className="px-4 py-3 text-left text-xs font-heading font-semibold text-navy dark:text-cream uppercase tracking-wider">Título</th>
-              <th className="px-4 py-3 text-left text-xs font-heading font-semibold text-navy dark:text-cream uppercase tracking-wider hidden md:table-cell">Empresa</th>
-              <th className="px-4 py-3 text-left text-xs font-heading font-semibold text-navy dark:text-cream uppercase tracking-wider">Estado</th>
-              <th className="px-4 py-3 text-left text-xs font-heading font-semibold text-navy dark:text-cream uppercase tracking-wider">Ações</th>
+              <th className="px-4 py-3 text-left text-xs font-semibold text-navy dark:text-cream">Título</th>
+              <th className="px-4 py-3 text-left text-xs font-semibold text-navy dark:text-cream hidden md:table-cell">Empresa</th>
+              <th className="px-4 py-3 text-left text-xs font-semibold text-navy dark:text-cream">Estado</th>
+              <th className="px-4 py-3 text-left text-xs font-semibold text-navy dark:text-cream">Ações</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-card-border">

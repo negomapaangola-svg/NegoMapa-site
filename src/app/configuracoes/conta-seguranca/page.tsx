@@ -19,13 +19,13 @@ export default async function ConfiguracoesContaSegurancaPage() {
 
   return (
     <MainLayout>
-      <main id="main-content" className="min-h-[60vh] bg-cream px-4 py-10 dark:bg-navy-dark sm:py-14">
+      <main id="main-content" className="min-h-[60vh] bg-white px-4 py-10 dark:bg-navy-dark sm:py-14">
         <div className="mx-auto max-w-3xl space-y-6">
           <header className="max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-orange-700 dark:text-orange-300">
+            <p className="text-xs font-semibold text-orange-700 dark:text-orange-300">
               Configurações
             </p>
-            <h1 className="mt-2 text-3xl font-bold text-ink dark:text-cream">Conta e segurança</h1>
+            <h1 className="mt-2 text-2xl font-semibold text-ink dark:text-cream">Conta e segurança</h1>
             <p className="mt-2 text-sm text-neutral-600 dark:text-cream-text">
               Consulte as informações relacionadas com o acesso e a segurança da sua conta NegóMapa.
             </p>

@@ -32,11 +32,11 @@ export default async function EmpresaMensagensPage({
 
   return (
     <MainLayout>
-      <section className="py-12 lg:py-16 bg-cream dark:bg-navy-dark">
+      <section className="py-12 lg:py-16 bg-white dark:bg-navy-dark">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <Card variant="liquid" padding="lg">
             <CardHeader className="space-y-2">
-              <CardTitle as="h1" className="text-3xl md:text-4xl">Mensagens</CardTitle>
+              <CardTitle as="h1" className="text-2xl md:text-3xl">Mensagens</CardTitle>
               <p className="text-neutral-600 dark:text-cream-text/80">
                 Conversas da empresa <span className="font-medium text-ink dark:text-cream">{company.name}</span>.
               </p>

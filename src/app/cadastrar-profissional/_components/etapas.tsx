@@ -73,7 +73,7 @@ const OPCOES_DISPONIBILIDADE = [
 ]
 
 const CLASSE_FICHEIRO =
-  "w-full rounded-[4px] border border-neutral-300 bg-white px-4 py-3 text-base text-neutral-900 file:mr-3 file:rounded-[4px] file:border-0 file:bg-neutral-100 file:px-3 file:py-2 file:text-sm file:font-semibold dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-50 dark:file:bg-neutral-800"
+  "w-full rounded-lg border border-neutral-300 bg-white px-4 py-3 text-base text-neutral-900 file:mr-3 file:rounded-lg file:border-0 file:bg-neutral-100 file:px-3 file:py-2 file:text-sm file:font-semibold dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-50 dark:file:bg-neutral-800"
 
 /**
  * As cinco etapas do cadastro de profissional. Os campos de fotografia ficam ocultos até o envio de imagens estar ligado a este cadastro.
@@ -319,7 +319,7 @@ export function buildEtapasProfissional(
                   key={b.etapa}
                   type="button"
                   onClick={() => goTo(b.etapa)}
-                  className="min-h-11 rounded-[4px] border border-neutral-300 px-4 text-sm font-semibold text-neutral-900 hover:border-orange-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:border-neutral-700 dark:text-neutral-50"
+                  className="min-h-11 rounded-lg border border-neutral-300 px-4 text-sm font-semibold text-neutral-900 hover:border-orange-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:border-neutral-700 dark:text-neutral-50"
                 >
                   Editar {b.rotulo}
                 </button>

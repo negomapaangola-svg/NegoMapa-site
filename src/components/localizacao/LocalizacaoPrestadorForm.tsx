@@ -38,7 +38,7 @@ export function LocalizacaoPrestadorForm({ tipo, entidadeId }: Props) {
   }
 
   return (
-    <section className="rounded-xl border border-card-border p-4">
+    <section className="rounded-lg border border-card-border p-4">
       <h3 className="font-semibold text-ink dark:text-cream">Localização aproximada para pesquisa</h3>
       <p className="mt-1 text-sm text-neutral-600 dark:text-cream-text">
         Opcional. Indique apenas a localização do estabelecimento ou do local de atendimento — nunca uma morada residencial. Guardamos apenas uma posição arredondada; as coordenadas não são publicadas.

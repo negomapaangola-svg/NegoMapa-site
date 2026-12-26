@@ -10,7 +10,7 @@ export interface OpcaoSelect {
 }
 
 const controlo =
-  'w-full rounded-[4px] border bg-white px-4 py-3 text-base text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:bg-neutral-900 dark:text-neutral-50 disabled:opacity-60'
+  'w-full rounded-lg border bg-white px-4 py-3 text-base text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:bg-neutral-900 dark:text-neutral-50 disabled:opacity-60'
 
 interface SelectFieldProps {
   id: string
@@ -145,7 +145,7 @@ interface RadioGroupFieldProps {
 export function RadioGroupField({ id, label, value, onChange, options, required = false, error }: RadioGroupFieldProps) {
   return (
     <fieldset className="flex flex-col gap-3" aria-invalid={Boolean(error)}>
-      <legend className="font-heading text-base font-bold text-neutral-900 dark:text-neutral-50">
+      <legend className="text-base font-semibold text-neutral-900 dark:text-neutral-50">
         {label}
         {required && (
           <span className="ml-1 text-red-600" aria-hidden="true">
@@ -159,8 +159,8 @@ export function RadioGroupField({ id, label, value, onChange, options, required 
           <label
             key={o.value}
             className={cn(
-              'flex cursor-pointer items-center gap-3 rounded-[4px] border px-4 py-3 text-base',
-              value === o.value ? 'border-orange-500 bg-orange-50 dark:bg-orange-950/30' : 'border-card-border dark:border-neutral-700'
+              'flex cursor-pointer items-center gap-3 rounded-lg border px-4 py-3 text-base',
+              value === o.value ? 'border-orange-500 bg-neutral-50 dark:bg-neutral-800' : 'border-card-border dark:border-neutral-700'
             )}
           >
             <input
@@ -209,7 +209,7 @@ export function FileField({ id, label, file, onChange, accept, required = false,
         aria-required={required}
         aria-invalid={Boolean(error)}
         onChange={(e) => onChange(e.target.files?.[0] ?? null)}
-        className="w-full rounded-[4px] border border-dashed border-card-border bg-white px-4 py-3 text-base dark:border-neutral-700 dark:bg-neutral-900"
+        className="w-full rounded-lg border border-dashed border-card-border bg-white px-4 py-3 text-base dark:border-neutral-700 dark:bg-neutral-900"
       />
       {file && <p className="text-sm text-neutral-600 dark:text-neutral-400">Selecionado: {file.name}</p>}
     </FieldShell>

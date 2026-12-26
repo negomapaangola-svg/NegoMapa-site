@@ -40,10 +40,10 @@ export default async function ConteudosEmpresaPage({ searchParams }: { searchPar
 
   return (
     <MainLayout>
-      <div className="p-4 md:p-8 bg-cream dark:bg-navy-dark">
+      <div className="p-4 md:p-8 bg-white dark:bg-navy-dark">
         <div className="mx-auto max-w-4xl space-y-6">
           <div>
-            <h1 className="text-2xl font-bold text-ink dark:text-cream">Serviços e produtos</h1>
+            <h1 className="text-2xl font-semibold text-ink dark:text-cream">Serviços e produtos</h1>
             <div className="mt-3 flex flex-wrap gap-2"><Link href="/empresa/painel/pedidos"><Button variant="outline">Ver pedidos recebidos</Button></Link></div>
             <p className="mt-1 text-sm text-neutral-600 dark:text-cream-text">Empresa: {company.name}</p>
           </div>

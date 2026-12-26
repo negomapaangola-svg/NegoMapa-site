@@ -24,7 +24,7 @@ interface FiltrosDescobrirProps {
 type FiltroAtivo = { chave: string; rotulo: string; valor: string; remover: Partial<ParamsDescobrir> };
 
 const campoClasse =
-  'min-h-[44px] w-full rounded-[4px] border border-card-border bg-white px-3 py-2 text-ink shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 disabled:opacity-60 dark:bg-neutral-700 dark:text-cream';
+  'min-h-[44px] w-full rounded-lg border border-card-border bg-white px-3 py-2 text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 disabled:opacity-60 dark:bg-neutral-700 dark:text-cream';
 
 function CampoSelect({
   id,
@@ -203,10 +203,10 @@ export function FiltrosDescobrir({ params, categorias, municipios }: FiltrosDesc
             type="button"
             onClick={() => aplicar(filtro.remover)}
             aria-label={`Remover filtro ${filtro.rotulo}: ${filtro.valor}`}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-orange-300 bg-orange-50 px-3 text-sm text-ink hover:border-orange-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:border-orange-700 dark:bg-orange-900/30 dark:text-cream"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-orange-300 bg-neutral-50 px-3 text-sm text-ink hover:border-orange-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:border-orange-700 dark:bg-neutral-800 dark:text-cream"
           >
             <span>{filtro.valor}</span>
-            <span aria-hidden="true" className="font-bold">×</span>
+            <span aria-hidden="true" className="font-semibold">×</span>
           </button>
         ))}
         {ativos.length > 0 && (

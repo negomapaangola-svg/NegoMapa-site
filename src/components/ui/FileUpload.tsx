@@ -163,10 +163,10 @@ export function FileUpload({ bucket, folder, onUpload, label, accept, currentUrl
           >
             <div
               className={cn(
-                'relative rounded-[4px] border-2 border-dashed p-6 text-center transition-all duration-200',
-                status === 'idle' && selectedFile && 'border-orange-500 bg-orange-50 dark:bg-orange-900/20',
+                'relative rounded-lg border-2 border-dashed p-6 text-center transition-all duration-200',
+                status === 'idle' && selectedFile && 'border-orange-500 bg-neutral-50 dark:bg-neutral-800',
                 status === 'idle' && !selectedFile && 'border-neutral-300 dark:border-neutral-700 hover:border-orange-500',
-                status === 'loading' && 'border-orange-500 bg-orange-50 dark:bg-orange-900/20',
+                status === 'loading' && 'border-orange-500 bg-neutral-50 dark:bg-neutral-800',
                 status === 'success' && 'border-green-500 bg-green-50 dark:bg-green-900/20',
                 status === 'error' && 'border-red-500 bg-red-50 dark:bg-red-900/20'
               )}
@@ -186,7 +186,7 @@ export function FileUpload({ bucket, folder, onUpload, label, accept, currentUrl
                   <img
                     src={previewUrl}
                     alt={fileName || 'Preview'}
-                    className="max-w-full max-h-48 object-contain rounded-[4px]"
+                    className="max-w-full max-h-48 object-contain rounded-lg"
                   />
                 </div>
               )}
@@ -208,7 +208,7 @@ export function FileUpload({ bucket, folder, onUpload, label, accept, currentUrl
                         d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
                       />
                     </svg>
-                    <span className="font-heading font-semibold text-neutral-900 dark:text-neutral-50">
+                    <span className="font-semibold text-neutral-900 dark:text-neutral-50">
                       {defaultLabel}
                     </span>
                   </div>
@@ -249,7 +249,7 @@ export function FileUpload({ bucket, folder, onUpload, label, accept, currentUrl
                       d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                     />
                   </svg>
-                  <span className="font-heading font-medium text-neutral-900 dark:text-neutral-50">A carregar...</span>
+                  <span className="font-medium text-neutral-900 dark:text-neutral-50">A carregar...</span>
                 </div>
               )}
 
@@ -258,7 +258,7 @@ export function FileUpload({ bucket, folder, onUpload, label, accept, currentUrl
                   <svg className="w-10 h-10" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                     <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                   </svg>
-                  <span className="font-heading font-medium">Enviado com sucesso</span>
+                  <span className="font-medium">Enviado com sucesso</span>
                   {fileName && <span className="text-sm text-neutral-500 dark:text-neutral-400">{fileName}</span>}
                 </div>
               )}
@@ -268,7 +268,7 @@ export function FileUpload({ bucket, folder, onUpload, label, accept, currentUrl
                   <svg className="w-10 h-10" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                     <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
                   </svg>
-                  <span className="font-heading font-medium">Erro no upload</span>
+                  <span className="font-medium">Erro no upload</span>
                   {error && <p id={`file-upload-error-${bucket}`} className="text-sm text-center">{error}</p>}
                 </div>
               )}

@@ -11,11 +11,11 @@ export const metadata: Metadata = {
 export default function ContactoPage() {
   return (
     <MainLayout>
-      <section className="py-12 lg:py-16 bg-cream dark:bg-navy-dark">
+      <section className="py-12 lg:py-16 bg-white dark:bg-navy-dark">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
           <Card variant="liquid" padding="lg">
             <CardHeader className="space-y-3">
-              <CardTitle as="h1" className="text-3xl md:text-4xl">
+              <CardTitle as="h1" className="text-2xl md:text-3xl">
                 Contacto
               </CardTitle>
               <p className="text-neutral-600 dark:text-cream-text/80">
@@ -25,7 +25,7 @@ export default function ContactoPage() {
             </CardHeader>
 
             <CardContent className="mt-6 space-y-8">
-              <div className="p-4 rounded-[4px] border border-card-border bg-white dark:bg-neutral-800 text-sm text-neutral-700 dark:text-cream-text">
+              <div className="p-4 rounded-lg border border-card-border bg-white dark:bg-neutral-800 text-sm text-neutral-700 dark:text-cream-text">
                 <p className="font-semibold">NegóMapa</p>
                 <p className="mt-1">
                   Plataforma digital angolana de serviços, profissionais, empresas e oportunidades.
@@ -50,7 +50,7 @@ export default function ContactoPage() {
                 </div>
               </div>
 
-              <div className="p-4 rounded-[4px] border border-card-border bg-white dark:bg-neutral-800 text-sm text-neutral-700 dark:text-cream-text">
+              <div className="p-4 rounded-lg border border-card-border bg-white dark:bg-neutral-800 text-sm text-neutral-700 dark:text-cream-text">
                 <p className="font-semibold">Canais de apoio</p>
                 <ul className="mt-2 list-disc pl-5 space-y-1">
                   <li>Dúvidas sobre a utilização da plataforma.</li>

@@ -41,10 +41,10 @@ export default async function CadastrarClientePage() {
 
   return (
     <MainLayout>
-      <section className="bg-cream py-12 dark:bg-navy-dark lg:py-16">
+      <section className="bg-white py-12 dark:bg-navy-dark lg:py-16">
         <div className="mx-auto max-w-3xl space-y-6 px-4 sm:px-6 lg:px-8">
           <header>
-            <h1 className="text-3xl font-bold text-ink dark:text-cream">Complete o seu perfil de cliente</h1>
+            <h1 className="text-2xl font-semibold text-ink dark:text-cream">Complete o seu perfil de cliente</h1>
             <p className="mt-3 text-neutral-600 dark:text-cream-text">
               A sua conta de cliente já está activa e não precisa de aprovação. Indique a sua província para encontrar serviços e vagas perto de si.
               As preferências de serviços são opcionais.

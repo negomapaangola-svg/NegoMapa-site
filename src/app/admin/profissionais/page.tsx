@@ -20,7 +20,7 @@ async function AdminProfissionaisContent() {
   if (!result.success) {
     return (
       <MainLayout>
-        <div className="min-h-screen bg-cream dark:bg-navy-dark">
+        <div className="min-h-screen bg-white dark:bg-navy-dark">
           <main className="max-w-7xl mx-auto px-6 py-8">
             <Card variant="default" padding="lg" className="border-card-border text-center">
               <p className="text-neutral-600 dark:text-cream-text/80">{result.error}</p>
@@ -35,10 +35,10 @@ async function AdminProfissionaisContent() {
 
   return (
     <MainLayout>
-      <div className="min-h-screen bg-cream dark:bg-navy-dark">
+      <div className="min-h-screen bg-white dark:bg-navy-dark">
         <header className="bg-navy dark:bg-navy-dark border-b border-card-border">
           <div className="max-w-7xl mx-auto px-6 py-4">
-            <h1 className="text-2xl md:text-3xl font-heading font-bold text-cream">
+            <h1 className="text-2xl md:text-2xl font-semibold text-cream">
               Administração de Profissionais
             </h1>
           </div>

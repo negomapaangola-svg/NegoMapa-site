@@ -35,11 +35,11 @@ export default async function EmpresaVagasPage({ searchParams }: { searchParams:
 
   return (
     <MainLayout>
-      <div className="p-4 md:p-8 bg-cream dark:bg-navy-dark">
+      <div className="p-4 md:p-8 bg-white dark:bg-navy-dark">
         <div className="max-w-4xl mx-auto">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
             <div>
-              <h1 className="text-2xl md:text-3xl font-bold text-ink dark:text-cream">
+              <h1 className="text-2xl md:text-2xl font-semibold text-ink dark:text-cream">
                 As Minhas Vagas
               </h1>
               <p className="mt-1 text-neutral-600 dark:text-cream-text">
@@ -52,7 +52,7 @@ export default async function EmpresaVagasPage({ searchParams }: { searchParams:
           </div>
 
           {(!company.is_approved || company.estado !== 'aprovado') && (
-            <div className="mb-6 p-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-[4px]">
+            <div className="mb-6 p-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
               <div className="flex items-center gap-2 text-yellow-700 dark:text-yellow-300">
                 <svg className="h-5 w-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -65,7 +65,7 @@ export default async function EmpresaVagasPage({ searchParams }: { searchParams:
           )}
 
           {!vagasResult.success ? (
-            <div role="alert" className="rounded-[4px] border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/30 dark:text-red-200">
+            <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/30 dark:text-red-200">
               <h2 className="font-semibold">Não foi possível carregar as vagas</h2>
               <p className="mt-1">{vagasResult.error}</p>
             </div>
@@ -98,7 +98,7 @@ export default async function EmpresaVagasPage({ searchParams }: { searchParams:
                       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center flex-wrap gap-2 mb-2">
-                            <CardTitle as="h3" className="text-lg font-bold text-ink dark:text-cream truncate">
+                            <CardTitle as="h3" className="text-lg font-semibold text-ink dark:text-cream truncate">
                               {vaga.titulo}
                             </CardTitle>
                             <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${estadoInfo.bg} ${estadoInfo.text}`}>

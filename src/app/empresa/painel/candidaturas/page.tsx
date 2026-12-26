@@ -22,18 +22,18 @@ export default async function EmpresaCandidaturasPage({ searchParams }: { search
 
   return (
     <MainLayout>
-      <section className="py-12 lg:py-16 bg-cream dark:bg-navy-dark">
+      <section className="py-12 lg:py-16 bg-white dark:bg-navy-dark">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <Card variant="liquid" padding="lg">
             <CardHeader className="space-y-2">
-              <CardTitle as="h1" className="text-3xl md:text-4xl">Candidaturas às Vagas</CardTitle>
+              <CardTitle as="h1" className="text-2xl md:text-3xl">Candidaturas às Vagas</CardTitle>
               <p className="text-neutral-600 dark:text-cream-text/80">
                 Empresa: <span className="font-medium text-ink dark:text-cream">{company.name}</span>
               </p>
             </CardHeader>
             <CardContent className="mt-6 space-y-6">
               {!company.is_approved && (
-                <div className="p-4 rounded-[4px] border border-yellow-200 bg-yellow-50 dark:border-yellow-800 dark:bg-yellow-900/20 text-sm text-yellow-800 dark:text-yellow-300">
+                <div className="p-4 rounded-lg border border-yellow-200 bg-yellow-50 dark:border-yellow-800 dark:bg-yellow-900/20 text-sm text-yellow-800 dark:text-yellow-300">
                   A sua empresa ainda não foi aprovada. As candidaturas aparecem apenas para vagas publicadas.
                 </div>
               )}

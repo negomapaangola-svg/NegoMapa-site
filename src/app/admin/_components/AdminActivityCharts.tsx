@@ -61,7 +61,7 @@ export function AdminActivityCharts({ series }: { series: AdminActivitySeries })
     <section className="space-y-4" aria-labelledby="admin-activity-title">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 id="admin-activity-title" className="text-lg font-bold text-slate-900 dark:text-white">Evolução da actividade</h2>
+          <h2 id="admin-activity-title" className="text-lg font-semibold text-slate-900 dark:text-white">Evolução da actividade</h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Registos reais agrupados por dia. Sem estimativas nem dados simulados.</p>
         </div>
         <div className="flex flex-wrap gap-2" aria-label="Período do gráfico">
@@ -77,17 +77,17 @@ export function AdminActivityCharts({ series }: { series: AdminActivitySeries })
       <div className="flex flex-wrap gap-2" aria-label="Métrica a consultar">
         {METRICS.map((item) => (
           <button key={item.id} type="button" onClick={() => setMetric(item.id)} aria-pressed={metric === item.id}
-            className={`min-h-9 rounded-lg border px-3 py-1.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950 ${metric === item.id ? 'border-orange-700 bg-orange-50 text-orange-900 dark:border-orange-500 dark:bg-orange-950/40 dark:text-orange-200' : 'border-transparent bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'}`}>
+            className={`min-h-9 rounded-lg border px-3 py-1.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950 ${metric === item.id ? 'border-orange-700 bg-neutral-50 text-orange-900 dark:border-orange-500 dark:bg-neutral-800 dark:text-orange-200' : 'border-transparent bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'}`}>
             {item.label}
           </button>
         ))}
       </div>
 
-      <div className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-black/5 dark:bg-slate-900 dark:ring-white/10 sm:p-6">
+      <div className="rounded-lg bg-white p-4 ring-1 ring-black/5 dark:bg-slate-900 dark:ring-white/10 sm:p-6">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">{selected.label}</p>
-            <p className="mt-1 text-3xl font-bold tracking-tight text-slate-950 dark:text-white">{series[metric] === null ? '—' : formatValue(total)}</p>
+            <p className="mt-1 text-3xl font-semibold tracking-tight text-slate-950 dark:text-white">{series[metric] === null ? '—' : formatValue(total)}</p>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Total no período · pico diário: {series[metric] === null ? '—' : formatValue(peak)}</p>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">{first && last ? `${formatDate(first.date, true)} — ${formatDate(last.date, true)}` : `Últimos ${period} dias`}</p>

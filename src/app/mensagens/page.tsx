@@ -25,12 +25,12 @@ export default async function MensagensPage({
   const resultado = await listarConversas()
 
   return (
-    <div className="flex h-dvh flex-col bg-cream dark:bg-navy-dark">
+    <div className="flex h-dvh flex-col bg-white dark:bg-navy-dark">
       <header className="flex items-center justify-between gap-3 border-b border-card-border bg-white/80 px-4 py-3 backdrop-blur dark:bg-neutral-900/80">
-        <h1 className="text-lg font-bold text-ink dark:text-cream">Mensagens</h1>
+        <h1 className="text-lg font-semibold text-ink dark:text-cream">Mensagens</h1>
         <Link
           href="/"
-          className="inline-flex min-h-[44px] items-center rounded-[4px] px-3 text-sm font-semibold text-orange-600 hover:underline dark:text-orange-300"
+          className="inline-flex min-h-[44px] items-center rounded-lg px-3 text-sm font-semibold text-orange-600 hover:underline dark:text-orange-300"
         >
           Início
         </Link>

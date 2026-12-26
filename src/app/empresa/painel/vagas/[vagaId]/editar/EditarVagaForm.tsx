@@ -7,7 +7,7 @@ import { updateVaga, VagaDetalheEmpresa } from '@/lib/actions/vagas'
 
 type Props = { vaga: VagaDetalheEmpresa; empresaId: string }
 
-const campo = 'w-full rounded-[4px] border border-card-border bg-white px-3 py-2 text-ink shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream'
+const campo = 'w-full rounded-lg border border-card-border bg-white px-3 py-2 text-ink focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream'
 
 export function EditarVagaForm({ vaga, empresaId }: Props) {
   const router = useRouter()

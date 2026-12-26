@@ -69,11 +69,11 @@ export default async function EscolherTipoPage({ searchParams }: { searchParams:
 
   return (
     <MainLayout>
-      <section className="min-h-[70vh] bg-cream px-4 py-12 dark:bg-navy-dark sm:py-16">
+      <section className="min-h-[70vh] bg-white px-4 py-12 dark:bg-navy-dark sm:py-16">
         <div className="mx-auto max-w-5xl">
           <header className="mx-auto mb-9 max-w-2xl text-center">
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-orange-600 dark:text-orange-300">Tipos de conta</p>
-            <h1 className="mt-3 text-3xl font-bold text-ink dark:text-cream sm:text-4xl">
+            <p className="text-sm font-semibold text-orange-600 dark:text-orange-300">Tipos de conta</p>
+            <h1 className="mt-3 text-2xl font-semibold text-ink dark:text-cream sm:text-3xl">
               {eCliente ? 'A sua conta é de cliente' : 'Escolha o tipo de conta'}
             </h1>
             <p className="mt-3 text-neutral-600 dark:text-cream-text">
@@ -101,7 +101,7 @@ export default async function EscolherTipoPage({ searchParams }: { searchParams:
                   {o.tipo !== 'cliente' && eCliente && (
                     <Link
                       href={o.tipo === 'profissional' ? '/cadastrar-profissional' : '/cadastrar-empresa'}
-                      className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-orange-500 bg-white px-3 py-2 font-heading text-sm font-bold text-orange-600 transition-all duration-200 hover:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 dark:border-orange-400 dark:bg-transparent dark:text-orange-300 dark:hover:bg-orange-950/40 dark:focus-visible:ring-offset-neutral-950"
+                      className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-orange-500 bg-white px-3 py-2 text-sm font-semibold text-orange-600 transition-all duration-200 hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 dark:border-orange-400 dark:bg-transparent dark:text-orange-300 dark:hover:bg-neutral-800 dark:focus-visible:ring-offset-neutral-950"
                     >
                       {o.tipo === 'profissional' ? 'Tornar-me profissional' : 'Tornar-me empresa'}
                     </Link>
@@ -109,7 +109,7 @@ export default async function EscolherTipoPage({ searchParams }: { searchParams:
                   {o.tipo !== 'cliente' && eCliente && (
                     <Link
                       href={o.tipo === 'profissional' ? '/cadastrar-profissional' : '/cadastrar-empresa'}
-                      className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-orange-500 bg-white px-3 py-2 font-heading text-sm font-bold text-orange-600 hover:bg-orange-50 dark:border-orange-400 dark:bg-transparent dark:text-orange-300"
+                      className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-orange-500 bg-white px-3 py-2 text-sm font-semibold text-orange-600 hover:bg-neutral-50 dark:border-orange-400 dark:bg-transparent dark:text-orange-300"
                     >
                       {o.tipo === 'profissional' ? 'Tornar-me profissional' : 'Tornar-me empresa'}
                     </Link>

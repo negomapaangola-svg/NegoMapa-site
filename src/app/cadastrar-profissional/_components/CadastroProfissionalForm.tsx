@@ -21,7 +21,7 @@ export function CadastroProfissionalForm({ categorias }: { categorias: ReadonlyA
   if (enviado) {
     return (
       <Card padding="lg" className="sucesso-enter w-full max-w-2xl mx-auto">
-        <h2 className="font-heading text-2xl font-bold text-neutral-900 dark:text-neutral-50">
+        <h2 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-50">
           Cadastro enviado
         </h2>
         <p className="mt-3 text-neutral-600 dark:text-cream-text">
@@ -38,9 +38,9 @@ export function CadastroProfissionalForm({ categorias }: { categorias: ReadonlyA
                 aria-hidden="true"
                 className={
                   passo.estado === "feito"
-                    ? "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-green-700 text-sm font-bold text-white"
+                    ? "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-green-700 text-sm font-semibold text-white"
                     : passo.estado === "atual"
-                      ? "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-orange-700 text-xs font-bold text-orange-700 dark:border-orange-300 dark:text-orange-300"
+                      ? "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-orange-700 text-xs font-semibold text-orange-700 dark:border-orange-300 dark:text-orange-300"
                       : "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-neutral-300 text-xs text-neutral-500 dark:border-neutral-600"
                 }
               >
@@ -79,10 +79,10 @@ export function CadastroProfissionalForm({ categorias }: { categorias: ReadonlyA
 
   return (
     <>
-      <h1 className="mb-6 font-heading text-3xl font-bold text-neutral-900 dark:text-neutral-50">
+      <h1 className="mb-6 text-2xl font-semibold text-neutral-900 dark:text-neutral-50">
         Cadastro de Profissional
       </h1>
-      {erro && <p role="alert" className="mb-4 rounded-[4px] border border-red-300 bg-red-50 p-4 text-sm text-red-800 dark:border-red-800 dark:bg-red-950/30 dark:text-red-300">{erro}</p>}
+      {erro && <p role="alert" className="mb-4 rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-800 dark:border-red-800 dark:bg-red-950/30 dark:text-red-300">{erro}</p>}
       <MultiStepForm<DadosProfissional>
         steps={etapas}
         initialData={dadosVazios}

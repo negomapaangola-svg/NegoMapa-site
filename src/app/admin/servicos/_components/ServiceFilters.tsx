@@ -47,7 +47,7 @@ export function ServiceFilters({ initialSearchParams, estados }: ServiceFiltersP
           name="q"
           defaultValue={initialSearchParams.q || ''}
           placeholder="Buscar por título ou profissional..."
-          className="w-full px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
+          className="w-full px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
         />
       </div>
 
@@ -59,7 +59,7 @@ export function ServiceFilters({ initialSearchParams, estados }: ServiceFiltersP
           id="estado"
           name="estado"
           defaultValue={initialSearchParams.estado || ''}
-          className="w-full px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
+          className="w-full px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
         >
           {estados.map((est) => (
             <option key={est.value} value={est.value}>{est.label}</option>

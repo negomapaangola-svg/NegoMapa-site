@@ -10,7 +10,7 @@ interface FiltrosVagasProps {
 }
 
 const campo =
-  'w-full px-3 py-2 border border-card-border rounded-[4px] shadow-sm bg-white text-ink focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream';
+  'w-full px-3 py-2 border border-card-border rounded-lg bg-white text-ink focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream';
 
 /** Filtros simples por GET (título/empresa, categoria, província). Funcionam sem JavaScript. */
 export function FiltrosVagas({ q, categoria, provincia, categorias, provincias }: FiltrosVagasProps) {

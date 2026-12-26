@@ -27,7 +27,7 @@ export function AdminConteudosClient({
   return (
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {rows.map((row) => (
-        <article key={row.id} className="rounded-xl bg-white p-5 shadow-sm ring-1 ring-black/5 dark:bg-slate-900 dark:ring-white/10">
+        <article key={row.id} className="rounded-lg bg-white p-5 ring-1 ring-black/5 dark:bg-slate-900 dark:ring-white/10">
           <div className="flex items-start justify-between gap-3">
             <h2 className="min-w-0 break-words text-base font-semibold text-slate-950 dark:text-white">{row.title || 'Registo sem título'}</h2>
             <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">{row.status || 'Sem estado'}</span>

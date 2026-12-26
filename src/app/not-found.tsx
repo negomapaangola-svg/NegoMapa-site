@@ -8,7 +8,7 @@ export default function PaginaNaoEncontrada() {
       <p className="text-slate-600 dark:text-slate-300">O endereço pode estar errado ou a página foi removida.</p>
       <Link
         href="/"
-        className="inline-flex min-h-11 items-center rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white hover:bg-slate-700 dark:bg-white dark:text-slate-900"
+        className="inline-flex min-h-11 items-center rounded-lg bg-slate-900 px-4 text-sm font-semibold text-white hover:bg-slate-700 dark:bg-white dark:text-slate-900"
       >
         Ir para o início
       </Link>

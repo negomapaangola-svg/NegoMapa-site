@@ -4,7 +4,6 @@ import { IMAGENS } from '@/lib/imagens';
 import { createSupabaseServerClient } from '@/lib/supabase-server';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { SettingsSheet } from '@/components/ui/CatalogComponents';
-import { EditorialPageImage } from '@/components/ui/EditorialPageImage';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/Card';
 import { formatCurrency } from '@/lib/utils';
 import {
@@ -261,11 +260,10 @@ export default async function ServicosPage({
 
   return (
     <MainLayout>
-      <section className="py-16 lg:py-24 bg-cream dark:bg-navy-dark" aria-labelledby="servicos-title">
+      <section className="py-8 lg:py-10 bg-white dark:bg-navy-dark" aria-labelledby="servicos-title">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <EditorialPageImage src="/images/home/servicos.webp" alt="Técnico angolano a trabalhar numa instalação eléctrica" />
-          <div className="text-center max-w-3xl mx-auto mb-12">
-            <h1 id="servicos-title" className="text-4xl sm:text-5xl font-bold tracking-tight text-ink dark:text-cream">
+          <div className="max-w-3xl mb-6">
+            <h1 id="servicos-title" className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink dark:text-cream">
               Serviços Profissionais
             </h1>
             <p className="mt-4 text-lg text-neutral-600 dark:text-cream-text">
@@ -273,9 +271,7 @@ export default async function ServicosPage({
             </p>
           </div>
 
-          <div className="relative mb-8 overflow-hidden rounded-[16px] border border-card-border p-4 sm:p-6">
-            <Image src={IMAGENS.fundoPadrao} alt="" fill sizes="100vw" className="object-cover" />
-            <div className="absolute inset-0 bg-cream/85 dark:bg-navy-dark/90" aria-hidden="true" />
+          <div className="mb-8 rounded-lg border border-card-border p-4 sm:p-6">
             <div className="relative">
             <SettingsSheet activeCount={[searchParams.q, searchParams.categoria, searchParams.provincia, searchParams.municipio].filter(Boolean).length}>
             <FiltersForm
@@ -339,7 +335,7 @@ export default async function ServicosPage({
                   : 'Explore as categorias disponíveis para encontrar o serviço de que precisa.'}
               </p>
               {(searchParams.q || searchParams.categoria || searchParams.provincia || searchParams.municipio) && (
-                <a href="/servicos" className="mt-4 inline-block px-4 py-2 border border-card-border rounded-[4px] bg-white text-ink dark:text-cream hover:bg-cream dark:hover:bg-navy-dark transition-colors">
+                <a href="/servicos" className="mt-4 inline-block px-4 py-2 border border-card-border rounded-lg bg-white text-ink dark:text-cream hover:bg-neutral-50 dark:hover:bg-navy-dark transition-colors">
                   Limpar filtros
                 </a>
               )}

@@ -36,12 +36,12 @@ export function PedidosTipoContaList({ pedidos, historico }: { pedidos: PedidoMu
 
   return (
     <div className="space-y-4">
-      {mensagem && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200">{mensagem}</p>}
-      {erro && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/30 dark:text-red-200">{erro}</p>}
+      {mensagem && <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200">{mensagem}</p>}
+      {erro && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/30 dark:text-red-200">{erro}</p>}
       {pedidos.length === 0
-        ? <p className="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">Não existem pedidos pendentes.</p>
+        ? <p className="rounded-lg border border-slate-200 bg-white p-5 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">Não existem pedidos pendentes.</p>
         : pedidos.map((pedido) => (
-        <article key={pedido.id} className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+        <article key={pedido.id} className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="font-semibold">{pedido.display_name}</h2>
@@ -63,7 +63,7 @@ export function PedidosTipoContaList({ pedidos, historico }: { pedidos: PedidoMu
               minLength={10}
               maxLength={1000}
               rows={2}
-              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-950"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-950"
             />
           </label>
           <div className="flex flex-wrap gap-3">
@@ -83,9 +83,9 @@ export function PedidosTipoContaList({ pedidos, historico }: { pedidos: PedidoMu
           <p className="text-sm text-slate-500">Pedidos anteriormente aprovados ou rejeitados, com responsável e justificação.</p>
         </div>
         {historico.length === 0 ? (
-          <p className="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">Ainda não existem decisões registadas.</p>
+          <p className="rounded-lg border border-slate-200 bg-white p-5 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">Ainda não existem decisões registadas.</p>
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+          <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
             <table className="min-w-full divide-y divide-slate-200 text-left text-sm dark:divide-slate-800">
               <thead className="bg-slate-50 dark:bg-slate-950">
                 <tr>

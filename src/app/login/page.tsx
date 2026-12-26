@@ -156,9 +156,9 @@ function LoginForm() {
   }
 
   return (
-    <div className="w-full max-w-2xl bg-white rounded-[4px] p-6 sm:p-10 shadow dark:bg-neutral-800 border border-card-border">
+    <div className="w-full max-w-2xl bg-white rounded-lg p-6 sm:p-10 dark:bg-neutral-800 border border-card-border">
       <div className="mb-6 flex justify-center"><img src="/identidade/logo-negomapa-fundo-claro.svg" alt="NegóMapa" width="280" height="60" className="h-auto w-56 dark:hidden" /><img src="/identidade/logo-negomapa-fundo-escuro.svg" alt="NegóMapa" width="280" height="60" className="hidden h-auto w-56 dark:block" /></div>
-      <h2 className="text-2xl sm:text-3xl font-bold text-center mb-2 text-ink dark:text-cream">
+      <h2 className="text-2xl sm:text-2xl font-semibold text-center mb-2 text-ink dark:text-cream">
         Entrar
       </h2>
       <p className="text-center text-neutral-600 dark:text-cream-text mb-6">
@@ -178,7 +178,7 @@ function LoginForm() {
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
+            className="w-full px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
             required
             disabled={isLoading}
           />
@@ -194,7 +194,7 @@ function LoginForm() {
               type={mostrarSenha ? "text" : "password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-3 py-2 pr-11 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
+              className="w-full px-3 py-2 pr-11 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
               required
               disabled={isLoading}
             />
@@ -203,7 +203,7 @@ function LoginForm() {
               onClick={() => setMostrarSenha((valor) => !valor)}
               aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
               aria-pressed={mostrarSenha}
-              className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded-[4px] text-neutral-500 transition-colors hover:text-orange-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:text-cream-text dark:hover:text-orange-400"
+              className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded-lg text-neutral-500 transition-colors hover:text-orange-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:text-cream-text dark:hover:text-orange-400"
               disabled={isLoading}
             >
               <EyeIcon aberto={mostrarSenha} />
@@ -242,7 +242,7 @@ function LoginForm() {
         type="button"
         onClick={handleGoogleLogin}
         disabled={isGoogleLoading || isLoading}
-        className="w-full min-h-11 inline-flex items-center justify-center gap-3 rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-sm font-heading font-bold text-neutral-800 shadow-sm transition-all duration-200 hover:bg-neutral-50 active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed dark:bg-white dark:text-neutral-800 dark:border-neutral-300 dark:hover:bg-neutral-100"
+        className="w-full min-h-11 inline-flex items-center justify-center gap-3 rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-sm font-semibold text-neutral-800 transition-all duration-200 hover:bg-neutral-50 active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed dark:bg-white dark:text-neutral-800 dark:border-neutral-300 dark:hover:bg-neutral-100"
       >
         <GoogleIcon />
         {isGoogleLoading ? 'A abrir o Google...' : 'Continuar com Google'}
@@ -268,8 +268,8 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen p-4 sm:p-8 bg-cream dark:bg-navy-dark flex items-center justify-center">
-      <React.Suspense fallback={<div className="w-full max-w-2xl bg-white rounded-[4px] p-6 sm:p-10 shadow dark:bg-neutral-800 border border-card-border animate-pulse"><div className="h-8 bg-neutral-200 dark:bg-neutral-700 rounded-lg w-3/4 mx-auto mb-6"></div><div className="space-y-4"><div className="h-10 bg-neutral-200 dark:bg-neutral-700 rounded-lg"></div><div className="h-10 bg-neutral-200 dark:bg-neutral-700 rounded-lg"></div><div className="h-12 bg-neutral-200 dark:bg-neutral-700 rounded-lg"></div></div></div>}>
+    <div className="min-h-screen p-4 sm:p-8 bg-white dark:bg-navy-dark flex items-center justify-center">
+      <React.Suspense fallback={<div className="w-full max-w-2xl bg-white rounded-lg p-6 sm:p-10 dark:bg-neutral-800 border border-card-border animate-pulse"><div className="h-8 bg-neutral-200 dark:bg-neutral-700 rounded-lg w-3/4 mx-auto mb-6"></div><div className="space-y-4"><div className="h-10 bg-neutral-200 dark:bg-neutral-700 rounded-lg"></div><div className="h-10 bg-neutral-200 dark:bg-neutral-700 rounded-lg"></div><div className="h-12 bg-neutral-200 dark:bg-neutral-700 rounded-lg"></div></div></div>}>
         <LoginForm />
       </React.Suspense>
     </div>

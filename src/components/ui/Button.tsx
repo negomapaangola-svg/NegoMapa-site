@@ -15,7 +15,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const baseStyles = `
   inline-flex min-h-11 items-center justify-center gap-2
-  font-heading font-bold rounded-xl
+  font-semibold rounded-lg
   transition-all duration-200 ease-out
   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-neutral-950
   disabled:opacity-70 disabled:cursor-not-allowed disabled:pointer-events-none
@@ -26,7 +26,7 @@ const variants = {
   primary: `
     bg-orange-700 text-white
     hover:bg-orange-800 dark:bg-orange-600 dark:hover:bg-orange-500
-    shadow-sm hover:shadow-md
+     
   `,
   secondary: `
     bg-neutral-100 text-neutral-900
@@ -37,8 +37,8 @@ const variants = {
   outline: `
     bg-white text-orange-700 dark:text-orange-300
     border border-orange-500
-    hover:bg-orange-50
-    dark:bg-transparent dark:text-orange-300 dark:border-orange-400 dark:hover:bg-orange-950/40
+    hover:bg-neutral-50
+    dark:bg-transparent dark:text-orange-300 dark:border-orange-400 dark:hover:bg-neutral-800
   `,
   ghost: `
     bg-transparent text-neutral-700
@@ -48,12 +48,12 @@ const variants = {
   whatsapp: `
     bg-green-600 text-white
     hover:bg-green-700
-    shadow-sm hover:shadow-md
+     
   `,
   destructive: `
     bg-red-600 text-white
     hover:bg-red-700
-    shadow-sm hover:shadow-md
+     
   `,
 };
 

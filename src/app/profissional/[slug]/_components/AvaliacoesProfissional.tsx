@@ -25,7 +25,7 @@ export function AvaliacoesProfissional({
       ) : (
         <ul role="list" className="mt-5 space-y-4">
           {avaliacoes.map((avaliacao) => (
-            <li key={avaliacao.id} className="min-w-0 rounded-xl border border-card-border bg-white/70 p-4 dark:bg-white/5 sm:p-5">
+            <li key={avaliacao.id} className="min-w-0 rounded-lg border border-card-border bg-white/70 p-4 dark:bg-white/5 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                 <span className="font-semibold text-ink dark:text-cream">Cliente</span>
                 <time dateTime={avaliacao.created_at} className="text-xs text-neutral-500 dark:text-cream-text/70">

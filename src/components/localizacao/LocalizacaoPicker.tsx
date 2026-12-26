@@ -54,7 +54,7 @@ export function LocalizacaoPicker({
   }
 
   return (
-    <section className="rounded-xl border border-card-border p-4">
+    <section className="rounded-lg border border-card-border p-4">
       {modo === 'cliente' ? (
         <>
           <h3 className="font-semibold text-ink dark:text-cream">Como pretende indicar a localização?</h3>
@@ -71,7 +71,7 @@ export function LocalizacaoPicker({
           {opcao === 'manual' && (
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <label className="text-sm font-medium">Província
-                <select value={provincia} required onChange={(event) => onProvinciaChange?.(event.target.value)} className="mt-1 w-full rounded-xl border border-card-border bg-white px-3 py-3 dark:bg-neutral-900">
+                <select value={provincia} required onChange={(event) => onProvinciaChange?.(event.target.value)} className="mt-1 w-full rounded-lg border border-card-border bg-white px-3 py-3 dark:bg-neutral-900">
                   <option value="">Seleccionar província</option>
                   {PROVINCIAS_ANGOLA.map((item) => <option key={item} value={item}>{item}</option>)}
                 </select>
@@ -84,7 +84,7 @@ export function LocalizacaoPicker({
                   list={municipiosSugeridos.length ? `municipios-${provincia}` : undefined}
                   onChange={(event) => onMunicipioChange?.(event.target.value)}
                   placeholder="O seu município"
-                  className="mt-1 w-full rounded-xl border border-card-border bg-white px-3 py-3 dark:bg-neutral-900"
+                  className="mt-1 w-full rounded-lg border border-card-border bg-white px-3 py-3 dark:bg-neutral-900"
                 />
                 {municipiosSugeridos.length > 0 && (
                   <datalist id={`municipios-${provincia}`}>

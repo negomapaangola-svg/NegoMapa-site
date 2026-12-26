@@ -253,7 +253,7 @@ export function ReviewForm({ alvo, userId, className }: ReviewFormProps) {
             maxLength={1000}
             rows={4}
             className={cn(
-              'w-full px-3 py-2 text-sm border rounded-[4px] bg-white dark:bg-neutral-900',
+              'w-full px-3 py-2 text-sm border rounded-lg bg-white dark:bg-neutral-900',
               'border-neutral-300 dark:border-neutral-600',
               'focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent',
               'placeholder:text-neutral-400 dark:placeholder:text-neutral-500',
@@ -268,13 +268,13 @@ export function ReviewForm({ alvo, userId, className }: ReviewFormProps) {
         </div>
 
         {erro && (
-          <div className="p-3 text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-[4px]">
+          <div className="p-3 text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
             {erro}
           </div>
         )}
 
         {estado === 'sucesso' && (
-          <div className="p-3 text-sm text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-[4px]">
+          <div className="p-3 text-sm text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
             Avaliação {avaliacaoExistente ? 'actualizada' : 'enviada'} com sucesso!
           </div>
         )}

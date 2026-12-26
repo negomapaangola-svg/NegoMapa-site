@@ -17,7 +17,7 @@ interface VagasContentProps {
 }
 
 const botaoPaginacao =
-  "inline-flex items-center justify-center rounded-[4px] border-2 border-orange-500 px-3 py-1.5 text-sm font-bold text-orange-500 hover:bg-orange-50 dark:border-orange-400 dark:text-orange-400 dark:hover:bg-orange-900/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
+  "inline-flex items-center justify-center rounded-lg border-2 border-orange-500 px-3 py-1.5 text-sm font-semibold text-orange-500 hover:bg-neutral-50 dark:border-orange-400 dark:text-orange-400 dark:hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
 
 function hrefComPagina(parametros: Record<string, string>, pagina: number): string {
   const params = new URLSearchParams()
@@ -60,14 +60,14 @@ export function VagasContent({
                   width={1200}
                   height={800}
                   sizes="(max-width: 768px) 100vw, 33vw"
-                  className="mb-5 h-40 w-full rounded-[16px] object-cover"
+                  className="mb-5 h-40 w-full rounded-lg object-cover"
                 />
                 <CardContent className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-lg font-bold text-ink dark:text-cream flex-1 min-w-0 truncate">
+                    <h3 className="text-lg font-semibold text-ink dark:text-cream flex-1 min-w-0 truncate">
                       {vaga.titulo}
                     </h3>
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 text-xs font-medium whitespace-nowrap">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-orange-700 dark:text-orange-300 text-xs font-medium whitespace-nowrap">
                       {vaga.categoria}
                     </span>
                   </div>

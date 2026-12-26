@@ -14,7 +14,7 @@ function Info({ label, value }: { label: string; value?: string | number | null 
 }
 
 function Section({ title, description, href, children }: { title: string; description?: string; href: string; children: ReactNode }) {
-  return <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+  return <section className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div><h2 className="text-lg font-semibold">{title}</h2>{description && <p className="mt-1 text-sm text-slate-500">{description}</p>}</div>
       <Link href={href} className="inline-flex min-h-10 items-center justify-center rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-800 hover:border-orange-500 hover:text-orange-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:border-slate-700 dark:text-slate-100">Editar</Link>
@@ -39,7 +39,7 @@ export default async function ContaPerfilPage() {
       <Link href="/conta" className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 px-4 text-sm font-semibold hover:border-orange-500 dark:border-slate-700">Voltar à conta</Link>
     </header>
 
-    <section className="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+    <section className="flex items-center gap-4 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
       <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-100 text-xl font-semibold text-slate-500 dark:bg-slate-800">{(name?.[0] ?? 'N').toUpperCase()}</div>
       <div className="min-w-0"><h2 className="truncate text-lg font-semibold">{name || 'Perfil sem nome'}</h2><p className="text-sm text-slate-500">{kind} · {data.user.email}</p></div>
     </section>

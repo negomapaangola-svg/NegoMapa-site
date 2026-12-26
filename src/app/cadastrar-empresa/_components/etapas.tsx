@@ -77,8 +77,8 @@ export function buildEtapas(categorias: ReadonlyArray<CategoriaOpcao>): Readonly
       description: 'A sua conta é de empresa. Pode alterar isto mais tarde, antes de publicar.',
       requiredFields: ['tipoConta'],
       render: () => (
-        <div className="rounded-[4px] border-2 border-orange-500 bg-orange-50 p-4 dark:bg-orange-950/30">
-          <p className="font-heading text-lg font-bold text-neutral-900 dark:text-neutral-50">Empresa</p>
+        <div className="rounded-lg border-2 border-orange-500 bg-neutral-50 p-4 dark:bg-neutral-800">
+          <p className="text-lg font-semibold text-neutral-900 dark:text-neutral-50">Empresa</p>
           <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
             Registe a sua empresa para aparecer na pesquisa, depois de aprovada pela equipa NegóMapa.
           </p>
@@ -155,7 +155,7 @@ export function buildEtapas(categorias: ReadonlyArray<CategoriaOpcao>): Readonly
           />
 
           <div className="flex flex-col gap-2">
-            <p className="font-heading text-base font-bold text-neutral-900 dark:text-neutral-50">Categorias de serviços</p>
+            <p className="text-base font-semibold text-neutral-900 dark:text-neutral-50">Categorias de serviços</p>
             {categorias.length === 0 ? (
               <p className="text-sm text-neutral-500 dark:text-neutral-400">Não foi possível carregar as categorias.</p>
             ) : (
@@ -187,7 +187,7 @@ export function buildEtapas(categorias: ReadonlyArray<CategoriaOpcao>): Readonly
 
           <div
             role="note"
-            className="rounded-[4px] border border-orange-500 bg-orange-50 p-3 text-sm text-orange-800 dark:bg-orange-950/30 dark:text-orange-200"
+            className="rounded-lg border border-orange-500 bg-neutral-50 p-3 text-sm text-orange-800 dark:bg-neutral-800 dark:text-orange-200"
           >
             {ONBOARDING_V2
               ? 'As categorias são guardadas com o registo da empresa. A faixa de preço ainda não é guardada.'
@@ -352,7 +352,7 @@ export function buildEtapas(categorias: ReadonlyArray<CategoriaOpcao>): Readonly
                 </Button>
               ))}
             </div>
-            <p className="rounded-[4px] border border-card-border p-3 text-sm text-neutral-700 dark:text-neutral-300">
+            <p className="rounded-lg border border-card-border p-3 text-sm text-neutral-700 dark:text-neutral-300">
               Ao enviar, a empresa fica pendente até a equipa NegóMapa aprovar. Não é publicada automaticamente.
             </p>
           </>

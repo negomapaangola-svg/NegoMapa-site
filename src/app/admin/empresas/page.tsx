@@ -24,16 +24,16 @@ async function AdminEmpresasContent() {
 
   return (
     <MainLayout>
-      <div className="min-h-screen min-w-0 bg-cream dark:bg-navy-dark">
+      <div className="min-h-screen min-w-0 bg-white dark:bg-navy-dark">
         <header className="bg-navy dark:bg-navy-dark border-b border-card-border">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4">
             <div className="flex min-w-0 flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <h1 className="min-w-0 break-words text-2xl md:text-3xl font-heading font-bold text-cream">
+              <h1 className="min-w-0 break-words text-2xl md:text-2xl font-semibold text-cream">
                 Administração de Empresas
               </h1>
               <a
                 href="/empresas"
-                className="inline-flex w-fit max-w-full items-center gap-2 px-4 py-2 text-sm font-medium text-cream border border-card-border rounded-[4px] hover:bg-cream/10 hover:border-orange-500 dark:hover:border-orange-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
+                className="inline-flex w-fit max-w-full items-center gap-2 px-4 py-2 text-sm font-medium text-cream border border-card-border rounded-lg hover:bg-neutral-50 hover:border-orange-500 dark:hover:border-orange-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
               >
                 Ver empresas aprovadas
               </a>
@@ -43,7 +43,7 @@ async function AdminEmpresasContent() {
 
         <main className="mx-auto max-w-7xl min-w-0 px-4 sm:px-6 py-8">
           <section className="mb-12 min-w-0">
-            <h2 className="text-xl font-bold text-ink dark:text-cream mb-6 flex flex-wrap items-center gap-2">
+            <h2 className="text-xl font-semibold text-ink dark:text-cream mb-6 flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300">
                 {empresasPendentes.length}
               </span>
@@ -64,7 +64,7 @@ async function AdminEmpresasContent() {
           </section>
 
           <section className="min-w-0">
-            <h2 className="text-xl font-bold text-ink dark:text-cream mb-6 flex flex-wrap items-center gap-2">
+            <h2 className="text-xl font-semibold text-ink dark:text-cream mb-6 flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300">
                 {empresasAprovadas.length}
               </span>
@@ -94,7 +94,7 @@ function EmpresaCard({ empresa }: { empresa: EmpresaAdmin }) {
     <Card variant="default" padding="none" className="min-w-0 overflow-hidden">
       <div className="grid min-w-0 grid-cols-1 gap-0 md:grid-cols-2 xl:grid-cols-6">
         <div className="min-w-0 break-words p-4 md:p-5 border-b md:border-r border-card-border bg-white/50 dark:bg-neutral-800/50">
-          <p className="text-xs font-heading font-semibold text-navy dark:text-cream uppercase tracking-wider mb-1">Nome</p>
+          <p className="text-xs font-semibold text-navy dark:text-cream mb-1">Nome</p>
           <Link
             href={`/admin/empresas/${empresa.id}`}
             className="block min-w-0 break-words text-ink dark:text-cream font-medium hover:text-orange-600 dark:hover:text-orange-400 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 rounded-[2px]"
@@ -103,19 +103,19 @@ function EmpresaCard({ empresa }: { empresa: EmpresaAdmin }) {
           </Link>
         </div>
         <div className="hidden min-w-0 break-words p-4 md:block md:p-5 md:border-b md:border-r border-card-border bg-white/50 dark:bg-neutral-800/50">
-          <p className="text-xs font-heading font-semibold text-navy dark:text-cream uppercase tracking-wider mb-1">Setor</p>
+          <p className="text-xs font-semibold text-navy dark:text-cream mb-1">Setor</p>
           <p className="break-words text-neutral-600 dark:text-cream-text/70">{empresa.sector || '-'}</p>
         </div>
         <div className="hidden min-w-0 break-words p-4 md:block md:p-5 md:border-b md:border-r border-card-border bg-white/50 dark:bg-neutral-800/50">
-          <p className="text-xs font-heading font-semibold text-navy dark:text-cream uppercase tracking-wider mb-1">Província</p>
+          <p className="text-xs font-semibold text-navy dark:text-cream mb-1">Província</p>
           <p className="break-words text-neutral-600 dark:text-cream-text/70">{empresa.province || '-'}</p>
         </div>
         <div className="hidden min-w-0 break-words p-4 md:block md:p-5 md:border-b md:border-r border-card-border bg-white/50 dark:bg-neutral-800/50">
-          <p className="text-xs font-heading font-semibold text-navy dark:text-cream uppercase tracking-wider mb-1">Email</p>
+          <p className="text-xs font-semibold text-navy dark:text-cream mb-1">Email</p>
           <p className="break-all text-neutral-600 dark:text-cream-text/70">{empresa.email || '-'}</p>
         </div>
         <div className="hidden min-w-0 break-words p-4 md:block md:p-5 md:border-b md:border-r border-card-border bg-white/50 dark:bg-neutral-800/50">
-          <p className="text-xs font-heading font-semibold text-navy dark:text-cream uppercase tracking-wider mb-1">Contacto</p>
+          <p className="text-xs font-semibold text-navy dark:text-cream mb-1">Contacto</p>
           <p className="break-words text-neutral-600 dark:text-cream-text/70">{empresa.phone || '-'}</p>
         </div>
         <div className="flex min-w-0 flex-wrap items-center justify-start gap-2 p-4 md:justify-end md:p-5">
@@ -125,19 +125,19 @@ function EmpresaCard({ empresa }: { empresa: EmpresaAdmin }) {
 
       <div className="grid min-w-0 grid-cols-1 gap-4 border-t border-card-border bg-white/50 p-4 dark:bg-neutral-800/50 sm:grid-cols-2 md:hidden">
         <div className="min-w-0">
-          <p className="text-xs font-heading font-semibold text-navy dark:text-cream uppercase tracking-wider mb-1">Setor</p>
+          <p className="text-xs font-semibold text-navy dark:text-cream mb-1">Setor</p>
           <p className="break-words text-neutral-600 dark:text-cream-text/70">{empresa.sector || '-'}</p>
         </div>
         <div className="min-w-0">
-          <p className="text-xs font-heading font-semibold text-navy dark:text-cream uppercase tracking-wider mb-1">Província</p>
+          <p className="text-xs font-semibold text-navy dark:text-cream mb-1">Província</p>
           <p className="break-words text-neutral-600 dark:text-cream-text/70">{empresa.province || '-'}</p>
         </div>
         <div className="min-w-0">
-          <p className="text-xs font-heading font-semibold text-navy dark:text-cream uppercase tracking-wider mb-1">Email</p>
+          <p className="text-xs font-semibold text-navy dark:text-cream mb-1">Email</p>
           <p className="break-all text-neutral-600 dark:text-cream-text/70">{empresa.email || '-'}</p>
         </div>
         <div className="min-w-0">
-          <p className="text-xs font-heading font-semibold text-navy dark:text-cream uppercase tracking-wider mb-1">Contacto</p>
+          <p className="text-xs font-semibold text-navy dark:text-cream mb-1">Contacto</p>
           <p className="break-words text-neutral-600 dark:text-cream-text/70">{empresa.phone || '-'}</p>
         </div>
       </div>

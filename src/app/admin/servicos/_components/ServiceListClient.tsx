@@ -96,7 +96,7 @@ export function ServiceListClient({ initialServices, page, totalPages, searchPar
         {(searchParams.q || searchParams.estado) && (
           <a
             href="/admin/servicos"
-            className="mt-4 inline-block px-4 py-2 border border-card-border rounded-[4px] bg-white text-ink dark:text-cream hover:bg-cream dark:hover:bg-navy-dark transition-colors"
+            className="mt-4 inline-block px-4 py-2 border border-card-border rounded-lg bg-white text-ink dark:text-cream hover:bg-neutral-50 dark:hover:bg-navy-dark transition-colors"
           >
             Limpar filtros
           </a>
@@ -111,19 +111,19 @@ export function ServiceListClient({ initialServices, page, totalPages, searchPar
         <table className="w-full" role="table">
           <thead>
             <tr className="bg-white/50 dark:bg-neutral-800/50 border-b border-card-border">
-              <th className="px-4 py-3 text-left text-xs font-heading font-semibold text-navy dark:text-cream uppercase tracking-wider">Título</th>
-              <th className="px-4 py-3 text-left text-xs font-heading font-semibold text-navy dark:text-cream uppercase tracking-wider hidden md:table-cell">Profissional</th>
-              <th className="px-4 py-3 text-left text-xs font-heading font-semibold text-navy dark:text-cream uppercase tracking-wider hidden lg:table-cell">Categoria</th>
-              <th className="px-4 py-3 text-left text-xs font-heading font-semibold text-navy dark:text-cream uppercase tracking-wider hidden lg:table-cell">Província</th>
-              <th className="px-4 py-3 text-left text-xs font-heading font-semibold text-navy dark:text-cream uppercase tracking-wider hidden lg:table-cell">Município</th>
-              <th className="px-4 py-3 text-left text-xs font-heading font-semibold text-navy dark:text-cream uppercase tracking-wider">Estado</th>
-              <th className="px-4 py-3 text-left text-xs font-heading font-semibold text-navy dark:text-cream uppercase tracking-wider hidden md:table-cell">Criado em</th>
-              <th className="px-4 py-3 text-left text-xs font-heading font-semibold text-navy dark:text-cream uppercase tracking-wider">Ações</th>
+              <th className="px-4 py-3 text-left text-xs font-semibold text-navy dark:text-cream">Título</th>
+              <th className="px-4 py-3 text-left text-xs font-semibold text-navy dark:text-cream hidden md:table-cell">Profissional</th>
+              <th className="px-4 py-3 text-left text-xs font-semibold text-navy dark:text-cream hidden lg:table-cell">Categoria</th>
+              <th className="px-4 py-3 text-left text-xs font-semibold text-navy dark:text-cream hidden lg:table-cell">Província</th>
+              <th className="px-4 py-3 text-left text-xs font-semibold text-navy dark:text-cream hidden lg:table-cell">Município</th>
+              <th className="px-4 py-3 text-left text-xs font-semibold text-navy dark:text-cream">Estado</th>
+              <th className="px-4 py-3 text-left text-xs font-semibold text-navy dark:text-cream hidden md:table-cell">Criado em</th>
+              <th className="px-4 py-3 text-left text-xs font-semibold text-navy dark:text-cream">Ações</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-card-border">
             {services.map((service) => (
-              <tr key={service.id} className="bg-white dark:bg-neutral-900 hover:bg-cream/50 dark:hover:bg-neutral-800/50 transition-colors">
+              <tr key={service.id} className="bg-white dark:bg-neutral-900 hover:bg-neutral-50 dark:hover:bg-neutral-800/50 transition-colors">
                 <td className="px-4 py-4 font-medium text-ink dark:text-cream">
                   {service.titulo}
                 </td>

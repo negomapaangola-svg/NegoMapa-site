@@ -22,7 +22,7 @@ export function ProfissionalWhatsApp({
 
   if (!href) {
     return (
-      <p role="status" className="rounded-xl border border-card-border bg-neutral-50/80 px-4 py-3 text-sm leading-relaxed text-neutral-600 dark:bg-white/5 dark:text-cream-text">
+      <p role="status" className="rounded-lg border border-card-border bg-neutral-50/80 px-4 py-3 text-sm leading-relaxed text-neutral-600 dark:bg-white/5 dark:text-cream-text">
         {entidade === 'empresa' ? 'Esta empresa' : 'Este profissional'} ainda não disponibilizou um número de WhatsApp válido.
       </p>
     );

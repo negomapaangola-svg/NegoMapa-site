@@ -31,7 +31,7 @@ const ESTADO_ESTILO: Record<string, string> = {
 }
 
 const campo =
-  'w-full px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream'
+  'w-full px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream'
 
 export function PedidosCliente({ pedidos, prefill = null }: Props) {
   const [pending, startTransition] = React.useTransition()
@@ -79,10 +79,10 @@ export function PedidosCliente({ pedidos, prefill = null }: Props) {
   return (
     <div className="space-y-10">
       <form ref={formRef} onSubmit={submeter} className="space-y-5" aria-labelledby="novo-pedido-titulo">
-        <h2 id="novo-pedido-titulo" className="text-xl font-bold text-ink dark:text-cream">Novo pedido</h2>
+        <h2 id="novo-pedido-titulo" className="text-xl font-semibold text-ink dark:text-cream">Novo pedido</h2>
 
         {prefill ? (
-          <div className="px-4 py-3 rounded-[4px] border border-orange-200 bg-orange-50 text-sm text-ink dark:border-orange-800 dark:bg-orange-900/20 dark:text-cream">
+          <div className="px-4 py-3 rounded-lg border border-orange-200 bg-neutral-50 text-sm text-ink dark:border-orange-800 dark:bg-neutral-800 dark:text-cream">
             Pedido de orçamento para <span className="font-medium">{prefill.titulo_servico}</span>, dirigido a{' '}
             <span className="font-medium">{prefill.nome_profissional}</span>.
             <input type="hidden" name="servico_id" value={prefill.servico_id} />
@@ -128,8 +128,8 @@ export function PedidosCliente({ pedidos, prefill = null }: Props) {
 
         {feedback && (
           <div role="status" aria-live="polite" className={feedback.tipo === 'sucesso'
-            ? 'px-4 py-3 rounded-[4px] border border-green-300 bg-green-50 text-green-800 dark:bg-green-900/20 dark:text-green-300 dark:border-green-800'
-            : 'px-4 py-3 rounded-[4px] border border-red-300 bg-red-50 text-red-800 dark:bg-red-900/20 dark:text-red-300 dark:border-red-800'}>
+            ? 'px-4 py-3 rounded-lg border border-green-300 bg-green-50 text-green-800 dark:bg-green-900/20 dark:text-green-300 dark:border-green-800'
+            : 'px-4 py-3 rounded-lg border border-red-300 bg-red-50 text-red-800 dark:bg-red-900/20 dark:text-red-300 dark:border-red-800'}>
             {feedback.texto}
           </div>
         )}
@@ -140,7 +140,7 @@ export function PedidosCliente({ pedidos, prefill = null }: Props) {
       </form>
 
       <section className="space-y-4" aria-labelledby="meus-pedidos-titulo">
-        <h2 id="meus-pedidos-titulo" className="text-xl font-bold text-ink dark:text-cream">Pedidos enviados</h2>
+        <h2 id="meus-pedidos-titulo" className="text-xl font-semibold text-ink dark:text-cream">Pedidos enviados</h2>
 
         {lista.length === 0 ? (
           <p className="text-neutral-500 dark:text-cream-text/70">Ainda não enviou pedidos.</p>
@@ -148,7 +148,7 @@ export function PedidosCliente({ pedidos, prefill = null }: Props) {
           lista.map((pedido) => {
             const podeCancelar = pedido.estado === 'novo' || pedido.estado === 'em_analise'
             return (
-              <div key={pedido.id} className="p-4 rounded-[4px] border border-card-border bg-white/50 dark:bg-neutral-800/50 space-y-2">
+              <div key={pedido.id} className="p-4 rounded-lg border border-card-border bg-white/50 dark:bg-neutral-800/50 space-y-2">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                   <p className="font-medium text-ink dark:text-cream">{pedido.titulo}</p>
                   <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium self-start sm:self-auto ${ESTADO_ESTILO[pedido.estado] ?? ''}`}>

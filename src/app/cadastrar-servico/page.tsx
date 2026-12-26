@@ -57,7 +57,7 @@ export default async function CadastrarServicoPage() {
   if (empresaPendente && empresaPendente.is_approved !== true && (empresaPendente.estado ?? 'pendente') === 'pendente') {
     return (
       <MainLayout>
-        <section className="min-h-[60vh] bg-cream px-4 py-12 dark:bg-navy-dark">
+        <section className="min-h-[60vh] bg-white px-4 py-12 dark:bg-navy-dark">
           <div className="mx-auto max-w-2xl">
             <EstadoPendente tipo="empresa" />
           </div>
@@ -91,7 +91,7 @@ export default async function CadastrarServicoPage() {
   if (profile.estado === 'pendente') {
     return (
       <MainLayout>
-        <section className="min-h-[60vh] bg-cream px-4 py-12 dark:bg-navy-dark">
+        <section className="min-h-[60vh] bg-white px-4 py-12 dark:bg-navy-dark">
           <div className="mx-auto max-w-2xl">
             <EstadoPendente tipo="profissional" />
           </div>
@@ -103,9 +103,9 @@ export default async function CadastrarServicoPage() {
   if (profile.estado !== 'aprovado') {
     return (
       <MainLayout>
-        <section className="min-h-[60vh] bg-cream px-4 py-12 dark:bg-navy-dark">
-          <div className="mx-auto max-w-2xl rounded-xl border border-card-border bg-white/80 p-8 text-center shadow-sm dark:bg-neutral-900/80">
-            <h1 className="text-2xl font-bold text-ink dark:text-cream">Publicação indisponível</h1>
+        <section className="min-h-[60vh] bg-white px-4 py-12 dark:bg-navy-dark">
+          <div className="mx-auto max-w-2xl rounded-lg border border-card-border bg-white/80 p-8 text-center dark:bg-neutral-900/80">
+            <h1 className="text-2xl font-semibold text-ink dark:text-cream">Publicação indisponível</h1>
             <p className="mt-3 text-neutral-700 dark:text-cream-text">O seu perfil profissional precisa de aprovação antes de publicar serviços.</p>
           </div>
         </section>
@@ -122,10 +122,10 @@ export default async function CadastrarServicoPage() {
 
 function ProfileFormPage({ userId, categorias }: { userId: string; categorias: { id: string; nome: string; slug: string }[] }) {
   return (
-    <div className="min-h-screen py-12 lg:py-16 bg-cream dark:bg-navy-dark">
+    <div className="min-h-screen py-12 lg:py-16 bg-white dark:bg-navy-dark">
       <div className="mx-auto max-w-2xl px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-8">
-          <h1 className="text-3xl md:text-4xl font-bold text-ink dark:text-cream">
+          <h1 className="text-2xl md:text-3xl font-semibold text-ink dark:text-cream">
             Criar Perfil Profissional
           </h1>
           <p className="mt-4 text-lg text-neutral-600 dark:text-cream-text">
@@ -140,7 +140,7 @@ function ProfileFormPage({ userId, categorias }: { userId: string; categorias: {
 
 function ProfileSuspendedPage({ profile }: { profile: { estado: string; nome: string } }) {
   return (
-    <div className="min-h-screen py-12 lg:py-16 bg-cream dark:bg-navy-dark">
+    <div className="min-h-screen py-12 lg:py-16 bg-white dark:bg-navy-dark">
       <div className="mx-auto max-w-2xl px-4 sm:px-6 lg:px-8">
         <Card variant="default" padding="lg" className="border-card-border">
           <CardHeader>
@@ -156,7 +156,7 @@ function ProfileSuspendedPage({ profile }: { profile: { estado: string; nome: st
             </p>
             <a
               href="/servicos"
-              className="inline-flex items-center gap-2 px-4 py-2 border border-card-border rounded-[4px] bg-white text-ink dark:text-cream hover:bg-cream dark:hover:bg-navy-dark transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 border border-card-border rounded-lg bg-white text-ink dark:text-cream hover:bg-neutral-50 dark:hover:bg-navy-dark transition-colors"
             >
               <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -172,10 +172,10 @@ function ProfileSuspendedPage({ profile }: { profile: { estado: string; nome: st
 
 function ServiceFormPage({ categorias, profileEstado }: { categorias: { id: string; nome: string; slug: string }[]; profileEstado: string }) {
   return (
-    <div className="min-h-screen py-12 lg:py-16 bg-cream dark:bg-navy-dark">
+    <div className="min-h-screen py-12 lg:py-16 bg-white dark:bg-navy-dark">
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-8">
-          <h1 className="text-3xl md:text-4xl font-bold text-ink dark:text-cream">
+          <h1 className="text-2xl md:text-3xl font-semibold text-ink dark:text-cream">
             Cadastrar Novo Serviço
           </h1>
           <p className="mt-4 text-lg text-neutral-600 dark:text-cream-text">

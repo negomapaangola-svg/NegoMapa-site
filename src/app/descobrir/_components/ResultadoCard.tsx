@@ -19,7 +19,7 @@ export function ResultadoCard({ item }: { item: ItemResultado }) {
   const imagem = (ehProduto && 'imagem' in item ? item.imagem : null) ?? IMAGENS.servicoPadrao;
 
   return (
-    <article className="relative flex h-full flex-col overflow-hidden rounded-xl border border-card-border bg-white/85 shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:shadow-md focus-within:ring-2 focus-within:ring-orange-500 dark:bg-neutral-800/85">
+    <article className="relative flex h-full flex-col overflow-hidden rounded-lg border border-card-border bg-white/85 backdrop-blur transition focus-within:ring-2 focus-within:ring-orange-500 dark:bg-neutral-800/85">
       <div className="relative aspect-[4/3] w-full bg-neutral-100 dark:bg-neutral-700">
         <Image
           src={imagem}
@@ -32,7 +32,7 @@ export function ResultadoCard({ item }: { item: ItemResultado }) {
       </div>
 
       <div className="flex flex-1 flex-col gap-2 p-4">
-        <span className="inline-flex w-fit items-center rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-semibold text-orange-700 dark:bg-orange-900/30 dark:text-orange-300">
+        <span className="inline-flex w-fit items-center rounded-full bg-neutral-100 px-2.5 py-0.5 text-xs font-semibold text-orange-700 dark:bg-neutral-800 dark:text-orange-300">
           {ehProduto ? 'Produto' : 'Serviço'}
         </span>
 
@@ -45,7 +45,7 @@ export function ResultadoCard({ item }: { item: ItemResultado }) {
           </Link>
         </h3>
 
-        <p className="text-base font-bold text-orange-600 dark:text-orange-400">{precoTexto}</p>
+        <p className="text-base font-semibold text-orange-600 dark:text-orange-400">{precoTexto}</p>
 
         {typeof item.distancia_km === 'number' && <p className="text-sm font-medium text-orange-700 dark:text-orange-300">≈ {item.distancia_km} km de distância</p>}
 
@@ -74,7 +74,7 @@ export function ResultadoCard({ item }: { item: ItemResultado }) {
         <div className="mt-auto pt-2">
           <span
             aria-hidden="true"
-            className="inline-flex min-h-[44px] items-center rounded-[4px] bg-orange-500 px-4 text-sm font-bold text-ink shadow-sm"
+            className="inline-flex min-h-[44px] items-center rounded-lg bg-orange-500 px-4 text-sm font-semibold text-ink"
           >
             Ver detalhes
           </span>

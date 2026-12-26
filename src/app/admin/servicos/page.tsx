@@ -157,9 +157,9 @@ export default async function AdminServicosPage({
     }
     return (
       <MainLayout>
-        <div className="min-h-screen p-8 bg-cream dark:bg-navy-dark flex items-center justify-center">
-          <div className="max-w-md w-full bg-white rounded-[4px] p-8 shadow dark:bg-neutral-800 border border-card-border text-center">
-            <h2 className="text-2xl font-bold text-center mb-4 text-ink dark:text-cream">
+        <div className="min-h-screen p-8 bg-white dark:bg-navy-dark flex items-center justify-center">
+          <div className="max-w-md w-full bg-white rounded-lg p-8 dark:bg-neutral-800 border border-card-border text-center">
+            <h2 className="text-2xl font-semibold text-center mb-4 text-ink dark:text-cream">
               Acesso Negado
             </h2>
             <p className="text-neutral-600 dark:text-cream-text mb-6">
@@ -167,7 +167,7 @@ export default async function AdminServicosPage({
             </p>
             <Link
               href="/"
-              className="inline-flex items-center gap-2 px-4 py-2 border border-card-border rounded-[4px] bg-white text-ink dark:text-cream hover:bg-cream dark:hover:bg-navy-dark transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 border border-card-border rounded-lg bg-white text-ink dark:text-cream hover:bg-neutral-50 dark:hover:bg-navy-dark transition-colors"
             >
               Voltar ao início
             </Link>
@@ -196,16 +196,16 @@ export default async function AdminServicosPage({
 
   return (
     <MainLayout>
-      <div className="min-h-screen bg-cream dark:bg-navy-dark">
+      <div className="min-h-screen bg-white dark:bg-navy-dark">
         <header className="bg-navy dark:bg-navy-dark border-b border-card-border">
           <div className="max-w-7xl mx-auto px-6 py-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <h1 className="text-2xl md:text-3xl font-heading font-bold text-cream">
+              <h1 className="text-2xl md:text-2xl font-semibold text-cream">
                 Administração de Serviços
               </h1>
               <a
                 href="/servicos"
-                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-navy dark:text-cream border border-card-border rounded-[4px] hover:bg-cream dark:hover:bg-navy-dark hover:border-orange-500 dark:hover:border-orange-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 focus-visible:ring-offset-navy-dark"
+                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-navy dark:text-cream border border-card-border rounded-lg hover:bg-neutral-50 dark:hover:bg-navy-dark hover:border-orange-500 dark:hover:border-orange-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 focus-visible:ring-offset-navy-dark"
               >
                 Ver serviços públicos
               </a>

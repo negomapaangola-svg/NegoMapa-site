@@ -208,7 +208,7 @@ function MultiStepFormInterno<T extends object>({
           <h2
             ref={headingRef}
             tabIndex={-1}
-            className="font-heading text-2xl font-bold text-neutral-900 outline-none dark:text-neutral-50"
+            className="text-2xl font-semibold text-neutral-900 outline-none dark:text-neutral-50"
           >
             {step.title}
           </h2>
@@ -226,7 +226,7 @@ function MultiStepFormInterno<T extends object>({
             ref={resumoRef}
             tabIndex={-1}
             role="alert"
-            className="rounded-[4px] border border-red-600 bg-red-50 p-4 text-sm font-semibold text-red-700 dark:bg-red-950/30 dark:text-red-200"
+            className="rounded-lg border border-red-600 bg-red-50 p-4 text-sm font-semibold text-red-700 dark:bg-red-950/30 dark:text-red-200"
           >
             Corrija {errorCount === 1 ? 'o campo assinalado' : `os ${errorCount} campos assinalados`} antes de continuar.
           </div>

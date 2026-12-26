@@ -191,7 +191,7 @@ export function ProfileForm({ initialData, categorias, defaultData }: ProfileFor
       <CardContent>
         <form id="profile-form" onSubmit={handleSubmit} className="space-y-4" noValidate>
           {generalError && (
-            <div className="p-4 rounded-[4px] bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-sm">
+            <div className="p-4 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-sm">
               {generalError}
             </div>
           )}
@@ -226,7 +226,7 @@ export function ProfileForm({ initialData, categorias, defaultData }: ProfileFor
               name="nome"
               value={formData.nome}
               onChange={handleChange}
-              className={`w-full mt-1 px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.nome ? 'border-red-500' : ''}`}
+              className={`w-full mt-1 px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.nome ? 'border-red-500' : ''}`}
               disabled={status === 'submitting'}
               required
             />
@@ -244,7 +244,7 @@ export function ProfileForm({ initialData, categorias, defaultData }: ProfileFor
               value={formData.telefone}
               onChange={handleChange}
               placeholder="(99) 99999-9999"
-              className={`w-full mt-1 px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.telefone ? 'border-red-500' : ''}`}
+              className={`w-full mt-1 px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.telefone ? 'border-red-500' : ''}`}
               disabled={status === 'submitting'}
               required
             />
@@ -262,7 +262,7 @@ export function ProfileForm({ initialData, categorias, defaultData }: ProfileFor
               value={formData.whatsapp}
               onChange={handleChange}
               placeholder="(99) 99999-9999"
-              className={`w-full mt-1 px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.whatsapp ? 'border-red-500' : ''}`}
+              className={`w-full mt-1 px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.whatsapp ? 'border-red-500' : ''}`}
               disabled={status === 'submitting'}
               required
             />
@@ -278,7 +278,7 @@ export function ProfileForm({ initialData, categorias, defaultData }: ProfileFor
               name="provincia"
               value={formData.provincia}
               onChange={handleChange}
-              className={`w-full mt-1 px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.provincia ? 'border-red-500' : ''}`}
+              className={`w-full mt-1 px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.provincia ? 'border-red-500' : ''}`}
               disabled={status === 'submitting'}
               required
             >
@@ -316,7 +316,7 @@ export function ProfileForm({ initialData, categorias, defaultData }: ProfileFor
               value={formData.municipio}
               onChange={handleChange}
               placeholder="Ex: Luanda, Viana, Cacuaco..."
-              className={`w-full mt-1 px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.municipio ? 'border-red-500' : ''}`}
+              className={`w-full mt-1 px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.municipio ? 'border-red-500' : ''}`}
               disabled={status === 'submitting'}
               required
             />
@@ -334,7 +334,7 @@ export function ProfileForm({ initialData, categorias, defaultData }: ProfileFor
               onChange={handleChange}
               rows={4}
               placeholder="Descreva a sua experiência, especialidades, formações..."
-              className="w-full mt-1 px-3 py-2 border border-card-border rounded-[4px] shadow-sm resize-y focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
+              className="w-full mt-1 px-3 py-2 border border-card-border rounded-lg resize-y focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
               disabled={status === 'submitting'}
             />
           </div>
@@ -350,7 +350,7 @@ export function ProfileForm({ initialData, categorias, defaultData }: ProfileFor
                 value={formData.bi_numero}
                 onChange={handleChange}
                 placeholder="Ex: 123456789LA045"
-                className={`w-full mt-1 px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.bi_numero ? 'border-red-500' : ''}`}
+                className={`w-full mt-1 px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.bi_numero ? 'border-red-500' : ''}`}
                 disabled={status === 'submitting'}
               />
               {fieldErrors.bi_numero && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{fieldErrors.bi_numero}</p>}
@@ -368,7 +368,7 @@ export function ProfileForm({ initialData, categorias, defaultData }: ProfileFor
                 onChange={handleChange}
                 min={0}
                 max={50}
-                className={`w-full mt-1 px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.anos_experiencia ? 'border-red-500' : ''}`}
+                className={`w-full mt-1 px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.anos_experiencia ? 'border-red-500' : ''}`}
                 disabled={status === 'submitting'}
               />
               {fieldErrors.anos_experiencia && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{fieldErrors.anos_experiencia}</p>}
@@ -436,7 +436,7 @@ export function ProfileForm({ initialData, categorias, defaultData }: ProfileFor
               </div>
               <div className="space-y-3 mt-1">
                 {formData.portfolio.map((item, index) => (
-                  <div key={index} className="border border-card-border rounded-[4px] p-3 space-y-2">
+                  <div key={index} className="border border-card-border rounded-lg p-3 space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-medium text-ink dark:text-cream">Item {index + 1}</span>
                       <button
@@ -458,7 +458,7 @@ export function ProfileForm({ initialData, categorias, defaultData }: ProfileFor
                         name={`portfolio_${index}_titulo`}
                         value={item.titulo}
                         onChange={(e) => handlePortfolioChange(index, 'titulo', e.target.value)}
-                        className={`w-full px-2 py-1.5 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors[`portfolio_${index}`] ? 'border-red-500' : ''}`}
+                        className={`w-full px-2 py-1.5 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors[`portfolio_${index}`] ? 'border-red-500' : ''}`}
                         disabled={status === 'submitting'}
                         required
                       />
@@ -475,7 +475,7 @@ export function ProfileForm({ initialData, categorias, defaultData }: ProfileFor
                           value={item.descricao}
                           onChange={(e) => handlePortfolioChange(index, 'descricao', e.target.value)}
                           rows={2}
-                          className="w-full px-2 py-1.5 border border-card-border rounded-[4px] shadow-sm resize-y focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
+                          className="w-full px-2 py-1.5 border border-card-border rounded-lg resize-y focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
                           disabled={status === 'submitting'}
                         />
                       </div>
@@ -490,7 +490,7 @@ export function ProfileForm({ initialData, categorias, defaultData }: ProfileFor
                           value={item.url_projeto}
                           onChange={(e) => handlePortfolioChange(index, 'url_projeto', e.target.value)}
                           placeholder="https://..."
-                          className="w-full px-2 py-1.5 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
+                          className="w-full px-2 py-1.5 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
                           disabled={status === 'submitting'}
                         />
                       </div>

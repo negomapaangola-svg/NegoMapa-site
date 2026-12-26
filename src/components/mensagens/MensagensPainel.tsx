@@ -192,7 +192,7 @@ export function MensagensPainel({ conversas: conversasIniciais, userId, basePath
     )
   }
 
-  const painelBase = 'min-h-0 flex-col overflow-hidden rounded-xl border border-card-border bg-white/70 dark:bg-neutral-800/70'
+  const painelBase = 'min-h-0 flex-col overflow-hidden rounded-lg border border-card-border bg-white/70 dark:bg-neutral-800/70'
 
   return (
     <div className="grid h-full min-h-0 grid-cols-1 gap-4 md:grid-cols-3 md:grid-rows-[minmax(0,1fr)]">
@@ -209,13 +209,13 @@ export function MensagensPainel({ conversas: conversasIniciais, userId, basePath
                   type="button"
                   onClick={() => selecionar(conversa.id)}
                   aria-current={ativa ? 'true' : undefined}
-                  className={`flex min-h-[64px] w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 ${
-                    ativa ? 'bg-orange-50 dark:bg-orange-900/20' : 'hover:bg-neutral-50 dark:hover:bg-white/5'
+                  className={`flex min-h-[64px] w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 ${
+                    ativa ? 'bg-neutral-50 dark:bg-neutral-800' : 'hover:bg-neutral-50 dark:hover:bg-white/5'
                   }`}
                 >
                   <span
                     aria-hidden="true"
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-orange-100 text-sm font-semibold text-orange-700 dark:bg-orange-900/30 dark:text-orange-300"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-sm font-semibold text-orange-700 dark:bg-neutral-800 dark:text-orange-300"
                   >
                     {iniciais(conversa.nome_interlocutor)}
                   </span>
@@ -235,7 +235,7 @@ export function MensagensPainel({ conversas: conversasIniciais, userId, basePath
                       {conversa.nao_lidas > 0 && (
                         <span
                           aria-label={`${conversa.nao_lidas} mensagens não lidas`}
-                          className="shrink-0 rounded-full bg-orange-500 px-2 text-xs font-bold leading-5 text-ink"
+                          className="shrink-0 rounded-full bg-orange-500 px-2 text-xs font-semibold leading-5 text-ink"
                         >
                           {conversa.nao_lidas}
                         </span>
@@ -270,7 +270,7 @@ export function MensagensPainel({ conversas: conversasIniciais, userId, basePath
               </button>
               <span
                 aria-hidden="true"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-100 text-sm font-semibold text-orange-700 dark:bg-orange-900/30 dark:text-orange-300"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-sm font-semibold text-orange-700 dark:bg-neutral-800 dark:text-orange-300"
               >
                 {iniciais(conversaAtual.nome_interlocutor)}
               </span>
@@ -296,7 +296,7 @@ export function MensagensPainel({ conversas: conversasIniciais, userId, basePath
                   return (
                     <div key={mensagem.id} className={`flex ${minha ? 'justify-end' : 'justify-start'}`}>
                       <div
-                        className={`max-w-[88%] rounded-xl px-4 py-2 text-sm shadow-sm ${
+                        className={`max-w-[88%] rounded-lg px-4 py-2 text-sm ${
                           minha
                             ? 'rounded-br-md bg-orange-500 text-ink'
                             : 'rounded-bl-md bg-neutral-100 text-ink dark:bg-neutral-700 dark:text-cream'
@@ -322,7 +322,7 @@ export function MensagensPainel({ conversas: conversasIniciais, userId, basePath
             </div>
 
             {erro && (
-              <p role="alert" className="mx-4 mb-2 rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300">
+              <p role="alert" className="mx-4 mb-2 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300">
                 {erro}
               </p>
             )}
@@ -339,9 +339,9 @@ export function MensagensPainel({ conversas: conversasIniciais, userId, basePath
                 rows={1}
                 maxLength={4000}
                 placeholder="Escreva uma mensagem"
-                className="max-h-32 min-h-[44px] flex-1 resize-none rounded-xl border border-card-border bg-white px-4 py-2.5 text-sm text-ink shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
+                className="max-h-32 min-h-[44px] flex-1 resize-none rounded-lg border border-card-border bg-white px-4 py-2.5 text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
               />
-              <label className="inline-flex min-h-[44px] cursor-pointer items-center rounded-xl border border-card-border px-3 text-sm font-semibold text-ink hover:bg-neutral-50 focus-within:ring-2 focus-within:ring-orange-500 dark:text-cream dark:hover:bg-white/5">
+              <label className="inline-flex min-h-[44px] cursor-pointer items-center rounded-lg border border-card-border px-3 text-sm font-semibold text-ink hover:bg-neutral-50 focus-within:ring-2 focus-within:ring-orange-500 dark:text-cream dark:hover:bg-white/5">
                 <span>{anexoPendente ? 'A anexar…' : 'Anexar'}</span>
                 <input type="file" className="sr-only" accept=".pdf,.jpg,.jpeg,.png,.webp,.txt,application/pdf,image/jpeg,image/png,image/webp,text/plain" onChange={anexar} disabled={pending || anexoPendente} aria-label="Anexar ficheiro" />
               </label>

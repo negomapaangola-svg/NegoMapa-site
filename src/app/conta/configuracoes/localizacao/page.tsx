@@ -31,7 +31,7 @@ export default async function LocalizacaoContaPage() {
       <p className="mt-1 text-sm text-slate-500">Gira a localização privada ou aproximada associada à sua conta nesta página. A localização GPS é opcional e depende do seu consentimento.</p>
     </header>
     {perfil?.account_type === 'cliente' ? (
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+      <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         <LocalizacaoPreferenciasForm
           provinciaInicial={perfil.localizacao_provincia ?? ''}
           municipioInicial={perfil.localizacao_municipio ?? ''}
@@ -46,15 +46,15 @@ export default async function LocalizacaoContaPage() {
         />
       </div>
     ) : profissional ? (
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+      <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         <LocalizacaoPrestadorForm tipo="profissional" entidadeId={profissional.id} />
       </div>
     ) : empresa ? (
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+      <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         <LocalizacaoPrestadorForm tipo="empresa" entidadeId={empresa.id} />
       </div>
     ) : (
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+      <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         <p className="text-sm text-slate-600 dark:text-slate-300">Ainda não existe um perfil profissional ou empresarial associado a esta conta para gerir a localização.</p>
       </div>
     )}

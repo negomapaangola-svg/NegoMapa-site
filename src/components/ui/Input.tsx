@@ -24,7 +24,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           ref={ref}
           id={inputId}
           className={cn(
-            'w-full rounded-xl border bg-white px-4 py-3 text-neutral-900 placeholder:text-neutral-400 dark:bg-neutral-900 dark:text-neutral-100 dark:placeholder:text-neutral-400',
+            'w-full rounded-lg border bg-white px-4 py-3 text-neutral-900 placeholder:text-neutral-400 dark:bg-neutral-900 dark:text-neutral-100 dark:placeholder:text-neutral-400',
             'focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500',
             error ? 'border-red-500 dark:border-red-400' : 'border-neutral-200 dark:border-neutral-700',
             className

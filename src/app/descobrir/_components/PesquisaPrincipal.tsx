@@ -28,7 +28,7 @@ export function PesquisaPrincipal({ params }: { params: ParamsDescobrir }) {
         Pesquisar {params.tipo === 'produtos' ? 'produtos' : 'serviços'}
       </h2>
 
-      <form role="search" onSubmit={pesquisar} className="flex flex-col gap-2 rounded-xl border border-card-border bg-white/80 p-2 shadow-sm backdrop-blur dark:bg-neutral-800/80 sm:flex-row">
+      <form role="search" onSubmit={pesquisar} className="flex flex-col gap-2 rounded-lg border border-card-border bg-white/80 p-2 backdrop-blur dark:bg-neutral-800/80 sm:flex-row">
         <label htmlFor="pesquisa-descobrir" className="sr-only">O que procura hoje?</label>
         <input
           id="pesquisa-descobrir"
@@ -37,9 +37,9 @@ export function PesquisaPrincipal({ params }: { params: ParamsDescobrir }) {
           onChange={(event) => setTermo(event.target.value)}
           placeholder="O que procura hoje?"
           maxLength={100}
-          className="min-h-[52px] min-w-0 flex-1 rounded-xl bg-transparent px-4 py-3 text-lg text-ink placeholder:text-neutral-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:text-cream dark:placeholder:text-cream-text/70"
+          className="min-h-[52px] min-w-0 flex-1 rounded-lg bg-transparent px-4 py-3 text-lg text-ink placeholder:text-neutral-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:text-cream dark:placeholder:text-cream-text/70"
         />
-        <button type="submit" className="inline-flex min-h-[52px] items-center justify-center rounded-xl bg-orange-500 px-6 font-bold text-ink shadow-sm hover:bg-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 sm:w-auto">
+        <button type="submit" className="inline-flex min-h-[52px] items-center justify-center rounded-lg bg-orange-500 px-6 font-semibold text-ink hover:bg-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 sm:w-auto">
           Pesquisar
         </button>
       </form>

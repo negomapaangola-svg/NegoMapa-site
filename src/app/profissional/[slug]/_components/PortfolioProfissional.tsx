@@ -39,7 +39,7 @@ export function PortfolioProfissional({ itens }: PortfolioProfissionalProps) {
             width={1200}
             height={800}
             sizes="(max-width: 768px) 100vw, 448px"
-            className="h-auto w-full max-w-md rounded-xl"
+            className="h-auto w-full max-w-md rounded-lg"
           />
           <p className="text-neutral-600 dark:text-cream-text">Ainda não há trabalhos no portfólio.</p>
         </div>
@@ -49,7 +49,7 @@ export function PortfolioProfissional({ itens }: PortfolioProfissionalProps) {
             const imagem = imagemDoPortfolio(item);
             const titulo = typeof item.titulo === 'string' ? item.titulo.trim() : '';
             return (
-              <li key={`${titulo || imagem || 'trabalho'}-${indice}`} className="rounded-xl border border-card-border p-5">
+              <li key={`${titulo || imagem || 'trabalho'}-${indice}`} className="rounded-lg border border-card-border p-5">
                 {titulo && <h3 className="font-semibold text-ink dark:text-cream">{titulo}</h3>}
                 {imagem && (
                   <Image

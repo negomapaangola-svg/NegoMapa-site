@@ -32,13 +32,13 @@ function MetricCard({ label, value, detail, href, action, share }: {
   share?: string
 }) {
   return (
-    <article className="flex min-h-44 flex-col justify-between rounded-xl bg-white p-5 shadow-sm ring-1 ring-black/5 dark:bg-slate-900 dark:ring-white/10 sm:p-6">
+    <article className="flex min-h-44 flex-col justify-between rounded-lg bg-white p-5 ring-1 ring-black/5 dark:bg-slate-900 dark:ring-white/10 sm:p-6">
       <div>
         <div className="flex items-start justify-between gap-3">
           <h3 className="text-sm font-semibold text-slate-600 dark:text-slate-300">{label}</h3>
-          {share ? <span className="rounded-full bg-orange-50 px-2.5 py-1 text-xs font-semibold text-orange-800 dark:bg-orange-950/60 dark:text-orange-200">{share}</span> : null}
+          {share ? <span className="rounded-full bg-neutral-50 px-2.5 py-1 text-xs font-semibold text-orange-800 dark:bg-neutral-800 dark:text-orange-200">{share}</span> : null}
         </div>
-        <p className="mt-3 text-4xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-5xl">{number(value)}</p>
+        <p className="mt-3 text-4xl font-semibold tracking-tight text-slate-950 dark:text-white sm:text-5xl">{number(value)}</p>
         <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{detail}</p>
       </div>
       <Link href={href} className="mt-5 inline-flex min-h-10 w-fit items-center rounded-lg bg-orange-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-orange-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 dark:bg-orange-600 dark:hover:bg-orange-800 dark:focus-visible:ring-offset-slate-900">
@@ -52,7 +52,7 @@ function Section({ title, description, children }: { title: string; description:
   return (
     <section className="space-y-3">
       <div>
-        <h2 className="text-lg font-bold text-slate-900 dark:text-white">{title}</h2>
+        <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{title}</h2>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{description}</p>
       </div>
       {children}
@@ -67,12 +67,12 @@ export default async function AdminDashboardPage() {
 
   return (
     <MainLayout>
-      <main className="min-h-screen bg-cream px-4 py-7 dark:bg-navy-dark sm:px-6 lg:py-9">
+      <main className="min-h-screen bg-white px-4 py-7 dark:bg-navy-dark sm:px-6 lg:py-9">
         <div className="mx-auto max-w-7xl space-y-9">
           <header className="flex flex-col gap-2 border-b border-slate-200 pb-6 dark:border-slate-700 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-orange-700 dark:text-orange-400">Área restrita</p>
-              <h1 className="mt-2 text-3xl font-bold tracking-tight text-ink dark:text-cream sm:text-4xl">Painel administrativo</h1>
+              <p className="text-xs font-semibold text-orange-700 dark:text-orange-400">Área restrita</p>
+              <h1 className="mt-2 text-2xl font-semibold tracking-tight text-ink dark:text-cream sm:text-3xl">Painel administrativo</h1>
               <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Estado da plataforma, tarefas prioritárias e acesso aos registos.</p>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400">Indicadores actualizados na consulta</p>
@@ -96,14 +96,14 @@ export default async function AdminDashboardPage() {
 
           <Section title="Gestão de contas" description="Ferramentas administrativas para gerir contas sem apagar os respectivos registos.">
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              <Link href="/admin/contas" className="flex min-h-44 flex-col justify-between rounded-xl bg-white p-5 shadow-sm ring-1 ring-black/5 dark:bg-slate-900 dark:ring-white/10 sm:p-6">
+              <Link href="/admin/contas" className="flex min-h-44 flex-col justify-between rounded-lg bg-white p-5 ring-1 ring-black/5 dark:bg-slate-900 dark:ring-white/10 sm:p-6">
                 <div>
                   <h3 className="text-sm font-semibold text-slate-600 dark:text-slate-300">Desactivar ou eliminar conta</h3>
                   <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">Ação rara. Procure a conta antes de decidir. A desactivação preserva o histórico.</p>
                 </div>
                 <span className="mt-5 inline-flex min-h-10 w-fit items-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-900 dark:border-slate-600 dark:text-white">Procurar conta</span>
               </Link>
-              <Link href="/admin/pedidos-tipo-conta" className="flex min-h-44 flex-col justify-between rounded-xl bg-white p-5 shadow-sm ring-1 ring-black/5 dark:bg-slate-900 dark:ring-white/10 sm:p-6">
+              <Link href="/admin/pedidos-tipo-conta" className="flex min-h-44 flex-col justify-between rounded-lg bg-white p-5 ring-1 ring-black/5 dark:bg-slate-900 dark:ring-white/10 sm:p-6">
                 <div><h3 className="text-sm font-semibold text-slate-600 dark:text-slate-300">Mudança de tipo de conta</h3><p className="mt-3 text-sm text-slate-500 dark:text-slate-400">Consultar e avaliar pedidos de profissional ou empresa.</p></div>
                 <span className="mt-5 inline-flex min-h-10 w-fit items-center rounded-lg bg-orange-700 px-4 py-2 text-sm font-semibold text-white dark:bg-orange-600">Rever pedidos</span>
               </Link>
