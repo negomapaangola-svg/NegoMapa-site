@@ -12,7 +12,9 @@ import {
   type DadosProfissional,
 } from "./etapas"
 
-export function CadastroProfissionalForm({ categorias }: { categorias: ReadonlyArray<CategoriaOpcao> }) {
+export function CadastroProfissionalForm({ categorias, userId }: { categorias: ReadonlyArray<CategoriaOpcao>; userId: string }) {
+  // O rascunho fica ligado ao utilizador: outra conta no mesmo separador não o vê.
+  const chaveRascunho = `cadastro-profissional:${userId}`
   const [enviado, setEnviado] = React.useState(false)
   const [erro, setErro] = React.useState<string | null>(null)
   const [submitting, startTransition] = React.useTransition()
@@ -86,7 +88,7 @@ export function CadastroProfissionalForm({ categorias }: { categorias: ReadonlyA
       <MultiStepForm<DadosProfissional>
         steps={etapas}
         initialData={dadosVazios}
-        draftKey="cadastro-profissional"
+        draftKey={chaveRascunho}
         submitting={submitting}
         onSubmit={(data) => {
           setErro(null)
@@ -108,7 +110,7 @@ export function CadastroProfissionalForm({ categorias }: { categorias: ReadonlyA
               whatsapp: data.mesmoNumeroWhatsapp ? data.telefone : data.whatsapp,
             })
             if (resultado.success) {
-              limparRascunho("cadastro-profissional")
+              limparRascunho(chaveRascunho)
               setEnviado(true)
             }
             else setErro(resultado.error ?? "Não foi possível guardar o cadastro. Tente novamente.")
