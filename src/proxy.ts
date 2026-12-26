@@ -28,7 +28,18 @@ export async function proxy(request: NextRequest) {
     .eq('id', user.id)
     .maybeSingle()
 
+  const path = request.nextUrl.pathname
+
   if (!profileError && perfil?.is_active === false) {
+    // Conta desactivada (não suspensa nem eliminada) pode chegar à página de reativação com a sessão activa.
+    if (path.startsWith('/reativar-conta')) {
+      const { data: estado, error: estadoError } = await supabase
+        .from('profiles')
+        .select('account_status')
+        .eq('id', user.id)
+        .maybeSingle()
+      if (!estadoError && estado?.account_status === 'deactivated') return supabaseResponse
+    }
     await supabase.auth.signOut({ scope: 'local' })
     const destino = request.nextUrl.clone()
     destino.pathname = '/login'
@@ -53,7 +64,6 @@ export async function proxy(request: NextRequest) {
     return supabaseResponse
   }
 
-  const path = request.nextUrl.pathname
   if (path === '/escolher-tipo' || path.startsWith('/auth') || path.startsWith('/api') || path === '/logout') {
     return supabaseResponse
   }

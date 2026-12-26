@@ -7,6 +7,8 @@ import { getUser } from '@/lib/auth'
 import { createClient } from '@supabase/supabase-js'
 import { registarErro } from '@/lib/log-seguro'
 
+const PAGINA_ELIMINAR = '/conta/configuracoes/eliminar-conta'
+
 async function requireUser() {
   const user = await getUser()
   if (!user) redirect('/login')
@@ -20,22 +22,22 @@ async function signOutAndRedirect(destination: string) {
 }
 
 export async function desativarContaPropria() {
-  const user = await requireUser()
+  await requireUser()
   const supabase = await createSupabaseServerClient()
   const { error } = await supabase.rpc('deactivate_own_account')
-  if (error) redirect('/conta/configuracoes?erro=estado')
+  if (error) redirect(`${PAGINA_ELIMINAR}?erro=estado`)
   revalidatePath('/conta')
   await signOutAndRedirect('/login?conta=desativada')
 }
 
 export async function desativarContaComConfirmacao(formData: FormData) {
   await requireUser()
-  if (String(formData.get('confirmacao') ?? '') !== 'DESACTIVAR') redirect('/conta/configuracoes?erro=confirmacao')
+  if (String(formData.get('confirmacao') ?? '') !== 'DESACTIVAR') redirect(`${PAGINA_ELIMINAR}?erro=confirmacao`)
   await desativarContaPropria()
 }
 
 export async function reativarContaPropria() {
-  const user = await requireUser()
+  await requireUser()
   const supabase = await createSupabaseServerClient()
   const { error } = await supabase.rpc('reactivate_own_account')
   if (error) redirect('/login?erro=reativacao')
@@ -44,7 +46,7 @@ export async function reativarContaPropria() {
 }
 
 export async function suspenderContaPropria(formData: FormData) {
-  const user = await requireUser()
+  await requireUser()
   const motivo = String(formData.get('motivo') ?? '').trim()
   if (motivo.length < 10) redirect('/conta/configuracoes?erro=motivo')
   const supabase = await createSupabaseServerClient()
@@ -55,7 +57,7 @@ export async function suspenderContaPropria(formData: FormData) {
 }
 
 export async function restaurarContaPropria() {
-  const user = await requireUser()
+  await requireUser()
   const supabase = await createSupabaseServerClient()
   const { error } = await supabase.rpc('restore_own_account')
   if (error) redirect('/conta/configuracoes?erro=estado')
@@ -64,7 +66,7 @@ export async function restaurarContaPropria() {
 }
 
 export async function pedirEliminacaoPropria() {
-  const user = await requireUser()
+  await requireUser()
   const supabase = await createSupabaseServerClient()
   const { error } = await supabase.rpc('request_delete_own_account')
   if (error) redirect('/conta/configuracoes?erro=estado')
@@ -72,72 +74,71 @@ export async function pedirEliminacaoPropria() {
   redirect('/conta/configuracoes?pedido=1')
 }
 
-export async function eliminarContaPropria(formData: FormData) {
-  await requireUser()
-  const confirmacao = String(formData.get('confirmacao') ?? '')
-  if (confirmacao !== 'ELIMINAR') redirect('/conta/configuracoes?erro=confirmacao')
+type ObjectoStorage = { bucket_id: string; name: string }
 
-  const supabase = await createSupabaseServerClient()
-  // Read and remove Storage objects while the account is still active.
-  // Only after Storage cleanup succeeds do we mark the account pending and
-  // immediately run the permanent database deletion.
-  const { data: manifest, error: manifestError } = await supabase.rpc('get_own_account_deletion_storage_manifest')
-  if (manifestError) {
-    registarErro('Erro ao obter ficheiros associados à conta:', manifestError)
-    redirect('/conta/configuracoes?erro=storage')
+function ficheirosValidos(valor: unknown): ObjectoStorage[] | null {
+  if (!Array.isArray(valor)) return null
+  const resultado: ObjectoStorage[] = []
+  for (const item of valor) {
+    if (!item || typeof item.bucket_id !== 'string' || typeof item.name !== 'string') return null
+    resultado.push({ bucket_id: item.bucket_id, name: item.name })
   }
+  return resultado
+}
 
-  const objects = (manifest as { objects?: Array<{ bucket_id: string; name: string }> } | null)?.objects
-  if (!Array.isArray(objects)) redirect('/conta/configuracoes?erro=storage')
-
+// Chamada depois de a conta já ter sido eliminada na base de dados.
+// Falhas aqui deixam ficheiros órfãos (consultáveis pelo id do dono), nunca uma conta a meio.
+// Os registos incluem apenas o bucket e a contagem, nunca os nomes dos ficheiros.
+async function removerFicheirosStorage(objetos: ObjectoStorage[]) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
   const storageSecret = process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!supabaseUrl || !storageSecret) {
-    console.error('Falta configurar SUPABASE_SECRET_KEY ou SUPABASE_SERVICE_ROLE_KEY para a limpeza do Storage.')
-    redirect('/conta/configuracoes?erro=storage')
+    console.error('Falta configurar SUPABASE_SECRET_KEY ou SUPABASE_SERVICE_ROLE_KEY para a limpeza do Storage.', { ficheiros: objetos.length })
+    return
   }
 
   const storageAdmin = createClient(supabaseUrl, storageSecret, {
     auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
   })
-  const byBucket = new Map<string, Set<string>>()
-  for (const object of objects) {
-    if (!object || typeof object.bucket_id !== 'string' || typeof object.name !== 'string') redirect('/conta/configuracoes?erro=storage')
-    const paths = byBucket.get(object.bucket_id) ?? new Set<string>()
-    paths.add(object.name)
-    byBucket.set(object.bucket_id, paths)
+  const porBucket = new Map<string, Set<string>>()
+  for (const objeto of objetos) {
+    const caminhos = porBucket.get(objeto.bucket_id) ?? new Set<string>()
+    caminhos.add(objeto.name)
+    porBucket.set(objeto.bucket_id, caminhos)
   }
 
-  for (const [bucket, pathsSet] of byBucket) {
-    const paths = [...pathsSet]
-    for (let offset = 0; offset < paths.length; offset += 1000) {
-      const { error } = await storageAdmin.storage.from(bucket).remove(paths.slice(offset, offset + 1000))
-      if (error) {
-        console.error('Erro ao remover ficheiros do Storage:', { bucket, error })
-        redirect('/conta/configuracoes?erro=storage')
-      }
+  for (const [bucket, caminhosSet] of porBucket) {
+    const caminhos = [...caminhosSet]
+    for (let inicio = 0; inicio < caminhos.length; inicio += 1000) {
+      const { error } = await storageAdmin.storage.from(bucket).remove(caminhos.slice(inicio, inicio + 1000))
+      if (error) console.error('Erro ao remover ficheiros do Storage após eliminação da conta:', { bucket, ficheiros: caminhos.length })
     }
   }
+}
 
-  const { error: requestError } = await supabase.rpc('request_delete_own_account')
-  if (requestError) {
-    registarErro('Erro ao iniciar eliminação permanente da conta:', requestError)
-    redirect('/conta/configuracoes?erro=estado')
-  }
+export async function eliminarContaPropria(formData: FormData) {
+  await requireUser()
+  const confirmacao = String(formData.get('confirmacao') ?? '')
+  if (confirmacao !== 'ELIMINAR') redirect(`${PAGINA_ELIMINAR}?erro=confirmacao`)
 
-  const { error } = await supabase.rpc('confirm_delete_own_account', { p_confirmation: confirmacao })
+  const supabase = await createSupabaseServerClient()
+  // Uma única chamada RPC: valida o estado, obtém o manifesto de Storage e elimina os dados numa transacção.
+  // Se a RPC falhar, nada é alterado e a conta continua activa.
+  const { data, error } = await supabase.rpc('eliminar_conta_propria_completa', { p_confirmation: confirmacao })
   if (error) {
-    registarErro('Erro ao eliminar permanentemente a conta:', error)
-    redirect('/conta/configuracoes?erro=estado')
+    registarErro('Erro ao eliminar a conta própria:', error)
+    redirect(`${PAGINA_ELIMINAR}?erro=${error.code === '22023' ? 'estado' : 'eliminar'}`)
   }
+
+  const objetos = ficheirosValidos((data as { objects?: unknown } | null)?.objects)
+  if (objetos && objetos.length > 0) await removerFicheirosStorage(objetos)
 
   revalidatePath('/')
   await supabase.auth.signOut({ scope: 'local' })
   redirect('/?conta=eliminada')
 }
 
-// Legacy endpoint retained for existing links/forms. The confirmation now performs
-// the entire deletion in one server action instead of redirecting to a second page.
+// Endpoint legado mantido para formulários e ligações existentes.
 export async function confirmarEliminacaoPropria(formData: FormData) {
   await eliminarContaPropria(formData)
 }
