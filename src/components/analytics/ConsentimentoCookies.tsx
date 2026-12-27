@@ -20,7 +20,7 @@ export function ConsentimentoCookies() {
     <div
       role="region"
       aria-label="Cookies de análise"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white p-4 shadow-lg dark:border-slate-800 dark:bg-slate-900"
+      className="fixed inset-x-0 bottom-0 z-[260] border-t border-slate-200 bg-white p-4 shadow-lg dark:border-slate-800 dark:bg-slate-900"
       style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }}
     >
       <div className="mx-auto flex max-w-4xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
