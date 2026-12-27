@@ -3,6 +3,8 @@ import { redirect } from 'next/navigation'
 import { MainLayout } from '@/components/layout/MainLayout'
 import { Card } from '@/components/ui/Card'
 import { LocalizacaoPreferenciasForm } from '@/components/perfil/LocalizacaoPreferenciasForm'
+import { DadosClienteForm } from '@/components/perfil/DadosClienteForm'
+import { cadastroClienteCompleto } from '@/lib/cadastro-cliente'
 import { getUser, isAdmin } from '@/lib/auth'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 
@@ -25,7 +27,7 @@ export default async function CadastrarClientePage() {
   const supabase = await createSupabaseServerClient()
   const { data: perfil, error } = await supabase
     .from('profiles')
-    .select('account_type,is_active,localizacao_provincia,localizacao_municipio,localizacao_bairro,latitude_aproximada,longitude_aproximada,consentimento_localizacao,consentimento_actualizado_em')
+    .select('account_type,is_active,nome,telefone,whatsapp,avatar_url,profile_completed_at,localizacao_provincia,localizacao_municipio,localizacao_bairro,latitude_aproximada,longitude_aproximada,consentimento_localizacao,consentimento_actualizado_em')
     .eq('id', user.id)
     .maybeSingle()
 
@@ -34,13 +36,16 @@ export default async function CadastrarClientePage() {
   if (!perfil || perfil.account_type !== 'cliente') redirect('/conta/perfil')
   if (perfil.is_active !== true) redirect('/conta')
 
+  const cadastroConcluido = cadastroClienteCompleto(perfil)
+
   const [{ data: categorias }, { data: preferencias }] = await Promise.all([
     supabase.from('categorias').select('id,nome').eq('ativo', true).order('nome'),
     supabase.from('preferencias_cliente').select('categoria_id').eq('user_id', user.id),
   ])
 
   return (
-    <MainLayout>
+    // Enquanto o cadastro não estiver concluído, o cabeçalho (navegação da conta) fica oculto.
+    <MainLayout ocultarCabecalho={!cadastroConcluido}>
       <section className="bg-cream py-12 dark:bg-navy-dark lg:py-16">
         <div className="mx-auto max-w-3xl space-y-6 px-4 sm:px-6 lg:px-8">
           <header>
@@ -50,7 +55,17 @@ export default async function CadastrarClientePage() {
               As preferências de serviços são opcionais.
             </p>
           </header>
+          <Card variant="liquid" padding="lg" className="space-y-4">
+            <h2 className="text-lg font-semibold text-ink dark:text-cream">Dados pessoais</h2>
+            <DadosClienteForm
+              nomeInicial={perfil.nome ?? ''}
+              telefoneInicial={perfil.telefone ?? ''}
+              whatsappInicial={perfil.whatsapp ?? ''}
+              avatarInicial={perfil.avatar_url ?? ''}
+            />
+          </Card>
           <Card variant="liquid" padding="lg">
+            <h2 className="mb-4 text-lg font-semibold text-ink dark:text-cream">Localização</h2>
             <LocalizacaoPreferenciasForm
               provinciaInicial={perfil.localizacao_provincia ?? ''}
               municipioInicial={perfil.localizacao_municipio ?? ''}

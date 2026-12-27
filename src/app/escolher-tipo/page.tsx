@@ -6,6 +6,7 @@ import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { MainLayout } from '@/components/layout/MainLayout'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card'
 import { EscolhaTipoConta } from '@/components/perfil/EscolhaTipoConta'
+import { cadastroClienteCompleto } from '@/lib/cadastro-cliente'
 
 export const metadata: Metadata = {
   title: 'Tipo de conta | NegóMapa',
@@ -51,7 +52,7 @@ export default async function EscolherTipoPage({ searchParams }: { searchParams:
   const supabase = await createSupabaseServerClient()
   const { data: perfil, error } = await supabase
     .from('profiles')
-    .select('account_type')
+    .select('account_type,nome,telefone,localizacao_provincia,localizacao_municipio')
     .eq('id', user.id)
     .maybeSingle()
   if (error) throw new Error('Não foi possível verificar o tipo de conta.')
@@ -61,9 +62,10 @@ export default async function EscolherTipoPage({ searchParams }: { searchParams:
 
   const temTipo = Boolean(perfil?.account_type)
   const eCliente = perfil?.account_type === 'cliente'
+  const cadastroClienteConcluido = cadastroClienteCompleto(perfil)
 
   return (
-    <MainLayout ocultarCabecalho={!temTipo}>
+    <MainLayout ocultarCabecalho={!temTipo || (eCliente && !cadastroClienteConcluido)}>
       <section className="min-h-[70vh] bg-cream px-4 py-12 dark:bg-navy-dark sm:py-16">
         <div className="mx-auto max-w-5xl">
           <header className="mx-auto mb-9 max-w-2xl text-center">
@@ -92,6 +94,11 @@ export default async function EscolherTipoPage({ searchParams }: { searchParams:
                   )}
                   {o.tipo === 'cliente' && eCliente && (
                     <p className="text-sm font-medium text-sky-800 dark:text-sky-200">A sua conta atual.</p>
+                  )}
+                  {o.tipo === 'cliente' && eCliente && !cadastroClienteConcluido && (
+                    <Link href="/cadastrar-cliente" className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-sky-500 bg-white px-3 py-2 font-heading text-sm font-bold text-sky-700 transition-all duration-200 hover:bg-sky-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 dark:border-sky-400 dark:bg-transparent dark:text-sky-200 dark:hover:bg-sky-950/40">
+                      Completar cadastro
+                    </Link>
                   )}
                   {o.tipo !== 'cliente' && eCliente && (
                     <Link
