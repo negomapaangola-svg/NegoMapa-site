@@ -4,6 +4,7 @@ import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { redirect } from 'next/navigation'
 import { isAdminPapel } from '@/lib/auth'
 import { redirectSeguro } from '@/lib/redirect-seguro'
+import { mensagemErroSupabase } from '@/lib/erros-supabase'
 
 export async function loginAction(formData: FormData) {
   const email = formData.get('email') as string
@@ -26,9 +27,7 @@ export async function loginAction(formData: FormData) {
 
   if (error) {
     return {
-      error: error.code === 'user_banned'
-        ? 'Esta conta está suspensa. Contacte a administração da plataforma.'
-        : error.message,
+      error: mensagemErroSupabase(error, 'Não foi possível entrar. Tente novamente.'),
     }
   }
 
