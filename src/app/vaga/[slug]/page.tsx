@@ -162,8 +162,8 @@ export default async function VagaDetailPage({
 
   return (
     <MainLayout>
-      <div className="p-6 md:p-8 bg-white dark:bg-navy-dark">
-        <div className="max-w-4xl mx-auto">
+      <div className="px-2 py-4 sm:px-4 bg-white dark:bg-navy-dark">
+        <div className="w-full">
           <Link
             href="/vagas"
             className="inline-flex items-center gap-2 text-sm text-neutral-600 dark:text-cream-text/80 hover:text-orange-500 dark:hover:text-orange-400 mb-6 transition-colors"
@@ -185,7 +185,7 @@ export default async function VagaDetailPage({
             Voltar às vagas
           </Link>
 
-          <Card variant="default" padding="lg" className="space-y-8">
+          <div className="space-y-6">
             <Image
               src={IMAGENS.vagaPadrao}
               alt=""
@@ -311,12 +311,12 @@ export default async function VagaDetailPage({
               </div>
 
               {vaga.requisitos && vaga.requisitos.trim() && (
-                <FolhaInferior rotulo="Requisitos">
+                <FolhaInferior icone="briefcase" rotulo="Requisitos">
                   <p className="whitespace-pre-wrap leading-relaxed">{vaga.requisitos}</p>
                 </FolhaInferior>
               )}
 
-              <FolhaInferior id="candidatar" destaque rotulo="Candidatar-se">
+              <FolhaInferior id="candidatar" destaque icone="chat" rotulo="Candidatar-se">
                 {user ? (
                   <CandidaturaForm vagaId={vaga.id} nomeInicial={nomeInicial} contactoInicial={contactoInicial} />
                 ) : (
@@ -333,7 +333,7 @@ export default async function VagaDetailPage({
                 )}
               </FolhaInferior>
 
-              <FolhaInferior rotulo="Avaliações" resumo={media.total > 0 ? `${media.media.toFixed(1)} · ${media.total} avaliação(ões)` : 'Sem avaliações'}>
+              <FolhaInferior icone="star" rotulo="Avaliações" resumo={media.total > 0 ? `${media.media.toFixed(1)} · ${media.total} avaliação(ões)` : 'Sem avaliações'}>
                 <div className="space-y-6">
                   <div className="flex items-center gap-4">
                     <Rating media={media.media} total={media.total} size="lg" />
@@ -383,12 +383,12 @@ export default async function VagaDetailPage({
                 </div>
               </FolhaInferior>
 
-              <FolhaInferior rotulo="Segurança e denúncia">
+              <FolhaInferior icone="shield" rotulo="Segurança e denúncia">
                 {user ? <ReportForm alvo={alvoDenuncia} userId={user.id} triggerLabel="Denunciar esta vaga" /> : <p className="text-sm">Entre na sua conta para denunciar esta vaga.</p>}
               </FolhaInferior>
 
             </CardContent>
-          </Card>
+          </div>
         </div>
       </div>
       <BarraAcaoMovel acoes={[{ rotulo: 'Candidatar-me', href: '#candidatar', variante: 'primaria' }]} />

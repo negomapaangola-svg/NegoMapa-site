@@ -120,7 +120,7 @@ export default async function ProfissionalPublicoPage({ params }: { params: Para
   return (
     <MainLayout>
       <main className="min-w-0 overflow-x-clip bg-white py-7 dark:bg-navy-dark sm:py-10" aria-labelledby="profissional-nome">
-        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full px-2 sm:px-4">
           <nav aria-label="Navegação" className="mb-6">
             <Link
               href="/profissionais"
@@ -130,7 +130,7 @@ export default async function ProfissionalPublicoPage({ params }: { params: Para
             </Link>
           </nav>
 
-          <Card variant="liquid" padding="none" className="overflow-hidden border border-white/70 dark:border-white/10">
+          <div className="overflow-hidden rounded-lg border border-card-border bg-white dark:bg-neutral-900">
             <div className="p-5 sm:p-8">
               {dados.categoria && (
                 <div className="mb-4 space-y-1">
@@ -194,11 +194,11 @@ export default async function ProfissionalPublicoPage({ params }: { params: Para
                 </div>
               )}
             </div>
-          </Card>
+          </div>
 
           <div className="mt-7 min-w-0">
             <div className="min-w-0 space-y-6">
-              <Card variant="liquid" padding="lg" className="min-w-0 border border-white/70 dark:border-white/10">
+              <div className="min-w-0">
                 <section aria-labelledby="sobre-titulo">
                   <h2 id="sobre-titulo" className="text-xl font-semibold text-ink dark:text-cream">Sobre o profissional</h2>
                   <p className="mt-3 whitespace-pre-line break-words leading-relaxed text-neutral-700 dark:text-cream-text">
@@ -206,7 +206,7 @@ export default async function ProfissionalPublicoPage({ params }: { params: Para
                   </p>
                 </section>
                 <div className="mt-6">
-                  <FolhaInferior rotulo="Mais sobre o profissional" resumo="Formação, especialidades e horários">
+                  <FolhaInferior icone="user" rotulo="Mais sobre o profissional" resumo="Formação, especialidades e horários">
                 <section aria-labelledby="formacao-titulo" className="border-b border-card-border pb-4">
                   <h2 id="formacao-titulo" className="text-lg font-semibold text-ink dark:text-cream">Formação</h2>
                   <p className="mt-2 text-sm text-neutral-600 dark:text-cream-text">A informação sobre formação ainda não foi disponibilizada neste perfil.</p>
@@ -233,9 +233,9 @@ export default async function ProfissionalPublicoPage({ params }: { params: Para
                 </section>
                   </FolhaInferior>
                 </div>
-              </Card>
+              </div>
 
-              <FolhaInferior rotulo="Avaliações e classificação" resumo={resumo.total > 0 ? `${resumo.media.toFixed(1)} · ${resumo.total} avaliação(ões)` : 'Sem avaliações'}>
+              <FolhaInferior icone="star" rotulo="Avaliações e classificação" resumo={resumo.total > 0 ? `${resumo.media.toFixed(1)} · ${resumo.total} avaliação(ões)` : 'Sem avaliações'}>
                 <section aria-labelledby="avaliacoes-titulo">
                   <h3 id="avaliacoes-titulo" className="sr-only">Classificação</h3>
                   <div className="mt-4 rounded-lg bg-neutral-50/80 p-4 dark:bg-white/5">
@@ -251,9 +251,9 @@ export default async function ProfissionalPublicoPage({ params }: { params: Para
                 </section>
               </FolhaInferior>
 
-              <Card variant="liquid" padding="lg" className="border border-white/70 dark:border-white/10">
+              <div>
                 <PortfolioProfissional itens={dados.portfolio} />
-              </Card>
+              </div>
             </div>
 
           </div>

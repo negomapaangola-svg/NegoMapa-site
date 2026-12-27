@@ -188,7 +188,7 @@ export default async function ServicoPage({ params }: { params: Promise<{ slug: 
   return (
     <MainLayout>
       <section className="min-h-screen bg-white py-8 dark:bg-navy-dark sm:py-12" aria-labelledby="service-title">
-        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full px-2 sm:px-4">
           <nav aria-label="Navegação" className="mb-6">
             <Link
               href="/servicos"
@@ -201,7 +201,7 @@ export default async function ServicoPage({ params }: { params: Promise<{ slug: 
 
           <div className="grid min-w-0 grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(280px,360px)]">
             <div className="min-w-0 space-y-6">
-              <Card variant="liquid" padding="none" className="overflow-hidden border border-white/60 dark:border-white/10">
+              <div className="overflow-hidden rounded-lg border border-card-border bg-white dark:bg-neutral-900">
                 <div className="relative overflow-hidden bg-neutral-100 dark:bg-neutral-800">
                   <Image
                     src={IMAGENS.servicoPadrao}
@@ -275,9 +275,9 @@ export default async function ServicoPage({ params }: { params: Promise<{ slug: 
                     </Link>
                   </div>
                 </div>
-              </Card>
+              </div>
 
-              <FolhaInferior rotulo="Avaliações do serviço" resumo={media.total > 0 ? `${media.media.toFixed(1)} · ${media.total} avaliação(ões)` : 'Sem avaliações'}>
+              <FolhaInferior icone="star" rotulo="Avaliações do serviço" resumo={media.total > 0 ? `${media.media.toFixed(1)} · ${media.total} avaliação(ões)` : 'Sem avaliações'}>
                 <div className="mt-4">
                   <Rating media={media.media} total={media.total} size="lg" />
                 </div>
@@ -316,7 +316,7 @@ export default async function ServicoPage({ params }: { params: Promise<{ slug: 
             </div>
 
             <aside className="min-w-0 space-y-6" aria-label="Informações do profissional e contacto">
-              <FolhaInferior rotulo={profissional.nome} resumo="Sobre o profissional, experiência e horários" titulo="O profissional">
+              <FolhaInferior icone="user" rotulo={profissional.nome} resumo="Sobre o profissional, experiência e horários" titulo="O profissional">
                 <div className="mt-5 flex min-w-0 items-center gap-4">
                   <Avatar
                     src={profissional.avatar_url}
@@ -352,7 +352,7 @@ export default async function ServicoPage({ params }: { params: Promise<{ slug: 
                 </Link>
               </FolhaInferior>
 
-              <FolhaInferior id="contactar" destaque rotulo="Pedir orçamento ou enviar mensagem" titulo="Contactar o profissional">
+              <FolhaInferior id="contactar" destaque icone="chat" rotulo="Pedir orçamento ou enviar mensagem" titulo="Contactar o profissional">
                 <p className="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-cream-text">
                   Fale directamente com o profissional ou envie um pedido através do NegóMapa.
                 </p>
@@ -376,7 +376,7 @@ export default async function ServicoPage({ params }: { params: Promise<{ slug: 
                 {ehProprio && <p className="mt-4 text-sm text-neutral-600 dark:text-cream-text">Este é o seu próprio serviço.</p>}
               </FolhaInferior>
 
-              <FolhaInferior rotulo="Segurança e denúncia">
+              <FolhaInferior icone="shield" rotulo="Segurança e denúncia">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   {user && <ReportForm alvo={alvoDenuncia} userId={user.id} triggerLabel="Denunciar serviço" />}
                 </div>

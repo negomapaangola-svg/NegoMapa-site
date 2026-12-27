@@ -94,12 +94,12 @@ export default async function ProdutoPage({ params }: { params: Promise<{ slug: 
 
   return (
     <MainLayout>
-      <section className="bg-white py-10 dark:bg-navy-dark lg:py-16" aria-labelledby="produto-titulo">
-        <div className="mx-auto max-w-5xl px-4 pb-28 sm:px-6 lg:px-8">
+      <section className="bg-white py-4 dark:bg-navy-dark lg:py-8" aria-labelledby="produto-titulo">
+        <div className="mx-auto w-full px-2 pb-28 sm:px-4">
           <Link href="/descobrir?tipo=produtos" className="inline-flex items-center gap-1 text-sm text-neutral-500 hover:text-orange-500 dark:text-cream-text/70 dark:hover:text-orange-300">
             ← Voltar aos produtos
           </Link>
-          <Card variant="liquid" padding="lg" className="mt-6 border-card-border">
+          <div className="mt-3">
             <div className="grid gap-8 md:grid-cols-2">
               <div className="space-y-3">
                 <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-neutral-100 dark:bg-neutral-700">
@@ -125,7 +125,7 @@ export default async function ProdutoPage({ params }: { params: Promise<{ slug: 
                 <p className="mt-2 text-sm text-neutral-600 dark:text-cream-text">Loja: {produto.empresa_nome}{produto.empresa_bairro ? ` · ${produto.empresa_bairro}` : ''}</p>
                 {produto.descricao && <div className="mt-6"><h2 className="text-lg font-semibold text-ink dark:text-cream">Descrição completa</h2><p className="mt-2 whitespace-pre-wrap text-neutral-700 dark:text-neutral-300">{produto.descricao}</p></div>}
                 <div className="mt-6 space-y-2">
-                  <FolhaInferior rotulo="Entrega e pagamento">
+                  <FolhaInferior icone="truck" rotulo="Entrega e pagamento">
                 <dl className="space-y-3 text-sm">
                   <div><dt className="font-semibold text-ink dark:text-cream">Localização</dt><dd className="text-neutral-600 dark:text-cream-text">{localizacao}</dd></div>
                   <div><dt className="font-semibold text-ink dark:text-cream">Estado</dt><dd className="text-neutral-600 dark:text-cream-text">{produto.estado_produto === 'novo' ? 'Novo' : 'Usado'}</dd></div>
@@ -136,20 +136,20 @@ export default async function ProdutoPage({ params }: { params: Promise<{ slug: 
                   <div><dt className="font-semibold text-ink dark:text-cream">Levantamento</dt><dd className="text-neutral-600 dark:text-cream-text">{produto.permite_levantamento ? [produto.empresa_bairro, produto.municipio, produto.provincia].filter(Boolean).join(' · ') || 'Confirmar endereço com a loja' : 'Não disponível'}</dd></div>
                 </dl>
                   </FolhaInferior>
-                  <FolhaInferior rotulo="Loja e localização" resumo={produto.empresa_nome}>
+                  <FolhaInferior icone="pin" rotulo="Loja e localização" resumo={produto.empresa_nome}>
                     <dl className="space-y-3 text-sm">
                   {produto.horario_atendimento && <div><dt className="font-semibold text-ink dark:text-cream">Horário da loja</dt><dd className="text-neutral-600 dark:text-cream-text">{produto.horario_atendimento}</dd></div>}
                   {localizacaoLoja && <div><dt className="font-semibold text-ink dark:text-cream">Mapa aproximado da loja</dt><dd className="mt-2 overflow-hidden rounded-lg border border-card-border"><iframe title={'Mapa aproximado de '+produto.empresa_nome} src={`https://www.google.com/maps?q=${encodeURIComponent(localizacaoLoja)}&output=embed`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-48 w-full border-0" /></dd><dd className="mt-2"><a className="font-semibold text-orange-600 underline" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(localizacaoLoja)}`} target="_blank" rel="noreferrer">Como chegar</a></dd></div>}
                     </dl>
                   </FolhaInferior>
-                  <FolhaInferior rotulo="Avaliações da loja" resumo={produto.avaliacoes.length ? `${produto.avaliacoes.length} recente(s)` : 'Sem avaliações'}>
+                  <FolhaInferior icone="star" rotulo="Avaliações da loja" resumo={produto.avaliacoes.length ? `${produto.avaliacoes.length} recente(s)` : 'Sem avaliações'}>
                 <section aria-labelledby="avaliacoes-produto"><h3 id="avaliacoes-produto" className="sr-only">Avaliações da loja</h3>{produto.avaliacoes.length ? <ul className="mt-3 space-y-3">{produto.avaliacoes.map((a: { nota:number; comentario:string|null; created_at:string }, i:number) => <li key={i} className="rounded-lg border border-card-border bg-white p-3 dark:bg-neutral-800"><p className="font-semibold text-orange-600">{'★'.repeat(a.nota)}{'☆'.repeat(5-a.nota)}</p>{a.comentario && <p className="mt-1 text-sm text-neutral-700 dark:text-cream-text">{a.comentario}</p>}<time className="mt-1 block text-xs text-neutral-500">{new Date(a.created_at).toLocaleDateString('pt-AO')}</time></li>)}</ul> : <p className="mt-2 text-sm text-neutral-500">Ainda não existem avaliações públicas desta loja.</p>}</section>
                   </FolhaInferior>
                 </div>
                 {produto.outrosProdutos.length > 0 && <section className="mt-7" aria-labelledby="outros-produtos"><h2 id="outros-produtos" className="text-lg font-semibold text-ink dark:text-cream">Outros produtos da mesma loja</h2><ul className="mt-3 grid grid-cols-2 gap-3">{produto.outrosProdutos.map((item: {id:string;slug:string;titulo:string;preco:number|null;preco_promocional:number|null}) => <li key={item.id} className="rounded-lg border border-card-border bg-white p-3 dark:bg-neutral-800"><Link href={'/produto/'+item.slug} className="font-semibold text-ink hover:text-orange-600 dark:text-cream">{item.titulo}</Link><p className="mt-1 text-sm font-semibold text-orange-600">{formatCurrency(item.preco_promocional ?? item.preco ?? 0)} Kz</p></li>)}</ul></section>}
               </div>
             </div>
-          </Card>
+          </div>
         </div>
       </section>
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-card-border bg-white/95 p-3 backdrop-blur dark:bg-neutral-900/95">

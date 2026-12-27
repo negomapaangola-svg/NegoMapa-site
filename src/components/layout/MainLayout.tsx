@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Header } from './Header';
 import { Footer } from './Footer';
+import { BotaoRecuar } from './BotaoRecuar';
 import { cn } from '@/lib/utils';
 
 interface MainLayoutProps {
@@ -30,6 +31,7 @@ export function MainLayout({ children, className, hideGlobalSearch = false }: Ma
   return (
     <div className={cn('min-h-screen flex flex-col overflow-x-hidden', className)}>
       <Header hideGlobalSearch={hideGlobalSearch} />
+      <BotaoRecuar />
       {isAdminArea ? (
         <nav aria-label="Navegação administrativa" className="border-b border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-950">
           <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-3 py-2 sm:px-6">

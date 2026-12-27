@@ -141,9 +141,9 @@ function EmpresaContent() {
   const selecionada = abas.some((item) => item.id === aba) ? aba : abas[0]?.id
 
   return <MainLayout>
-    <div className="mx-auto min-w-0 max-w-4xl space-y-5 px-4 py-5 text-neutral-900 dark:text-cream sm:px-6 lg:px-8">
+    <div className="mx-auto min-w-0 w-full space-y-3 px-2 py-4 text-neutral-900 dark:text-cream sm:px-4">
       <Link href="/empresas" className="inline-flex min-h-11 items-center text-sm text-neutral-600 hover:text-orange-600 dark:text-cream-text">← Voltar a empresas</Link>
-      <Card variant="muted" padding="md">
+      <div className="rounded-lg bg-neutral-50 p-3 dark:bg-neutral-800">
         <CardContent className="flex min-w-0 items-start gap-3 sm:gap-5">
           {logoSrc ? <img src={logoSrc} alt={`Logótipo de ${empresa.name}`} className="h-16 w-16 shrink-0 rounded-lg border border-card-border bg-white object-contain p-1 sm:h-20 sm:w-20" /> : <div aria-hidden="true" className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-neutral-100 text-2xl text-neutral-600 dark:bg-neutral-800 dark:text-cream sm:h-20 sm:w-20">{empresa.name?.charAt(0)?.toUpperCase() || "E"}</div>}
           <div className="min-w-0 flex-1 space-y-2 break-words">
@@ -152,12 +152,12 @@ function EmpresaContent() {
             <Rating media={media.media} total={media.total} size="md" />
           </div>
         </CardContent>
-      </Card>
+      </div>
       {(podeContactar || empresa.whatsapp) && <section aria-label="Contacto principal" className="grid min-w-0 gap-3">
         <div className="w-full [&_button]:min-h-11 [&_button]:w-full [&_a]:min-h-11 [&_a]:w-full"><BotaoContactarEmpresa empresaId={empresa.id} visivel={podeContactar} className="w-full [&>button]:w-full" /></div>
         {empresa.whatsapp && <div className="w-full [&_a]:min-h-11 [&_a]:w-full [&_a]:justify-center [&_button]:w-full"><ProfissionalWhatsApp whatsapp={empresa.whatsapp} tipoEntidade="empresa" /></div>}
       </section>}
-      {(endereco || empresa.horario_atendimento || empresa.referencia_localizacao) && <FolhaInferior rotulo="Endereço e horário" resumo={localizacao || undefined}>
+      {(endereco || empresa.horario_atendimento || empresa.referencia_localizacao) && <FolhaInferior icone="pin" rotulo="Endereço e horário" resumo={localizacao || undefined}>
         {endereco && <div><h3 className="text-sm font-semibold">Endereço</h3><p className="mt-1 break-words text-sm">{endereco}</p></div>}
         {empresa.referencia_localizacao && <div><h3 className="text-sm font-semibold">Referência</h3><p className="mt-1 break-words text-sm">{empresa.referencia_localizacao}</p></div>}
         {empresa.horario_atendimento && <div><h3 className="text-sm font-semibold">Horário de atendimento</h3><p className="mt-1 whitespace-pre-wrap break-words text-sm">{empresa.horario_atendimento}</p></div>}
@@ -179,7 +179,7 @@ function EmpresaContent() {
           {item.id === "avaliacoes" && <div className="space-y-5">{avaliacoesCarregando ? <p role="status" className="py-4 text-center">Carregando avaliações...</p> : <AvaliacoesProfissional avaliacoes={avaliacoes} resumo={media} tipoEntidade="empresa" />}{userId && <ReviewForm alvo={alvo} userId={userId} />}</div>}
         </div>)}
       </section>}
-      <FolhaInferior rotulo="Segurança e denúncia">
+      <FolhaInferior icone="shield" rotulo="Segurança e denúncia">
         {userId ? <ReportForm alvo={alvoDenuncia} userId={userId} triggerLabel="Denunciar esta empresa" /> : <EmptyState title="Denúncia indisponível" description="Crie uma conta para denunciar informações desta empresa." />}
       </FolhaInferior>
     </div>
