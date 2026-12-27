@@ -167,7 +167,7 @@ export function RegistarForm({ destino, tipoInicial }: Props) {
 
   if (emailPendente) {
     return (
-      <div className="w-full max-w-2xl bg-white rounded-lg p-6 sm:p-10 dark:bg-neutral-800 border border-card-border space-y-4">
+      <div className="w-full space-y-4">
         <h1 className="text-2xl sm:text-2xl font-semibold text-center text-ink dark:text-cream">Confirme o seu endereço de email</h1>
         <p className="text-neutral-600 dark:text-cream-text">
           Enviámos um link de confirmação para <strong>{emailPendente}</strong>.
@@ -176,13 +176,13 @@ export function RegistarForm({ destino, tipoInicial }: Props) {
           <li>Abra o email e clique no link de confirmação.</li>
           <li>Será levado de volta à NegóMapa para continuar o registo como {tipo === 'cliente' ? 'cliente' : tipo === 'profissional' ? 'profissional' : 'empresa'}.</li>
         </ol>
-        <p className="text-sm text-neutral-500 dark:text-cream-text/70">Não recebeu o email? Verifique a pasta de spam.</p>
+        <p className="text-sm text-neutral-600 dark:text-cream-text/70">Não recebeu o email? Verifique a pasta de spam.</p>
       </div>
     )
   }
 
   return (
-    <div className="w-full max-w-2xl bg-white rounded-lg p-6 sm:p-10 dark:bg-neutral-800 border border-card-border">
+    <div className="w-full">
       <div className="mb-6 flex justify-center"><img src="/identidade/logo-negomapa-fundo-claro.svg" alt="NegóMapa" width="280" height="60" className="h-auto w-56 dark:hidden" /><img src="/identidade/logo-negomapa-fundo-escuro.svg" alt="NegóMapa" width="280" height="60" className="hidden h-auto w-56 dark:block" /></div>
       <h1 className="text-2xl sm:text-2xl font-semibold text-center mb-2 text-ink dark:text-cream">Criar conta</h1>
       <p className="text-center text-neutral-600 dark:text-cream-text mb-6">

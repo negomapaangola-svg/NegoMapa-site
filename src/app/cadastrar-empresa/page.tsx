@@ -325,7 +325,7 @@ export default function CadastrarEmpresaPage() {
   if (loading) {
     return (
       <MainLayout>
-        <div className="min-h-screen p-8 bg-white dark:bg-navy-dark">
+        <div className="min-h-screen px-2 py-4 sm:px-4 bg-white dark:bg-navy-dark">
           <p className="text-center text-neutral-600 dark:text-cream-text">A carregar...</p>
         </div>
       </MainLayout>
@@ -333,15 +333,15 @@ export default function CadastrarEmpresaPage() {
   }
 
   if (acessoBloqueado) {
-    return <MainLayout><section className="min-h-[60vh] px-4 py-12"><div className="mx-auto max-w-xl rounded-lg border border-neutral-200 bg-white p-6 text-center dark:border-neutral-800 dark:bg-neutral-900"><h1 className="text-xl font-semibold text-ink dark:text-cream">Cadastro indisponível</h1><p role="alert" className="mt-3 text-sm text-neutral-600 dark:text-neutral-300">{acessoBloqueado}</p><Link href="/" className="mt-5 inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold text-orange-700 underline dark:text-orange-300">Voltar ao início</Link></div></section></MainLayout>
+    return <MainLayout><section className="min-h-[60vh] px-2 py-4 sm:px-4"><div className="w-full rounded-lg border border-neutral-200 bg-white p-4 text-center dark:border-neutral-800 dark:bg-neutral-900"><h1 className="text-xl font-semibold text-ink dark:text-cream">Cadastro indisponível</h1><p role="alert" className="mt-3 text-sm text-neutral-600 dark:text-neutral-300">{acessoBloqueado}</p><Link href="/" className="mt-5 inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold text-orange-700 underline dark:text-orange-300">Voltar ao início</Link></div></section></MainLayout>
   }
 
   // Visitante anónimo: confirmação de email enviada
   if (!user && pendingEmail) {
     return (
       <MainLayout>
-        <div className="min-h-screen p-4 md:p-8 bg-white dark:bg-navy-dark">
-          <div className="max-w-md mx-auto space-y-4 bg-white rounded-lg p-6 dark:bg-neutral-800">
+        <div className="min-h-screen px-2 py-4 sm:px-4 sm:py-6 bg-white dark:bg-navy-dark">
+          <div className="w-full space-y-4 bg-white dark:bg-navy-dark">
             <h1 className="text-2xl font-semibold text-ink dark:text-cream text-center">Verifique o seu email</h1>
             <p className="text-neutral-600 dark:text-cream-text">
               Enviámos um link de confirmação para <strong>{pendingEmail}</strong>.
@@ -365,9 +365,9 @@ export default function CadastrarEmpresaPage() {
   if (!user) {
     return (
       <MainLayout>
-        <div className="min-h-screen p-4 md:p-8 bg-white dark:bg-navy-dark">
-          <div className="max-w-md mx-auto space-y-6">
-            <h1 className="text-2xl md:text-2xl font-semibold text-ink dark:text-cream text-center">
+        <div className="min-h-screen px-2 py-4 sm:px-4 sm:py-6 bg-white dark:bg-navy-dark">
+          <div className="w-full space-y-4">
+            <h1 className="text-xl font-semibold text-ink dark:text-cream text-center">
               Cadastro de Empresa
             </h1>
             <p className="text-neutral-600 dark:text-cream-text text-center">
@@ -437,8 +437,8 @@ export default function CadastrarEmpresaPage() {
   if (existingCompany) {
     return (
       <MainLayout>
-        <div className="min-h-screen p-4 md:p-8 bg-white dark:bg-navy-dark">
-          <div className="max-w-md mx-auto space-y-4 bg-white rounded-lg p-6 dark:bg-neutral-800">
+        <div className="min-h-screen px-2 py-4 sm:px-4 sm:py-6 bg-white dark:bg-navy-dark">
+          <div className="w-full space-y-4 bg-white dark:bg-navy-dark">
             <h1 className="text-2xl font-semibold text-ink dark:text-cream text-center">Empresa já registada</h1>
             <p className="text-neutral-600 dark:text-cream-text">
               A empresa <strong>{existingCompany.name}</strong> já está registada na sua conta.
@@ -461,8 +461,8 @@ export default function CadastrarEmpresaPage() {
   if (submitted) {
     return (
       <MainLayout>
-        <div className="min-h-screen p-4 md:p-8 bg-white dark:bg-navy-dark">
-          <div className="max-w-md mx-auto space-y-4 bg-white rounded-lg p-6 dark:bg-neutral-800">
+        <div className="min-h-screen px-2 py-4 sm:px-4 sm:py-6 bg-white dark:bg-navy-dark">
+          <div className="w-full space-y-4 bg-white dark:bg-navy-dark">
             <h1 className="text-2xl font-semibold text-ink dark:text-cream text-center">Registo enviado</h1>
             <p className="text-neutral-600 dark:text-cream-text">
               A sua empresa fica pendente até a equipa NegóMapa a aprovar. Só será publicada depois da aprovação.
@@ -480,9 +480,9 @@ export default function CadastrarEmpresaPage() {
 
   return (
     <MainLayout>
-      <div className="min-h-screen p-4 md:p-8 bg-white dark:bg-navy-dark">
-        <div className="max-w-2xl mx-auto space-y-6">
-          <h1 className="text-2xl md:text-2xl font-semibold text-ink dark:text-cream text-center">
+      <div className="min-h-screen px-2 py-4 sm:px-4 sm:py-6 bg-white dark:bg-navy-dark">
+        <div className="w-full space-y-4">
+          <h1 className="text-xl font-semibold text-ink dark:text-cream text-center">
             Cadastro de Empresa
           </h1>
 

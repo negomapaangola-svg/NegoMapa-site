@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { MainLayout } from '@/components/layout/MainLayout'
-import { Card } from '@/components/ui/Card'
 import { LocalizacaoPreferenciasForm } from '@/components/perfil/LocalizacaoPreferenciasForm'
 import { getUser, isAdmin } from '@/lib/auth'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
@@ -41,16 +40,16 @@ export default async function CadastrarClientePage() {
 
   return (
     <MainLayout>
-      <section className="bg-white py-12 dark:bg-navy-dark lg:py-16">
-        <div className="mx-auto max-w-3xl space-y-6 px-4 sm:px-6 lg:px-8">
+      <section className="bg-white py-4 dark:bg-navy-dark sm:py-6">
+        <div className="mx-auto w-full space-y-4 px-2 sm:px-4">
           <header>
-            <h1 className="text-2xl font-semibold text-ink dark:text-cream">Complete o seu perfil de cliente</h1>
-            <p className="mt-3 text-neutral-600 dark:text-cream-text">
+            <h1 className="text-xl font-semibold text-ink dark:text-cream">Complete o seu perfil de cliente</h1>
+            <p className="mt-2 text-neutral-600 dark:text-cream-text">
               A sua conta de cliente já está activa e não precisa de aprovação. Indique a sua província para encontrar serviços e vagas perto de si.
               As preferências de serviços são opcionais.
             </p>
           </header>
-          <Card variant="liquid" padding="lg">
+          <div className="w-full">
             <LocalizacaoPreferenciasForm
               provinciaInicial={perfil.localizacao_provincia ?? ''}
               municipioInicial={perfil.localizacao_municipio ?? ''}
@@ -62,7 +61,7 @@ export default async function CadastrarClientePage() {
               categorias={categorias ?? []}
               preferenciasIniciais={(preferencias ?? []).map((p) => p.categoria_id)}
             />
-          </Card>
+          </div>
         </div>
       </section>
     </MainLayout>

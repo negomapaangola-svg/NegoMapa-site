@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react'
 import { Button } from '@/components/ui/Button'
-import { Card } from '@/components/ui/Card'
 import type { FormErrors, StepDefinition } from './types'
 import { validateStep } from './validation'
 
@@ -179,7 +178,7 @@ function MultiStepFormInterno<T extends object>({
   const erroId = 'erro-etapa-atual'
 
   return (
-    <Card padding="lg" className="w-full max-w-2xl mx-auto">
+    <div className="w-full">
       {/* Barra de progresso no topo */}
       <div className="mb-6">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-sm font-semibold text-neutral-700 dark:text-neutral-300">
@@ -215,7 +214,7 @@ function MultiStepFormInterno<T extends object>({
           {step.description && (
             <p className="mt-2 text-base text-neutral-600 dark:text-neutral-400">{step.description}</p>
           )}
-          <p className="mt-2 text-sm text-neutral-500 dark:text-neutral-400">
+          <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
             Os campos marcados com <span className="text-red-600">*</span> são obrigatórios.
           </p>
         </header>
@@ -239,8 +238,8 @@ function MultiStepFormInterno<T extends object>({
           {step.render({ data, errors, setField, goTo })}
         </div>
 
-        {/* Barra de ações sempre visível no fundo do cartão */}
-        <div className="sticky bottom-0 z-10 -mx-8 -mb-8 mt-2 flex flex-col-reverse gap-3 border-t border-neutral-100 bg-white p-6 dark:border-neutral-700 dark:bg-neutral-900 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        {/* Barra de ações sempre visível no fundo do formulário */}
+        <div className="sticky bottom-0 z-10 -mx-2 mt-2 flex flex-col-reverse gap-2 border-t border-neutral-200 bg-white p-3 dark:border-neutral-700 dark:bg-neutral-900 sm:-mx-4 sm:flex-row sm:items-center sm:justify-between sm:p-4">
           <Button
             type="button"
             variant="secondary"
@@ -262,6 +261,6 @@ function MultiStepFormInterno<T extends object>({
           </Button>
         </div>
       </form>
-    </Card>
+    </div>
   )
 }

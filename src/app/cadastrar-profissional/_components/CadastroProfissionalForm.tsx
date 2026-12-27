@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { Card } from "@/components/ui/Card"
 import { MultiStepForm, limparRascunho } from "@/components/forms/multi-step/MultiStepForm"
 import { criarPerfilProfissional } from "@/lib/actions/profissional-painel"
 import {
@@ -20,7 +19,7 @@ export function CadastroProfissionalForm({ categorias }: { categorias: ReadonlyA
 
   if (enviado) {
     return (
-      <Card padding="lg" className="sucesso-enter w-full max-w-2xl mx-auto">
+      <div className="sucesso-enter w-full space-y-4">
         <h2 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-50">
           Cadastro enviado
         </h2>
@@ -56,9 +55,6 @@ export function CadastroProfissionalForm({ categorias }: { categorias: ReadonlyA
             </li>
           ))}
         </ol>
-        <p className="mt-4 text-sm text-neutral-600 dark:text-cream-text">
-         X
-        </p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           <Link
             href="/perfil"
@@ -73,13 +69,13 @@ export function CadastroProfissionalForm({ categorias }: { categorias: ReadonlyA
             Ver profissionais
           </Link>
         </div>
-      </Card>
+      </div>
     )
   }
 
   return (
     <>
-      <h1 className="mb-6 text-2xl font-semibold text-neutral-900 dark:text-neutral-50">
+      <h1 className="mb-4 text-xl font-semibold text-neutral-900 dark:text-neutral-50">
         Cadastro de Profissional
       </h1>
       {erro && <p role="alert" className="mb-4 rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-800 dark:border-red-800 dark:bg-red-950/30 dark:text-red-300">{erro}</p>}
