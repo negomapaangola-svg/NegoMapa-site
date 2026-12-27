@@ -14,6 +14,7 @@ import { criarEmpresaPendente, verificarPodeCriarEmpresa } from "@/lib/actions/c
 import { escolherTipoConta } from "@/lib/actions/perfil-pessoal"
 import { useToast } from "@/components/ui/ToastProvider"
 import { TurnstileWidget, TURNSTILE_ATIVO } from "@/components/auth/TurnstileWidget"
+import { mensagemErroSupabase } from "@/lib/erros-supabase"
 
 // Limites e tipos dos ficheiros (alinhados com src/lib/actions/upload.ts)
 const LOGOTIPO = {
@@ -157,7 +158,7 @@ export default function CadastrarEmpresaPage() {
     setAccountStatus("idle")
 
     if (error) {
-      setAccountError(error.message)
+      setAccountError(mensagemErroSupabase(error, 'Não foi possível criar a conta. Tente novamente.'))
       setCaptchaReset((valor) => valor + 1)
       return
     }
@@ -256,7 +257,7 @@ export default function CadastrarEmpresaPage() {
         if (upErr) {
           await limparUploadsOrfaos()
           logoPath = null
-          setSubmitError(`Não foi possível enviar o logótipo: ${upErr.message}. Os seus dados foram mantidos.`)
+          setSubmitError(`Não foi possível enviar o logótipo: ${mensagemErroSupabase(upErr, 'erro no envio do ficheiro')}. Os seus dados foram mantidos.`)
           return
         }
       }
@@ -272,7 +273,7 @@ export default function CadastrarEmpresaPage() {
           await limparUploadsOrfaos()
           logoPath = null
           docPath = null
-          setSubmitError(`Não foi possível enviar o comprovativo: ${upErr.message}. Os seus dados foram mantidos.`)
+          setSubmitError(`Não foi possível enviar o comprovativo: ${mensagemErroSupabase(upErr, 'erro no envio do ficheiro')}. Os seus dados foram mantidos.`)
           return
         }
       }
