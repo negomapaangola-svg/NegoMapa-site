@@ -117,11 +117,24 @@ async function removerFicheirosStorage(objetos: ObjectoStorage[]) {
 }
 
 export async function eliminarContaPropria(formData: FormData) {
-  await requireUser()
+  const user = await requireUser()
   const confirmacao = String(formData.get('confirmacao') ?? '')
   if (confirmacao !== 'ELIMINAR') redirect(`${PAGINA_ELIMINAR}?erro=confirmacao`)
 
+  // Reautenticação: a palavra-passe actual tem de estar correcta antes de eliminar a conta.
+  // O token do captcha (quando activo) é de uso único e vem do formulário.
+  const palavraPasse = String(formData.get('palavra_passe') ?? '')
+  const captchaToken = String(formData.get('captchaToken') ?? '') || undefined
+  if (!palavraPasse || !user.email) redirect(`${PAGINA_ELIMINAR}?erro=palavra-passe`)
+
   const supabase = await createSupabaseServerClient()
+  const { error: erroReautenticacao } = await supabase.auth.signInWithPassword({
+    email: user.email,
+    password: palavraPasse,
+    options: { captchaToken },
+  })
+  if (erroReautenticacao) redirect(`${PAGINA_ELIMINAR}?erro=palavra-passe`)
+
   // Uma única chamada RPC: valida o estado, obtém o manifesto de Storage e elimina os dados numa transacção.
   // Se a RPC falhar, nada é alterado e a conta continua activa.
   const { data, error } = await supabase.rpc('eliminar_conta_propria_completa', { p_confirmation: confirmacao })

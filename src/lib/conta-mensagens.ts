@@ -5,6 +5,7 @@ const MENSAGENS_ERRO_CONTA: Record<string, string> = {
   estado: 'Não foi possível concluir a operação neste estado da conta. Tente novamente ou contacte o suporte.',
   eliminar: 'Não foi possível eliminar a conta agora. Nenhum dado foi removido; tente novamente mais tarde.',
   motivo: 'O motivo deve ter pelo menos 10 caracteres.',
+  'palavra-passe': 'A palavra-passe actual não está correcta, ou a verificação de segurança expirou. Nenhum dado foi removido.',
 }
 
 export function mensagemErroConta(codigo: string | string[] | undefined): string | null {
