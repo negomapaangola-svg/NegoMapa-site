@@ -194,7 +194,7 @@ export default async function AdminDenunciasPage({
                                 href={`/${denuncia.alvoInfo.tipo.toLowerCase() === 'empresa' ? 'empresa' : denuncia.alvoInfo.tipo.toLowerCase()}/${denuncia.alvoInfo.slug}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-orange-500 dark:text-orange-400 hover:underline"
+                                className="text-orange-700 dark:text-orange-400 hover:underline"
                               >
                                 Ver pública
                               </a>

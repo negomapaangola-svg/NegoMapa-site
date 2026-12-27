@@ -7,13 +7,13 @@ interface PaginationProps {
 }
 
 const botao =
-  'inline-flex items-center justify-center gap-1.5 rounded-lg border-2 border-orange-500 px-3 py-1.5 text-sm font-semibold text-orange-500 hover:bg-neutral-50 dark:border-orange-400 dark:text-orange-400 dark:hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500';
+  'inline-flex items-center justify-center gap-1.5 rounded-lg border-2 border-orange-500 px-3 py-1.5 text-sm font-semibold text-orange-700 hover:bg-neutral-50 dark:border-orange-400 dark:text-orange-400 dark:hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500';
 
 const botaoAtivo =
   'inline-flex items-center justify-center rounded-lg border-2 border-orange-500 bg-orange-500 px-3 py-1.5 text-sm font-semibold text-ink';
 
 const botaoDesativado =
-  'inline-flex items-center justify-center gap-1.5 rounded-lg border-2 border-card-border px-3 py-1.5 text-sm font-semibold text-neutral-400 opacity-60';
+  'inline-flex items-center justify-center gap-1.5 rounded-lg border-2 border-card-border px-3 py-1.5 text-sm font-semibold text-neutral-600 opacity-60';
 
 /** Paginação por links GET. Preserva os filtros atuais (q, categoria, provincia, municipio). */
 export function Pagination({ currentPage, totalPages, searchParams }: PaginationProps) {

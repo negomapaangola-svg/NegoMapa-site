@@ -120,7 +120,7 @@ export function ServiceCard({ service }: { service: Service }) {
 
         {service.preco !== null && service.preco !== undefined && (
           <div className="flex items-center gap-2">
-            <span className="text-xl font-semibold text-orange-500 dark:text-orange-400">
+            <span className="text-xl font-semibold text-orange-700 dark:text-orange-400">
               {formatCurrency(service.preco)}
             </span>
             {service.preco_tipo && (

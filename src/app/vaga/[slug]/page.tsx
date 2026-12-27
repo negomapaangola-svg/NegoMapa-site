@@ -282,7 +282,7 @@ export default async function VagaDetailPage({
               {vaga.salario && vaga.salario !== "A combinar" && (
                 <div className="flex items-center gap-2 px-4 py-3 bg-accent-50 dark:bg-accent-900/20 rounded-lg border border-accent-100 dark:border-accent-900/30">
                   <svg
-                    className="h-5 w-5 text-orange-500 dark:text-orange-400 flex-shrink-0"
+                    className="h-5 w-5 text-orange-700 dark:text-orange-400 flex-shrink-0"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -344,7 +344,7 @@ export default async function VagaDetailPage({
                       {avaliacoes.map((avaliacao) => (
                         <Card key={avaliacao.id} variant="outlined" padding="md" className="border-card-border">
                           <div className="flex items-start gap-3">
-                            <div className="w-10 h-10 rounded-full bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-lg font-semibold text-orange-500 dark:text-orange-400 flex-shrink-0">
+                            <div className="w-10 h-10 rounded-full bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-lg font-semibold text-orange-700 dark:text-orange-400 flex-shrink-0">
                               {avaliacao.user?.email?.charAt(0).toUpperCase() || 'U'}
                             </div>
                             <div className="flex-1 min-w-0">

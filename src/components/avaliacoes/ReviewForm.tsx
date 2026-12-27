@@ -149,7 +149,7 @@ export function ReviewForm({ alvo, userId, className }: ReviewFormProps) {
             disabled={!isInteractive}
             className={cn(
               'p-1 text-2xl transition-colors duration-100',
-              star <= (hoveredStar || nota) ? 'text-orange-400' : 'text-neutral-300 dark:text-neutral-600',
+              star <= (hoveredStar || nota) ? 'text-orange-700' : 'text-neutral-300 dark:text-neutral-600',
               isInteractive && 'hover:scale-110 active:scale-95 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-neutral-900 rounded'
             )}
             aria-label={`${star} estrela${star > 1 ? 's' : ''}`}

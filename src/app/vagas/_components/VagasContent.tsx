@@ -17,7 +17,7 @@ interface VagasContentProps {
 }
 
 const botaoPaginacao =
-  "inline-flex items-center justify-center rounded-lg border-2 border-orange-500 px-3 py-1.5 text-sm font-semibold text-orange-500 hover:bg-neutral-50 dark:border-orange-400 dark:text-orange-400 dark:hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
+  "inline-flex items-center justify-center rounded-lg border-2 border-orange-500 px-3 py-1.5 text-sm font-semibold text-orange-700 hover:bg-neutral-50 dark:border-orange-400 dark:text-orange-400 dark:hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
 
 function hrefComPagina(parametros: Record<string, string>, pagina: number): string {
   const params = new URLSearchParams()
@@ -112,7 +112,7 @@ export function VagasContent({
             </p>
             <Link
               href="/vagas"
-              className="mt-4 inline-block text-sm font-medium text-orange-500 dark:text-orange-400 hover:underline"
+              className="mt-4 inline-block text-sm font-medium text-orange-700 dark:text-orange-400 hover:underline"
             >
               Limpar filtros
             </Link>

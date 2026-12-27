@@ -36,7 +36,7 @@ export default async function ProfissionalPedidosPage() {
               {!perfil ? (
                 <div className="space-y-3">
                   <p className="text-neutral-700 dark:text-cream-text">Ainda não tem um perfil de profissional.</p>
-                  <Link href="/cadastrar-profissional" className="text-orange-500 dark:text-orange-400 underline">
+                  <Link href="/cadastrar-profissional" className="text-orange-700 dark:text-orange-400 underline">
                     Fazer o cadastro de profissional
                   </Link>
                 </div>

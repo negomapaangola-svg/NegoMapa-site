@@ -351,7 +351,7 @@ export default function CadastrarEmpresaPage() {
               <li>Será levado de volta a este cadastro, já com a sessão iniciada.</li>
               <li>
                 Se já confirmou e a sessão não abrir, entre em{" "}
-                <a href="/login" className="text-orange-500 dark:text-orange-400 hover:underline">Entrar</a>.
+                <a href="/login" className="text-orange-700 dark:text-orange-400 hover:underline">Entrar</a>.
               </li>
             </ol>
             <p className="text-sm text-neutral-500 dark:text-cream-text/70">Não recebeu o email? Verifique a pasta de spam.</p>
@@ -425,7 +425,7 @@ export default function CadastrarEmpresaPage() {
 
             <p className="text-center text-sm text-neutral-600 dark:text-cream-text">
               Já tem conta?{" "}
-              <a href="/login" className="font-medium text-orange-500 dark:text-orange-400 hover:underline">Entrar</a>
+              <a href="/login" className="font-medium text-orange-700 dark:text-orange-400 hover:underline">Entrar</a>
             </p>
           </div>
         </div>
@@ -446,7 +446,7 @@ export default function CadastrarEmpresaPage() {
             {existingCompany.is_approved ? (
               <p className="text-neutral-600 dark:text-cream-text">
                 Está aprovada.{" "}
-                <a href={`/empresa/${existingCompany.slug}`} className="text-orange-500 dark:text-orange-400 hover:underline">Ver página da empresa</a>
+                <a href={`/empresa/${existingCompany.slug}`} className="text-orange-700 dark:text-orange-400 hover:underline">Ver página da empresa</a>
               </p>
             ) : (
               <p className="text-neutral-600 dark:text-cream-text">Aguarda aprovação pela equipa NegóMapa.</p>
@@ -468,7 +468,7 @@ export default function CadastrarEmpresaPage() {
               A sua empresa fica pendente até a equipa NegóMapa a aprovar. Só será publicada depois da aprovação.
             </p>
             <p className="text-center">
-              <Link href="/" className="font-medium text-orange-500 dark:text-orange-400 hover:underline">Voltar ao início</Link>
+              <Link href="/" className="font-medium text-orange-700 dark:text-orange-400 hover:underline">Voltar ao início</Link>
             </p>
           </div>
         </div>

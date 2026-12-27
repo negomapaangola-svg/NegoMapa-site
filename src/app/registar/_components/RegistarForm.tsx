@@ -251,7 +251,7 @@ export function RegistarForm({ destino, tipoInicial }: Props) {
 
       <p className="mt-6 text-center text-sm text-neutral-600 dark:text-cream-text">
         Já tem conta?{" "}
-        <Link href={loginHref} className="font-medium text-orange-500 dark:text-orange-400 hover:underline">
+        <Link href={loginHref} className="font-medium text-orange-700 dark:text-orange-400 hover:underline">
           Entrar
         </Link>
       </p>

@@ -221,7 +221,7 @@ function LoginForm() {
       <div className="mt-3 text-center">
         <Link
           href="/recuperar-senha"
-          className="text-sm font-medium text-orange-500 dark:text-orange-400 hover:underline"
+          className="text-sm font-medium text-orange-700 dark:text-orange-400 hover:underline"
         >
           Esqueceu a senha?
         </Link>
@@ -251,7 +251,7 @@ function LoginForm() {
       <div className="mt-6 text-center space-y-3">
         <p className="text-sm text-neutral-600 dark:text-cream-text">
           Ainda não tem conta?{" "}
-          <Link href={criarContaHref} className="font-medium text-orange-500 dark:text-orange-400 hover:underline">
+          <Link href={criarContaHref} className="font-medium text-orange-700 dark:text-orange-400 hover:underline">
             Criar conta
           </Link>
         </p>

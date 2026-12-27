@@ -11,7 +11,7 @@ const botao =
 const botaoActivo =
   'inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-orange-500 bg-orange-500 px-3 py-2 text-sm font-semibold text-ink';
 const botaoDesactivado =
-  'inline-flex min-h-[44px] items-center justify-center rounded-lg border border-card-border px-3 py-2 text-sm font-semibold text-neutral-400 opacity-60';
+  'inline-flex min-h-[44px] items-center justify-center rounded-lg border border-card-border px-3 py-2 text-sm font-semibold text-neutral-600 opacity-60';
 
 export function PaginacaoDescobrir({ params, totalPaginas }: PaginacaoDescobrirProps) {
   if (totalPaginas <= 1) return null;
