@@ -20,7 +20,7 @@ export const ITENS_NAVEGACAO: ItemNavegacao[] = [
  {id:'registar',rotulo:'Registar',rota:'/registar',regras:['visitante'],locais:['menu_mobile']},
  {id:'minha-conta',rotulo:'Conta',rota:'/conta',regras:['utilizador'],locais:['cabecalho','menu_mobile']},
  {id:'perfil',rotulo:'Perfil',rota:'/conta/perfil',regras:['utilizador'],locais:['menu_mobile']},
- {id:'configuracoes',rotulo:'Configurações',rota:'/configuracoes',regras:['utilizador'],locais:['menu_mobile']},
+ {id:'configuracoes',rotulo:'Configurações',rota:'/conta/configuracoes',regras:['utilizador'],locais:['menu_mobile']},
  {id:'candidaturas',rotulo:'Candidaturas',rota:'/candidaturas',regras:['cliente'],locais:['menu_mobile']},
  {id:'mensagens',rotulo:'Mensagens',rota:'/mensagens',regras:['utilizador'],locais:['menu_mobile']},
  {id:'pedidos',rotulo:'Pedidos',rota:'/pedidos',regras:['cliente'],locais:['menu_mobile']},

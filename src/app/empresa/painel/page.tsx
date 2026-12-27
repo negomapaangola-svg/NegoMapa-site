@@ -107,7 +107,7 @@ export default async function EmpresaPainelPage({ searchParams }: { searchParams
             <div><dt className="text-xs text-neutral-700 dark:text-neutral-300">Localização</dt><dd className="font-medium text-ink dark:text-neutral-100">{[company.province, company.city].filter(Boolean).join(' · ') || 'Não indicada'}</dd></div>
             <div><dt className="text-xs text-neutral-700 dark:text-neutral-300">Empresas na conta</dt><dd className="font-medium text-ink dark:text-neutral-100">{empresas.length}</dd></div>
           </dl>
-          <Link href="/configuracoes" className={BOTAO_ENTRAR}>Abrir configurações</Link>
+          <Link href="/conta/configuracoes" className={BOTAO_ENTRAR}>Abrir configurações</Link>
           <div className="border-t border-neutral-200 pt-4 dark:border-neutral-800"><EliminarEmpresaButton empresaId={company.id} /></div>
         </FolhaInferior>
 
