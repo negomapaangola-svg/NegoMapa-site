@@ -43,11 +43,11 @@ export default async function CandidaturasPage() {
 
   return (
     <MainLayout>
-      <section className="py-12 lg:py-16 bg-cream dark:bg-navy-dark">
+      <section className="py-12 lg:py-16 bg-white dark:bg-navy-dark">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
           <Card variant="liquid" padding="lg">
             <CardHeader className="space-y-2">
-              <CardTitle as="h1" className="text-3xl md:text-4xl">As Minhas Candidaturas</CardTitle>
+              <CardTitle as="h1" className="text-2xl md:text-3xl">As Minhas Candidaturas</CardTitle>
               <p className="text-neutral-600 dark:text-cream-text/80">
                 Acompanhe o estado das candidaturas que enviou.
               </p>
@@ -67,7 +67,7 @@ export default async function CandidaturasPage() {
               {resultado.success && resultado.data.map((candidatura) => (
                 <div
                   key={candidatura.id}
-                  className="p-4 rounded-[4px] border border-card-border bg-white/50 dark:bg-neutral-800/50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+                  className="p-4 rounded-lg border border-card-border bg-white/50 dark:bg-neutral-800/50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
                 >
                   <div>
                     <p className="font-medium text-ink dark:text-cream">

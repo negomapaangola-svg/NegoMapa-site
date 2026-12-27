@@ -86,9 +86,9 @@ export function ReportForm({ alvo, userId, className, triggerLabel = 'Denunciar'
 
   if (denunciaPendente) {
     return (
-      <Card variant="outlined" padding="md" className={cn('border-orange-200 dark:border-orange-800 bg-orange-50 dark:bg-orange-900/20', className)}>
+      <Card variant="outlined" padding="md" className={cn('border-orange-200 dark:border-orange-800 bg-neutral-50 dark:bg-neutral-800', className)}>
         <div className="flex items-start gap-3">
-          <svg className="h-5 w-5 text-orange-500 dark:text-orange-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <svg className="h-5 w-5 text-orange-700 dark:text-orange-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
           </svg>
           <div className="flex-1">
@@ -145,7 +145,7 @@ export function ReportForm({ alvo, userId, className, triggerLabel = 'Denunciar'
                   id="motivo"
                   value={motivo}
                   onChange={(e) => setMotivo(e.target.value as typeof motivo)}
-                  className="w-full px-3 py-2 text-sm border border-neutral-300 dark:border-neutral-600 rounded-[4px] bg-white dark:bg-neutral-800 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                  className="w-full px-3 py-2 text-sm border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-800 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
                   disabled={estado === 'enviando'}
                 >
                   {MOTIVOS.map(m => (
@@ -165,7 +165,7 @@ export function ReportForm({ alvo, userId, className, triggerLabel = 'Denunciar'
                   maxLength={1000}
                   rows={4}
                   className={cn(
-                    'w-full px-3 py-2 text-sm border rounded-[4px] bg-white dark:bg-neutral-900',
+                    'w-full px-3 py-2 text-sm border rounded-lg bg-white dark:bg-neutral-900',
                     'border-neutral-300 dark:border-neutral-600',
                     'focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent',
                     'placeholder:text-neutral-400 dark:placeholder:text-neutral-500',
@@ -180,13 +180,13 @@ export function ReportForm({ alvo, userId, className, triggerLabel = 'Denunciar'
               </div>
 
               {erro && (
-                <div className="p-3 text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-[4px]">
+                <div className="p-3 text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
                   {erro}
                 </div>
               )}
 
               {estado === 'sucesso' && (
-                <div className="p-3 text-sm text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-[4px]">
+                <div className="p-3 text-sm text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
                   Denúncia enviada com sucesso! A equipa de moderação irá analisar.
                 </div>
               )}

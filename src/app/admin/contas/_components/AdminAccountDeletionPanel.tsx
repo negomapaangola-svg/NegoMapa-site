@@ -104,7 +104,7 @@ export function AdminAccountDeletionPanel({ accounts, audit }: Props) {
 
   return (
     <div className="min-w-0 space-y-8">
-      <section className="rounded-xl border border-red-300 bg-red-50 p-4 dark:border-red-900/70 dark:bg-red-950/30 sm:p-5" aria-labelledby="deletion-warning-title">
+      <section className="rounded-lg border border-red-300 bg-red-50 p-4 dark:border-red-900/70 dark:bg-red-950/30 sm:p-5" aria-labelledby="deletion-warning-title">
         <h2 id="deletion-warning-title" className="font-semibold text-red-900 dark:text-red-200">Acção administrativa sensível</h2>
         <p className="mt-2 text-sm leading-6 text-red-800 dark:text-red-200/90">
           A acção suspende a conta e bloqueia novas autenticações. Não elimina fisicamente o utilizador nem os seus registos relacionados. Só um administrador pode reverter a suspensão. Cada operação exige motivo, confirmação explícita e registo de auditoria.
@@ -121,7 +121,7 @@ export function AdminAccountDeletionPanel({ accounts, audit }: Props) {
       ) : null}
 
       {selected ? (
-        <section aria-labelledby="confirm-delete-title" className="space-y-4 rounded-xl border-2 border-red-300 bg-white p-4 shadow-sm dark:border-red-900 dark:bg-slate-900 sm:p-6">
+        <section aria-labelledby="confirm-delete-title" className="space-y-4 rounded-lg border-2 border-red-300 bg-white p-4 dark:border-red-900 dark:bg-slate-900 sm:p-6">
           <div>
             <h2 id="confirm-delete-title" className="text-lg font-bold text-slate-950 dark:text-white">Confirmar suspensão da conta</h2>
             <p className="mt-2 text-sm text-slate-700 dark:text-slate-300">
@@ -136,7 +136,7 @@ export function AdminAccountDeletionPanel({ accounts, audit }: Props) {
             <label htmlFor="account-deletion-reason" className="block text-sm font-semibold text-slate-800 dark:text-slate-200">Motivo obrigatório</label>
             <textarea autoFocus id="account-deletion-reason" value={reason} onChange={(event) => setReason(event.target.value)}
               minLength={10} maxLength={1000} rows={4} required
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-950 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:border-slate-600 dark:bg-slate-950 dark:text-white"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:border-slate-600 dark:bg-slate-950 dark:text-white"
               placeholder="Registe o motivo administrativo (mínimo 10 caracteres)." />
             <p className="text-xs text-slate-500 dark:text-slate-400">{reason.trim().length}/1000 caracteres · mínimo 10</p>
           </div>
@@ -146,7 +146,7 @@ export function AdminAccountDeletionPanel({ accounts, audit }: Props) {
               Para confirmar, escreva <span className="font-mono">SUSPENDER</span>
             </label>
             <input id="account-deletion-confirmation" value={confirmation} onChange={(event) => setConfirmation(event.target.value)}
-              autoComplete="off" className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-950 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:border-slate-600 dark:bg-slate-950 dark:text-white" />
+              autoComplete="off" className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:border-slate-600 dark:bg-slate-950 dark:text-white" />
           </div>
 
           <div className="flex flex-col gap-2 sm:flex-row">
@@ -164,16 +164,16 @@ export function AdminAccountDeletionPanel({ accounts, audit }: Props) {
 
       <section className="space-y-3" aria-labelledby="accounts-list-title">
         <div>
-          <h2 id="accounts-list-title" className="text-lg font-bold text-slate-950 dark:text-white">Contas registadas</h2>
+          <h2 id="accounts-list-title" className="text-lg font-semibold text-slate-950 dark:text-white">Contas registadas</h2>
           <p className="text-sm text-slate-600 dark:text-slate-400">As dependências são contagens dos registos relacionados; nenhum deles é removido.</p>
         </div>
 
         {accounts.length === 0 ? (
-          <div className="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">Não existem contas elegíveis para apresentar.</div>
+          <div className="rounded-lg border border-slate-200 bg-white p-5 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">Não existem contas elegíveis para apresentar.</div>
         ) : (
           <ul className="space-y-3">
             {accounts.map((account) => (
-              <li key={account.account_id} className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900 sm:p-5">
+              <li key={account.account_id} className="min-w-0 rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900 sm:p-5">
                 <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0 space-y-1">
                     <h3 className="break-words font-semibold text-slate-950 dark:text-white">{account.display_name}</h3>
@@ -213,15 +213,15 @@ export function AdminAccountDeletionPanel({ accounts, audit }: Props) {
 
       <section className="space-y-3" aria-labelledby="deletion-audit-title">
         <div>
-          <h2 id="deletion-audit-title" className="text-lg font-bold text-slate-950 dark:text-white">Registo de auditoria</h2>
+          <h2 id="deletion-audit-title" className="text-lg font-semibold text-slate-950 dark:text-white">Registo de auditoria</h2>
           <p className="text-sm text-slate-600 dark:text-slate-400">Últimas 50 operações, incluindo o motivo, administrador, estado anterior e resultado do bloqueio de autenticação.</p>
         </div>
         {audit.length === 0 ? (
-          <div className="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">Ainda não existem operações de desactivação registadas.</div>
+          <div className="rounded-lg border border-slate-200 bg-white p-5 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">Ainda não existem operações de desactivação registadas.</div>
         ) : (
           <ol className="space-y-3">
             {audit.map((entry) => (
-              <li key={entry.id} className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
+              <li key={entry.id} className="min-w-0 rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-sm font-semibold text-slate-900 dark:text-white">{TYPE_LABELS[entry.account_type]} · {formatDate(entry.occurred_at)}</p>
                   <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-200">

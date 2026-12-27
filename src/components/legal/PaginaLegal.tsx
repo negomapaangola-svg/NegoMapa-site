@@ -12,11 +12,11 @@ interface PaginaLegalProps {
 export function PaginaLegal({ titulo, descricao, atualizadoEm, children }: PaginaLegalProps) {
   return (
     <MainLayout>
-      <section className="py-12 lg:py-16 bg-cream dark:bg-navy-dark">
+      <section className="py-12 lg:py-16 bg-white dark:bg-navy-dark">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
           <Card variant="liquid" padding="lg">
             <CardHeader className="space-y-3">
-              <CardTitle as="h1" className="text-3xl md:text-4xl">
+              <CardTitle as="h1" className="text-2xl md:text-3xl">
                 {titulo}
               </CardTitle>
               <p className="text-neutral-600 dark:text-cream-text/80">{descricao}</p>
@@ -35,7 +35,7 @@ export function PaginaLegal({ titulo, descricao, atualizadoEm, children }: Pagin
 export function Seccao({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <section className="space-y-3">
-      <h2 className="text-xl font-bold text-ink dark:text-cream">{titulo}</h2>
+      <h2 className="text-xl font-semibold text-ink dark:text-cream">{titulo}</h2>
       {children}
     </section>
   );

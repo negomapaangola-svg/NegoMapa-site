@@ -16,7 +16,7 @@ export function SeparadoresTipo({ params }: { params: ParamsDescobrir }) {
             key={separador.tipo}
             href={hrefDescobrir(params, { tipo: separador.tipo, pagina: 1 })}
             aria-current={activo ? 'page' : undefined}
-            className={`inline-flex min-h-[44px] items-center border-b-2 px-4 ${activo ? 'border-orange-500 font-bold text-ink dark:text-cream' : 'border-transparent font-medium text-neutral-600 hover:text-orange-600 dark:text-cream-text/80 dark:hover:text-orange-300'}`}
+            className={`inline-flex min-h-[44px] items-center border-b-2 px-4 ${activo ? 'border-orange-500 font-semibold text-ink dark:text-cream' : 'border-transparent font-medium text-neutral-600 hover:text-orange-600 dark:text-cream-text/80 dark:hover:text-orange-300'}`}
           >
             {separador.rotulo}
           </Link>

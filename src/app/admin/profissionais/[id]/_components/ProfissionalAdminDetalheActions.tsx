@@ -60,8 +60,8 @@ export function ProfissionalAdminDetalheActions({ profissionalId, nome, estado }
           role={feedback.tipo === 'erro' ? 'alert' : 'status'}
           aria-live={feedback.tipo === 'erro' ? 'assertive' : 'polite'}
           className={feedback.tipo === 'erro'
-            ? 'break-words rounded-[4px] border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300'
-            : 'break-words rounded-[4px] border border-green-300 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800 dark:bg-green-900/20 dark:text-green-300'}
+            ? 'break-words rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300'
+            : 'break-words rounded-lg border border-green-300 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800 dark:bg-green-900/20 dark:text-green-300'}
         >
           {feedback.texto}
         </p>
@@ -81,7 +81,7 @@ export function ProfissionalAdminDetalheActions({ profissionalId, nome, estado }
       </div>
 
       {confirmacao && (
-        <div className="space-y-3 rounded-[4px] border border-card-border bg-white/70 p-4 dark:bg-neutral-800/70">
+        <div className="space-y-3 rounded-lg border border-card-border bg-white/70 p-4 dark:bg-neutral-800/70">
           <h2 className="font-semibold text-ink dark:text-cream">
             {confirmacao === 'aprovado' ? `Confirmar aprovação de ${nome}?` : `Confirmar rejeição de ${nome}?`}
           </h2>
@@ -95,7 +95,7 @@ export function ProfissionalAdminDetalheActions({ profissionalId, nome, estado }
                 value={motivo}
                 onChange={(event) => setMotivo(event.target.value)}
                 rows={3}
-                className="w-full min-w-0 rounded-[4px] border border-card-border bg-white px-3 py-2 text-sm text-ink placeholder:text-neutral-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:bg-neutral-900 dark:text-cream"
+                className="w-full min-w-0 rounded-lg border border-card-border bg-white px-3 py-2 text-sm text-ink placeholder:text-neutral-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:bg-neutral-900 dark:text-cream"
                 placeholder="Descreva o motivo (mínimo 10 caracteres)"
               />
             </div>

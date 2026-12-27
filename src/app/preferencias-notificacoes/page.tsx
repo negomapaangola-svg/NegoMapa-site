@@ -34,11 +34,11 @@ export default async function PreferenciasNotificacoesPage({ searchParams }: Pag
 
   return (
     <MainLayout>
-      <section className="py-12 lg:py-16 bg-cream dark:bg-navy-dark">
+      <section className="py-12 lg:py-16 bg-white dark:bg-navy-dark">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
           <Card variant="liquid" padding="lg">
             <CardHeader className="space-y-2">
-              <CardTitle as="h1" className="text-3xl md:text-4xl">
+              <CardTitle as="h1" className="text-2xl md:text-3xl">
                 Preferências de notificação
               </CardTitle>
               <p className="text-neutral-600 dark:text-cream-text/80">
@@ -48,7 +48,7 @@ export default async function PreferenciasNotificacoesPage({ searchParams }: Pag
 
             <CardContent className="mt-6">
               {salvo === '1' && (
-                <p role="status" className="mb-4 rounded-[4px] border border-green-300 bg-green-50 px-4 py-3 text-green-800 dark:border-green-800 dark:bg-green-900/20 dark:text-green-300">
+                <p role="status" className="mb-4 rounded-lg border border-green-300 bg-green-50 px-4 py-3 text-green-800 dark:border-green-800 dark:bg-green-900/20 dark:text-green-300">
                   Preferências guardadas com sucesso.
                 </p>
               )}
@@ -60,7 +60,7 @@ export default async function PreferenciasNotificacoesPage({ searchParams }: Pag
               )}
 
               <form action={guardarPreferenciasNotificacao} className="space-y-5">
-                <label className="flex items-start gap-3 rounded-[4px] border border-card-border p-4">
+                <label className="flex items-start gap-3 rounded-lg border border-card-border p-4">
                   <input
                     type="checkbox"
                     name="plataforma"
@@ -75,7 +75,7 @@ export default async function PreferenciasNotificacoesPage({ searchParams }: Pag
                   </span>
                 </label>
 
-                <label className="flex items-start gap-3 rounded-[4px] border border-card-border p-4">
+                <label className="flex items-start gap-3 rounded-lg border border-card-border p-4">
                   <input
                     type="checkbox"
                     name="email"
@@ -90,7 +90,7 @@ export default async function PreferenciasNotificacoesPage({ searchParams }: Pag
                   </span>
                 </label>
 
-                <label className="flex items-start gap-3 rounded-[4px] border border-card-border p-4">
+                <label className="flex items-start gap-3 rounded-lg border border-card-border p-4">
                   <input
                     type="checkbox"
                     name="whatsapp"
@@ -107,7 +107,7 @@ export default async function PreferenciasNotificacoesPage({ searchParams }: Pag
 
                 <button
                   type="submit"
-                  className="inline-flex items-center justify-center rounded-[4px] bg-orange-500 px-[26px] py-[12px] text-[14px] font-bold text-ink transition-colors hover:bg-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
+                  className="inline-flex items-center justify-center rounded-lg bg-orange-500 px-[26px] py-[12px] text-[14px] font-semibold text-ink transition-colors hover:bg-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
                 >
                   Guardar preferências
                 </button>

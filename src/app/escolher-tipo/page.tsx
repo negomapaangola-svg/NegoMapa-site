@@ -69,8 +69,8 @@ export default async function EscolherTipoPage({ searchParams }: { searchParams:
       <section className="min-h-[70vh] bg-cream px-4 py-12 dark:bg-navy-dark sm:py-16">
         <div className="mx-auto max-w-5xl">
           <header className="mx-auto mb-9 max-w-2xl text-center">
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-orange-600 dark:text-orange-300">Tipos de conta</p>
-            <h1 className="mt-3 text-3xl font-bold text-ink dark:text-cream sm:text-4xl">
+            <p className="text-sm font-semibold text-orange-600 dark:text-orange-300">Tipos de conta</p>
+            <h1 className="mt-3 text-2xl font-semibold text-ink dark:text-cream sm:text-3xl">
               {eCliente ? 'A sua conta é de cliente' : 'Escolha o tipo de conta'}
             </h1>
             <p className="mt-3 text-neutral-600 dark:text-cream-text">

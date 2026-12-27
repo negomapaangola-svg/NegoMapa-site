@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 function Campo({ titulo, valor }: { titulo: string; valor: string | null | undefined }) {
   return (
     <div className="min-w-0 space-y-1">
-      <dt className="text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-cream-text/70">{titulo}</dt>
+      <dt className="text-xs font-semibold text-neutral-500 dark:text-cream-text/70">{titulo}</dt>
       <dd className="break-words text-sm text-ink dark:text-cream">{valor?.trim() || '—'}</dd>
     </div>
   )
@@ -36,25 +36,25 @@ export default async function ProfissionalAdminDetalhePage({
 
   return (
     <MainLayout>
-      <div className="min-h-screen min-w-0 bg-cream px-4 py-8 dark:bg-navy-dark sm:px-6">
+      <div className="min-h-screen min-w-0 bg-white px-4 py-8 dark:bg-navy-dark sm:px-6">
         <main className="mx-auto max-w-4xl min-w-0 space-y-6">
           <Link
             href="/admin/profissionais"
-            className="inline-flex min-h-10 items-center rounded-[4px] text-sm font-medium text-navy underline-offset-4 hover:text-orange-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:text-cream"
+            className="inline-flex min-h-10 items-center rounded-lg text-sm font-medium text-navy underline-offset-4 hover:text-orange-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:text-cream"
           >
             ← Voltar à gestão de profissionais
           </Link>
 
           {!result.success ? (
             <Card variant="default" padding="lg" className="border-card-border">
-              <h1 className="text-xl font-bold text-ink dark:text-cream">Não foi possível abrir o detalhe</h1>
+              <h1 className="text-xl font-semibold text-ink dark:text-cream">Não foi possível abrir o detalhe</h1>
               <p role="alert" className="mt-3 break-words text-sm text-neutral-700 dark:text-cream-text/90">{result.error}</p>
             </Card>
           ) : (
             <>
               <header className="space-y-2">
                 <p className="text-sm font-medium text-orange-600 dark:text-orange-400">Gestão de profissionais</p>
-                <h1 className="break-words text-2xl font-bold text-ink dark:text-cream md:text-3xl">{result.data.nome}</h1>
+                <h1 className="break-words text-2xl font-semibold text-ink dark:text-cream md:text-2xl">{result.data.nome}</h1>
               </header>
 
               <Card variant="default" padding="lg" className="min-w-0 border-card-border">
@@ -65,11 +65,11 @@ export default async function ProfissionalAdminDetalhePage({
                   <Campo titulo="Município" valor={result.data.municipio} />
                   <Campo titulo="WhatsApp" valor={result.data.whatsapp} />
                   <div className="min-w-0 space-y-1">
-                    <dt className="text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-cream-text/70">Estado</dt>
+                    <dt className="text-xs font-semibold text-neutral-500 dark:text-cream-text/70">Estado</dt>
                     <dd className="break-words text-sm font-semibold text-ink dark:text-cream">{result.data.estado}</dd>
                   </div>
                   <div className="min-w-0 space-y-1 sm:col-span-2">
-                    <dt className="text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-cream-text/70">Descrição</dt>
+                    <dt className="text-xs font-semibold text-neutral-500 dark:text-cream-text/70">Descrição</dt>
                     <dd className="whitespace-pre-wrap break-words text-sm text-ink dark:text-cream">{result.data.descricao?.trim() || '—'}</dd>
                   </div>
                   {result.data.avaliado_em && (
@@ -80,7 +80,7 @@ export default async function ProfissionalAdminDetalhePage({
                   )}
                   {result.data.motivo_rejeicao && (
                     <div className="min-w-0 space-y-1 sm:col-span-2">
-                      <dt className="text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-cream-text/70">Informação de avaliação / motivo</dt>
+                      <dt className="text-xs font-semibold text-neutral-500 dark:text-cream-text/70">Informação de avaliação / motivo</dt>
                       <dd className="whitespace-pre-wrap break-words text-sm text-ink dark:text-cream">{result.data.motivo_rejeicao}</dd>
                     </div>
                   )}

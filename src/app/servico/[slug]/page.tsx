@@ -1,3 +1,4 @@
+import { FolhaInferior } from '@/components/ui/FolhaInferior';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -186,8 +187,8 @@ export default async function ServicoPage({ params }: { params: Promise<{ slug: 
 
   return (
     <MainLayout>
-      <section className="min-h-screen bg-cream py-8 dark:bg-navy-dark sm:py-12" aria-labelledby="service-title">
-        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+      <section className="min-h-screen bg-white py-8 dark:bg-navy-dark sm:py-12" aria-labelledby="service-title">
+        <div className="mx-auto w-full px-2 sm:px-4">
           <nav aria-label="Navegação" className="mb-6">
             <Link
               href="/servicos"
@@ -200,7 +201,7 @@ export default async function ServicoPage({ params }: { params: Promise<{ slug: 
 
           <div className="grid min-w-0 grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(280px,360px)]">
             <div className="min-w-0 space-y-6">
-              <Card variant="liquid" padding="none" className="overflow-hidden border border-white/60 shadow-lg shadow-slate-900/5 dark:border-white/10 dark:shadow-black/20">
+              <div className="overflow-hidden rounded-lg border border-card-border bg-white dark:bg-neutral-900">
                 <div className="relative overflow-hidden bg-neutral-100 dark:bg-neutral-800">
                   <Image
                     src={IMAGENS.servicoPadrao}
@@ -220,7 +221,7 @@ export default async function ServicoPage({ params }: { params: Promise<{ slug: 
                     <Badge variant="neutral">Serviço aprovado</Badge>
                   </div>
 
-                  <h1 id="service-title" className="break-words text-3xl font-bold leading-tight tracking-tight text-ink dark:text-cream sm:text-4xl">
+                  <h1 id="service-title" className="break-words text-2xl font-semibold leading-tight tracking-tight text-ink dark:text-cream sm:text-3xl">
                     {service.titulo}
                   </h1>
 
@@ -242,9 +243,9 @@ export default async function ServicoPage({ params }: { params: Promise<{ slug: 
                     </span>
                   </div>
 
-                  <div className="mt-7 rounded-xl border border-orange-200/80 bg-orange-50/80 p-4 dark:border-orange-400/20 dark:bg-orange-950/25 sm:p-5">
+                  <div className="mt-7 rounded-lg border border-orange-200/80 bg-neutral-50 p-4 dark:border-orange-400/20 dark:bg-neutral-800 sm:p-5">
                     <p className="text-sm font-medium text-neutral-600 dark:text-cream-text">Preço</p>
-                    <p className="mt-1 break-words text-2xl font-bold text-orange-700 dark:text-orange-300 sm:text-3xl">{preco}</p>
+                    <p className="mt-1 break-words text-2xl font-semibold text-orange-700 dark:text-orange-300 sm:text-3xl">{preco}</p>
                     {service.preco_tipo && service.preco_tipo !== 'fixo' && service.preco_tipo !== 'sob_consulta' && (
                       <p className="mt-1 text-xs text-neutral-600 dark:text-cream-text/80">
                         {service.preco_tipo === 'por_hora' ? 'Valor por hora' : service.preco_tipo === 'a_partir_de' ? 'Valor inicial indicativo' : ''}
@@ -268,16 +269,15 @@ export default async function ServicoPage({ params }: { params: Promise<{ slug: 
                     <Link
                       href={`/profissional/${profissional.slug}`}
                       aria-label={`Ver perfil público de ${profissional.nome}`}
-                      className="inline-flex min-h-[52px] w-full items-center justify-center rounded-xl border border-card-border bg-white/80 px-5 py-3 text-center text-sm font-semibold text-ink shadow-sm transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:bg-white/5 dark:text-cream dark:hover:bg-white/10 sm:w-auto"
+                      className="inline-flex min-h-[52px] w-full items-center justify-center rounded-lg border border-card-border bg-white/80 px-5 py-3 text-center text-sm font-semibold text-ink transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:bg-white/5 dark:text-cream dark:hover:bg-white/10 sm:w-auto"
                     >
                       Ver perfil do profissional
                     </Link>
                   </div>
                 </div>
-              </Card>
+              </div>
 
-              <Card variant="liquid" padding="md" className="border border-white/60 shadow-md shadow-slate-900/5 dark:border-white/10 dark:shadow-black/20 sm:p-7">
-                <h2 className="text-xl font-semibold text-ink dark:text-cream">Avaliações do serviço</h2>
+              <FolhaInferior icone="star" rotulo="Avaliações do serviço" resumo={media.total > 0 ? `${media.media.toFixed(1)} · ${media.total} avaliação(ões)` : 'Sem avaliações'}>
                 <div className="mt-4">
                   <Rating media={media.media} total={media.total} size="lg" />
                 </div>
@@ -285,7 +285,7 @@ export default async function ServicoPage({ params }: { params: Promise<{ slug: 
                 {avaliacoes.length > 0 ? (
                   <div className="mt-6 space-y-4">
                     {avaliacoes.map((avaliacao) => (
-                      <article key={avaliacao.id} className="rounded-xl border border-card-border bg-white/70 p-4 dark:bg-white/5">
+                      <article key={avaliacao.id} className="rounded-lg border border-card-border bg-white/70 p-4 dark:bg-white/5">
                         <div className="flex flex-wrap items-start justify-between gap-3">
                           <div>
                             <p className="font-semibold text-ink dark:text-cream">Cliente</p>
@@ -306,18 +306,17 @@ export default async function ServicoPage({ params }: { params: Promise<{ slug: 
                     ))}
                   </div>
                 ) : (
-                  <p className="mt-5 rounded-xl bg-neutral-50 p-4 text-sm text-neutral-600 dark:bg-white/5 dark:text-cream-text">
+                  <p className="mt-5 rounded-lg bg-neutral-50 p-4 text-sm text-neutral-600 dark:bg-white/5 dark:text-cream-text">
                     Este serviço ainda não recebeu avaliações.
                   </p>
                 )}
 
                 {user && <div className="mt-6"><ReviewForm alvo={alvo} userId={user.id} /></div>}
-              </Card>
+              </FolhaInferior>
             </div>
 
             <aside className="min-w-0 space-y-6" aria-label="Informações do profissional e contacto">
-              <Card variant="liquid" padding="md" className="border border-white/60 shadow-lg shadow-slate-900/5 dark:border-white/10 dark:shadow-black/20 sm:p-6">
-                <h2 className="text-lg font-semibold text-ink dark:text-cream">O profissional</h2>
+              <FolhaInferior icone="user" rotulo={profissional.nome} resumo="Sobre o profissional, experiência e horários" titulo="O profissional">
                 <div className="mt-5 flex min-w-0 items-center gap-4">
                   <Avatar
                     src={profissional.avatar_url}
@@ -328,7 +327,7 @@ export default async function ServicoPage({ params }: { params: Promise<{ slug: 
                     className="h-[72px] w-[72px] flex-shrink-0"
                   />
                   <div className="min-w-0">
-                    <h3 className="break-words text-lg font-bold text-ink dark:text-cream">{profissional.nome}</h3>
+                    <h3 className="break-words text-lg font-semibold text-ink dark:text-cream">{profissional.nome}</h3>
                     {profissional.categoria && <p className="mt-1 break-words text-sm text-neutral-600 dark:text-cream-text">{profissional.categoria}</p>}
                   </div>
                 </div>
@@ -347,14 +346,13 @@ export default async function ServicoPage({ params }: { params: Promise<{ slug: 
 
                 <Link
                   href={`/profissional/${profissional.slug}`}
-                  className="mt-6 inline-flex min-h-[48px] w-full items-center justify-center rounded-xl border border-card-border bg-white/80 px-4 py-3 text-sm font-semibold text-ink transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:bg-white/5 dark:text-cream dark:hover:bg-white/10"
+                  className="mt-6 inline-flex min-h-[48px] w-full items-center justify-center rounded-lg border border-card-border bg-white/80 px-4 py-3 text-sm font-semibold text-ink transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:bg-white/5 dark:text-cream dark:hover:bg-white/10"
                 >
                   Ver perfil completo
                 </Link>
-              </Card>
+              </FolhaInferior>
 
-              <Card id="contactar" variant="liquid" padding="md" className="scroll-mt-24 border border-white/60 shadow-md shadow-slate-900/5 dark:border-white/10 dark:shadow-black/20 sm:p-6">
-                <h2 className="text-lg font-semibold text-ink dark:text-cream">Contactar o profissional</h2>
+              <FolhaInferior id="contactar" destaque icone="chat" rotulo="Pedir orçamento ou enviar mensagem" titulo="Contactar o profissional">
                 <p className="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-cream-text">
                   Fale directamente com o profissional ou envie um pedido através do NegóMapa.
                 </p>
@@ -367,7 +365,7 @@ export default async function ServicoPage({ params }: { params: Promise<{ slug: 
                         <p className="text-sm text-neutral-600 dark:text-cream-text">Entre na sua conta ou crie uma para pedir orçamento ou enviar mensagem.</p>
                         <Link
                           href={`/registar?redirectTo=${encodeURIComponent(`/servico/${slug}`)}`}
-                          className="inline-flex min-h-[48px] w-full items-center justify-center rounded-xl bg-orange-700 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-orange-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
+                          className="inline-flex min-h-[48px] w-full items-center justify-center rounded-lg bg-orange-700 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-orange-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
                         >
                           Entrar ou criar conta
                         </Link>
@@ -376,23 +374,22 @@ export default async function ServicoPage({ params }: { params: Promise<{ slug: 
                   </div>
                 )}
                 {ehProprio && <p className="mt-4 text-sm text-neutral-600 dark:text-cream-text">Este é o seu próprio serviço.</p>}
-              </Card>
+              </FolhaInferior>
 
-              <Card variant="liquid" padding="md" className="border border-white/60 dark:border-white/10 sm:p-6">
+              <FolhaInferior icone="shield" rotulo="Segurança e denúncia">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="text-lg font-semibold text-ink dark:text-cream">Segurança</h2>
                   {user && <ReportForm alvo={alvoDenuncia} userId={user.id} triggerLabel="Denunciar serviço" />}
                 </div>
                 <p className="mt-2 text-sm text-neutral-600 dark:text-cream-text">
                   Nunca partilhe passwords ou documentos pessoais numa conversa.
                 </p>
-              </Card>
+              </FolhaInferior>
             </aside>
           </div>
 
           <section className="mt-12 sm:mt-16" aria-labelledby="related-title">
             <div className="mb-6">
-              <h2 id="related-title" className="text-2xl font-bold text-ink dark:text-cream">Serviços relacionados</h2>
+              <h2 id="related-title" className="text-2xl font-semibold text-ink dark:text-cream">Serviços relacionados</h2>
               <p className="mt-2 text-sm text-neutral-600 dark:text-cream-text">
                 Outros serviços aprovados na categoria {service.categoria?.nome ?? 'seleccionada'}.
               </p>
@@ -400,8 +397,8 @@ export default async function ServicoPage({ params }: { params: Promise<{ slug: 
             {relacionados.length > 0 ? (
               <div className="grid min-w-0 grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
                 {relacionados.map((relacionado) => (
-                  <Link key={relacionado.id} href={`/servico/${relacionado.slug}`} className="group block min-w-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500">
-                    <Card variant="liquid" padding="md" hover className="h-full min-w-0 border border-white/60 shadow-md shadow-slate-900/5 dark:border-white/10 dark:shadow-black/20">
+                  <Link key={relacionado.id} href={`/servico/${relacionado.slug}`} className="group block min-w-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500">
+                    <Card variant="liquid" padding="md" hover className="h-full min-w-0 border border-white/60 dark:border-white/10">
                       <h3 className="break-words text-lg font-semibold text-ink group-hover:text-orange-700 dark:text-cream dark:group-hover:text-orange-300">{relacionado.titulo}</h3>
                       <p className="mt-3 break-words text-sm font-semibold text-orange-700 dark:text-orange-300">
                         {relacionado.preco != null ? `${formatCurrency(relacionado.preco)}${relacionado.preco_tipo === 'por_hora' ? ' / hora' : ''}` : 'Preço sob consulta'}
@@ -415,7 +412,7 @@ export default async function ServicoPage({ params }: { params: Promise<{ slug: 
                 ))}
               </div>
             ) : (
-              <p className="rounded-xl border border-dashed border-card-border bg-white/60 p-6 text-sm text-neutral-600 dark:bg-white/5 dark:text-cream-text">
+              <p className="rounded-lg border border-dashed border-card-border bg-white/60 p-6 text-sm text-neutral-600 dark:bg-white/5 dark:text-cream-text">
                 Ainda não existem outros serviços aprovados nesta categoria.
               </p>
             )}

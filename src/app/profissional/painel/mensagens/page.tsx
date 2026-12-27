@@ -28,11 +28,11 @@ export default async function ProfissionalMensagensPage({
 
   return (
     <MainLayout>
-      <section className="py-12 lg:py-16 bg-cream dark:bg-navy-dark">
+      <section className="py-12 lg:py-16 bg-white dark:bg-navy-dark">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <Card variant="liquid" padding="lg">
             <CardHeader className="space-y-2">
-              <CardTitle as="h1" className="text-3xl md:text-4xl">Mensagens</CardTitle>
+              <CardTitle as="h1" className="text-2xl md:text-3xl">Mensagens</CardTitle>
               <p className="text-neutral-600 dark:text-cream-text/80">
                 Conversas com clientes que o contactaram pelo seu perfil profissional.
               </p>
@@ -41,12 +41,12 @@ export default async function ProfissionalMensagensPage({
               {!perfil ? (
                 <div className="space-y-3">
                   <p className="text-neutral-700 dark:text-cream-text">Ainda não tem um perfil de profissional.</p>
-                  <Link href="/cadastrar-profissional" className="text-orange-500 dark:text-orange-400 underline">
+                  <Link href="/cadastrar-profissional" className="text-orange-700 dark:text-orange-400 underline">
                     Fazer o cadastro de profissional
                   </Link>
                 </div>
               ) : perfil.estado !== 'aprovado' ? (
-                <div role="status" className="p-4 rounded-[4px] border border-yellow-200 bg-yellow-50 dark:border-yellow-800 dark:bg-yellow-900/20 text-sm text-yellow-800 dark:text-yellow-300">
+                <div role="status" className="p-4 rounded-lg border border-yellow-200 bg-yellow-50 dark:border-yellow-800 dark:bg-yellow-900/20 text-sm text-yellow-800 dark:text-yellow-300">
                   O seu perfil ainda não foi aprovado. As conversas ficam disponíveis depois da aprovação.
                 </div>
               ) : (

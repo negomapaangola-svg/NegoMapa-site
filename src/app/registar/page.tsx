@@ -27,8 +27,8 @@ export default async function RegistarPage({
 
   return (
     <MainLayout>
-      <section className="py-12 lg:py-16 bg-cream dark:bg-navy-dark">
-        <div className="mx-auto w-full max-w-2xl px-4 sm:px-6 lg:px-8">
+      <section className="py-4 sm:py-6 bg-white dark:bg-navy-dark">
+        <div className="mx-auto w-full px-2 sm:px-4">
           <RegistarForm destino={destino} tipoInicial={tipoInicial} />
         </div>
       </section>

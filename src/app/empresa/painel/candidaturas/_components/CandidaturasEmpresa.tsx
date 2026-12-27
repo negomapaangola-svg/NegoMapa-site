@@ -66,14 +66,14 @@ export function CandidaturasEmpresa({ candidaturas, empresaId }: Props) {
     <div className="space-y-4">
       {feedback && (
         <div role="status" aria-live="polite" className={feedback.tipo === 'sucesso'
-          ? 'px-4 py-3 rounded-[4px] border border-green-300 bg-green-50 text-green-800 dark:bg-green-900/20 dark:text-green-300 dark:border-green-800'
-          : 'px-4 py-3 rounded-[4px] border border-red-300 bg-red-50 text-red-800 dark:bg-red-900/20 dark:text-red-300 dark:border-red-800'}>
+          ? 'px-4 py-3 rounded-lg border border-green-300 bg-green-50 text-green-800 dark:bg-green-900/20 dark:text-green-300 dark:border-green-800'
+          : 'px-4 py-3 rounded-lg border border-red-300 bg-red-50 text-red-800 dark:bg-red-900/20 dark:text-red-300 dark:border-red-800'}>
           {feedback.texto}
         </div>
       )}
 
       {candidaturas.map((candidatura) => (
-        <div key={candidatura.id} className="p-4 rounded-[4px] border border-card-border bg-white/50 dark:bg-neutral-800/50 space-y-3">
+        <div key={candidatura.id} className="p-4 rounded-lg border border-card-border bg-white/50 dark:bg-neutral-800/50 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
               <p className="font-medium text-ink dark:text-cream">{candidatura.vaga?.titulo ?? 'Vaga indisponível'}</p>
@@ -105,7 +105,7 @@ export function CandidaturasEmpresa({ candidaturas, empresaId }: Props) {
             {candidatura.conversa_id ? (
               <Link
                 href={`/empresa/painel/mensagens?empresa=${encodeURIComponent(empresaId)}&conversa=${encodeURIComponent(candidatura.conversa_id)}`}
-                className="inline-flex items-center px-3 py-1.5 rounded-[4px] border border-orange-500 text-orange-600 dark:text-orange-400 hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-colors"
+                className="inline-flex items-center px-3 py-1.5 rounded-lg border border-orange-500 text-orange-600 dark:text-orange-400 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors"
               >
                 Ver conversa
               </Link>

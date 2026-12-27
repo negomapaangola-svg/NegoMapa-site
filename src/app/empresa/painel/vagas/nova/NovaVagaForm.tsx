@@ -164,7 +164,7 @@ export function NovaVagaForm({ companyId }: { companyId: string }) {
   if (loading) {
     return (
       <MainLayout>
-        <div className="min-h-screen flex items-center justify-center p-4 bg-cream dark:bg-navy-dark">
+        <div className="min-h-screen flex items-center justify-center p-4 bg-white dark:bg-navy-dark">
           <p className="text-ink dark:text-cream">A carregar...</p>
         </div>
       </MainLayout>
@@ -174,16 +174,16 @@ export function NovaVagaForm({ companyId }: { companyId: string }) {
   if (!user) {
     return (
       <MainLayout>
-        <div className="min-h-screen p-4 md:p-8 bg-cream dark:bg-navy-dark">
+        <div className="min-h-screen p-4 md:p-8 bg-white dark:bg-navy-dark">
           <div className="max-w-2xl mx-auto space-y-6 text-center">
-            <h1 className="text-2xl md:text-3xl font-bold text-ink dark:text-cream">
+            <h1 className="text-2xl md:text-2xl font-semibold text-ink dark:text-cream">
               Nova Vaga
             </h1>
             <p className="text-neutral-600 dark:text-cream-text">
               Por favor, faça login para publicar uma vaga.
             </p>
             <Button asChild>
-              <a href="/login?redirectTo=/empresa/painel/vagas/nova" className="inline-flex items-center px-4 py-2 rounded-[4px] font-medium">
+              <a href="/login?redirectTo=/empresa/painel/vagas/nova" className="inline-flex items-center px-4 py-2 rounded-lg font-medium">
                 Login
               </a>
             </Button>
@@ -196,12 +196,12 @@ export function NovaVagaForm({ companyId }: { companyId: string }) {
   if (!company) {
     return (
       <MainLayout>
-        <div className="min-h-screen p-4 md:p-8 bg-cream dark:bg-navy-dark">
+        <div className="min-h-screen p-4 md:p-8 bg-white dark:bg-navy-dark">
           <div className="max-w-2xl mx-auto space-y-6 text-center">
-            <h1 className="text-2xl md:text-3xl font-bold text-ink dark:text-cream">
+            <h1 className="text-2xl md:text-2xl font-semibold text-ink dark:text-cream">
               Nova Vaga
             </h1>
-            <div className="bg-white rounded-[4px] p-6 shadow dark:bg-neutral-800">
+            <div className="bg-white rounded-lg p-6 dark:bg-neutral-800">
               <p className="text-neutral-600 dark:text-cream-text mb-4">
                 Não tem nenhuma empresa cadastrada.
               </p>
@@ -209,7 +209,7 @@ export function NovaVagaForm({ companyId }: { companyId: string }) {
                 Para publicar vagas, primeiro precisa de cadastrar a sua empresa.
               </p>
               <Button asChild>
-                <a href="/cadastrar-empresa" className="inline-flex items-center px-4 py-2 rounded-[4px] font-medium">
+                <a href="/cadastrar-empresa" className="inline-flex items-center px-4 py-2 rounded-lg font-medium">
                   Cadastro de Empresa
                 </a>
               </Button>
@@ -223,12 +223,12 @@ export function NovaVagaForm({ companyId }: { companyId: string }) {
   if (!company.is_approved) {
     return (
       <MainLayout>
-        <div className="min-h-screen p-4 md:p-8 bg-cream dark:bg-navy-dark">
+        <div className="min-h-screen p-4 md:p-8 bg-white dark:bg-navy-dark">
           <div className="max-w-2xl mx-auto space-y-6 text-center">
-            <h1 className="text-2xl md:text-3xl font-bold text-ink dark:text-cream">
+            <h1 className="text-2xl md:text-2xl font-semibold text-ink dark:text-cream">
               Nova Vaga
             </h1>
-            <div className="bg-white rounded-[4px] p-6 shadow dark:bg-neutral-800 border-l-4 border-orange-500">
+            <div className="bg-white rounded-lg p-6 dark:bg-neutral-800 border-l-4 border-orange-500">
               <div className="flex items-center justify-center gap-2 mb-4">
                 <svg className="h-6 w-6 text-orange-700 dark:text-orange-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -250,10 +250,10 @@ export function NovaVagaForm({ companyId }: { companyId: string }) {
 
   return (
     <MainLayout>
-      <div className="p-4 md:p-8 bg-cream dark:bg-navy-dark">
+      <div className="p-4 md:p-8 bg-white dark:bg-navy-dark">
         <div className="max-w-3xl mx-auto">
           <div className="mb-8">
-            <h1 className="text-2xl md:text-3xl font-bold text-ink dark:text-cream">
+            <h1 className="text-2xl md:text-2xl font-semibold text-ink dark:text-cream">
               Nova Vaga
             </h1>
             <p className="mt-2 text-neutral-600 dark:text-cream-text">
@@ -262,7 +262,7 @@ export function NovaVagaForm({ companyId }: { companyId: string }) {
           </div>
 
           {status === "success" && (
-            <div className="mb-6 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-[4px] text-green-700 dark:text-green-400">
+            <div className="mb-6 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg text-green-700 dark:text-green-400">
               Vaga criada com sucesso! Estado: <strong>pendente</strong> (aguarda aprovação).
               <br />
               <a href={`/empresa/painel/vagas?empresa=${encodeURIComponent(companyId)}`} className="mt-2 inline-block text-orange-700 dark:text-orange-300 hover:underline">
@@ -272,7 +272,7 @@ export function NovaVagaForm({ companyId }: { companyId: string }) {
           )}
 
           {status === "error" && errorMessage && (
-            <div className="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-[4px] text-red-700 dark:text-red-400">
+            <div className="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-red-700 dark:text-red-400">
               {errorMessage}
             </div>
           )}
@@ -296,7 +296,7 @@ export function NovaVagaForm({ companyId }: { companyId: string }) {
                     name="titulo"
                     value={formData.titulo}
                     onChange={handleChange}
-                    className={`w-full mt-1 px-3 py-2 border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${errors.titulo ? "border-red-500" : "border-card-border"}`}
+                    className={`w-full mt-1 px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${errors.titulo ? "border-red-500" : "border-card-border"}`}
                     placeholder="Ex: Assistente Administrativo"
                     required
                   />
@@ -313,7 +313,7 @@ export function NovaVagaForm({ companyId }: { companyId: string }) {
                     value={formData.descricao}
                     onChange={handleChange}
                     rows={4}
-                    className={`w-full mt-1 px-3 py-2 border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${errors.descricao ? "border-red-500" : "border-card-border"}`}
+                    className={`w-full mt-1 px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${errors.descricao ? "border-red-500" : "border-card-border"}`}
                     placeholder="Descreva as principais actividades, responsabilidades e o que a função envolve..."
                     required
                   />
@@ -330,7 +330,7 @@ export function NovaVagaForm({ companyId }: { companyId: string }) {
                     value={formData.requisitos}
                     onChange={handleChange}
                     rows={4}
-                    className="w-full mt-1 px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
+                    className="w-full mt-1 px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
                     placeholder="Liste os requisitos necessários (formação, experiência, competências, etc.)"
                   />
                 </div>
@@ -344,7 +344,7 @@ export function NovaVagaForm({ companyId }: { companyId: string }) {
                     name="categoria"
                     value={formData.categoria}
                     onChange={handleChange}
-                    className={`w-full mt-1 px-3 py-2 border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${errors.categoria ? "border-red-500" : "border-card-border"}`}
+                    className={`w-full mt-1 px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${errors.categoria ? "border-red-500" : "border-card-border"}`}
                     required
                   >
                     <option value="">Selecione uma categoria</option>
@@ -365,7 +365,7 @@ export function NovaVagaForm({ companyId }: { companyId: string }) {
                       name="provincia"
                       value={formData.provincia}
                       onChange={handleChange}
-                      className={`w-full mt-1 px-3 py-2 border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${errors.provincia ? "border-red-500" : "border-card-border"}`}
+                      className={`w-full mt-1 px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${errors.provincia ? "border-red-500" : "border-card-border"}`}
                       required
                     >
                       <option value="">Selecione a província</option>
@@ -386,7 +386,7 @@ export function NovaVagaForm({ companyId }: { companyId: string }) {
                       name="municipio"
                       value={formData.municipio}
                       onChange={handleChange}
-                      className="w-full mt-1 px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
+                      className="w-full mt-1 px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
                       placeholder="Ex: Luanda, Viana, Cacuaco..."
                     />
                   </div>
@@ -402,7 +402,7 @@ export function NovaVagaForm({ companyId }: { companyId: string }) {
                       name="tipo_contrato"
                       value={formData.tipo_contrato}
                       onChange={handleChange}
-                      className="w-full mt-1 px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
+                      className="w-full mt-1 px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
                     >
                       <option value="">Selecione o tipo</option>
                       {tiposContrato.map(tipo => (
@@ -421,7 +421,7 @@ export function NovaVagaForm({ companyId }: { companyId: string }) {
                       name="salario"
                       value={formData.salario}
                       onChange={handleChange}
-                      className="w-full mt-1 px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
+                      className="w-full mt-1 px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
                       placeholder="Ex: 150.000 - 200.000 AOA / A combinar"
                     />
                   </div>
@@ -437,7 +437,7 @@ export function NovaVagaForm({ companyId }: { companyId: string }) {
                     name="whatsapp"
                     value={formData.whatsapp}
                     onChange={handleChange}
-                    className={`w-full mt-1 px-3 py-2 border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${errors.whatsapp ? "border-red-500" : "border-card-border"}`}
+                    className={`w-full mt-1 px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${errors.whatsapp ? "border-red-500" : "border-card-border"}`}
                     placeholder="+244 9XX XXX XXX"
                     required
                   />

@@ -326,7 +326,7 @@ export default function CadastrarEmpresaPage() {
   if (loading) {
     return (
       <MainLayout>
-        <div className="min-h-screen p-8 bg-cream dark:bg-navy-dark">
+        <div className="min-h-screen px-2 py-4 sm:px-4 bg-white dark:bg-navy-dark">
           <p className="text-center text-neutral-600 dark:text-cream-text">A carregar...</p>
         </div>
       </MainLayout>
@@ -334,16 +334,16 @@ export default function CadastrarEmpresaPage() {
   }
 
   if (acessoBloqueado) {
-    return <MainLayout><section className="min-h-[60vh] px-4 py-12"><div className="mx-auto max-w-xl rounded-xl border border-neutral-200 bg-white p-6 text-center shadow-sm dark:border-neutral-800 dark:bg-neutral-900"><h1 className="text-xl font-semibold text-ink dark:text-cream">Cadastro indisponível</h1><p role="alert" className="mt-3 text-sm text-neutral-600 dark:text-neutral-300">{acessoBloqueado}</p><Link href="/" className="mt-5 inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold text-orange-700 underline dark:text-orange-300">Voltar ao início</Link></div></section></MainLayout>
+    return <MainLayout><section className="min-h-[60vh] px-2 py-4 sm:px-4"><div className="w-full rounded-lg border border-neutral-200 bg-white p-4 text-center dark:border-neutral-800 dark:bg-neutral-900"><h1 className="text-xl font-semibold text-ink dark:text-cream">Cadastro indisponível</h1><p role="alert" className="mt-3 text-sm text-neutral-600 dark:text-neutral-300">{acessoBloqueado}</p><Link href="/" className="mt-5 inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold text-orange-700 underline dark:text-orange-300">Voltar ao início</Link></div></section></MainLayout>
   }
 
   // Visitante anónimo: confirmação de email enviada
   if (!user && pendingEmail) {
     return (
       <MainLayout>
-        <div className="min-h-screen p-4 md:p-8 bg-cream dark:bg-navy-dark">
-          <div className="max-w-md mx-auto space-y-4 bg-white rounded-[4px] p-6 shadow dark:bg-neutral-800">
-            <h1 className="text-2xl font-bold text-ink dark:text-cream text-center">Verifique o seu email</h1>
+        <div className="min-h-screen px-2 py-4 sm:px-4 sm:py-6 bg-white dark:bg-navy-dark">
+          <div className="w-full space-y-4 bg-white dark:bg-navy-dark">
+            <h1 className="text-2xl font-semibold text-ink dark:text-cream text-center">Verifique o seu email</h1>
             <p className="text-neutral-600 dark:text-cream-text">
               Enviámos um link de confirmação para <strong>{pendingEmail}</strong>.
             </p>
@@ -352,7 +352,7 @@ export default function CadastrarEmpresaPage() {
               <li>Será levado de volta a este cadastro, já com a sessão iniciada.</li>
               <li>
                 Se já confirmou e a sessão não abrir, entre em{" "}
-                <a href="/login" className="text-orange-500 dark:text-orange-400 hover:underline">Entrar</a>.
+                <a href="/login" className="text-orange-700 dark:text-orange-400 hover:underline">Entrar</a>.
               </li>
             </ol>
             <p className="text-sm text-neutral-500 dark:text-cream-text/70">Não recebeu o email? Verifique a pasta de spam.</p>
@@ -366,16 +366,16 @@ export default function CadastrarEmpresaPage() {
   if (!user) {
     return (
       <MainLayout>
-        <div className="min-h-screen p-4 md:p-8 bg-cream dark:bg-navy-dark">
-          <div className="max-w-md mx-auto space-y-6">
-            <h1 className="text-2xl md:text-3xl font-bold text-ink dark:text-cream text-center">
+        <div className="min-h-screen px-2 py-4 sm:px-4 sm:py-6 bg-white dark:bg-navy-dark">
+          <div className="w-full space-y-4">
+            <h1 className="text-xl font-semibold text-ink dark:text-cream text-center">
               Cadastro de Empresa
             </h1>
             <p className="text-neutral-600 dark:text-cream-text text-center">
               Crie a sua conta para registar a sua empresa.
             </p>
 
-            <form onSubmit={handleAccountSubmit} className="space-y-4 bg-white rounded-[4px] p-6 shadow dark:bg-neutral-800">
+            <form onSubmit={handleAccountSubmit} className="space-y-4 bg-white rounded-lg p-6 dark:bg-neutral-800">
               <div>
                 <label htmlFor="empresa-email" className="block text-sm font-medium text-ink dark:text-cream mb-2">Email</label>
                 <input
@@ -384,7 +384,7 @@ export default function CadastrarEmpresaPage() {
                   name="email"
                   value={account.email}
                   onChange={handleAccountChange}
-                  className="w-full px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
+                  className="w-full px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
                   required
                 />
               </div>
@@ -397,7 +397,7 @@ export default function CadastrarEmpresaPage() {
                   value={account.password}
                   onChange={handleAccountChange}
                   minLength={SENHA_MINIMA}
-                  className="w-full px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
+                  className="w-full px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
                   required
                 />
               </div>
@@ -410,7 +410,7 @@ export default function CadastrarEmpresaPage() {
                   value={account.confirm}
                   onChange={handleAccountChange}
                   minLength={SENHA_MINIMA}
-                  className="w-full px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
+                  className="w-full px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
                   required
                 />
               </div>
@@ -426,7 +426,7 @@ export default function CadastrarEmpresaPage() {
 
             <p className="text-center text-sm text-neutral-600 dark:text-cream-text">
               Já tem conta?{" "}
-              <a href="/login" className="font-medium text-orange-500 dark:text-orange-400 hover:underline">Entrar</a>
+              <a href="/login" className="font-medium text-orange-700 dark:text-orange-400 hover:underline">Entrar</a>
             </p>
           </div>
         </div>
@@ -438,16 +438,16 @@ export default function CadastrarEmpresaPage() {
   if (existingCompany) {
     return (
       <MainLayout>
-        <div className="min-h-screen p-4 md:p-8 bg-cream dark:bg-navy-dark">
-          <div className="max-w-md mx-auto space-y-4 bg-white rounded-[4px] p-6 shadow dark:bg-neutral-800">
-            <h1 className="text-2xl font-bold text-ink dark:text-cream text-center">Empresa já registada</h1>
+        <div className="min-h-screen px-2 py-4 sm:px-4 sm:py-6 bg-white dark:bg-navy-dark">
+          <div className="w-full space-y-4 bg-white dark:bg-navy-dark">
+            <h1 className="text-2xl font-semibold text-ink dark:text-cream text-center">Empresa já registada</h1>
             <p className="text-neutral-600 dark:text-cream-text">
               A empresa <strong>{existingCompany.name}</strong> já está registada na sua conta.
             </p>
             {existingCompany.is_approved ? (
               <p className="text-neutral-600 dark:text-cream-text">
                 Está aprovada.{" "}
-                <a href={`/empresa/${existingCompany.slug}`} className="text-orange-500 dark:text-orange-400 hover:underline">Ver página da empresa</a>
+                <a href={`/empresa/${existingCompany.slug}`} className="text-orange-700 dark:text-orange-400 hover:underline">Ver página da empresa</a>
               </p>
             ) : (
               <p className="text-neutral-600 dark:text-cream-text">Aguarda aprovação pela equipa NegóMapa.</p>
@@ -462,14 +462,14 @@ export default function CadastrarEmpresaPage() {
   if (submitted) {
     return (
       <MainLayout>
-        <div className="min-h-screen p-4 md:p-8 bg-cream dark:bg-navy-dark">
-          <div className="max-w-md mx-auto space-y-4 bg-white rounded-[4px] p-6 shadow dark:bg-neutral-800">
-            <h1 className="text-2xl font-bold text-ink dark:text-cream text-center">Registo enviado</h1>
+        <div className="min-h-screen px-2 py-4 sm:px-4 sm:py-6 bg-white dark:bg-navy-dark">
+          <div className="w-full space-y-4 bg-white dark:bg-navy-dark">
+            <h1 className="text-2xl font-semibold text-ink dark:text-cream text-center">Registo enviado</h1>
             <p className="text-neutral-600 dark:text-cream-text">
               A sua empresa fica pendente até a equipa NegóMapa a aprovar. Só será publicada depois da aprovação.
             </p>
             <p className="text-center">
-              <Link href="/" className="font-medium text-orange-500 dark:text-orange-400 hover:underline">Voltar ao início</Link>
+              <Link href="/" className="font-medium text-orange-700 dark:text-orange-400 hover:underline">Voltar ao início</Link>
             </p>
           </div>
         </div>
@@ -481,14 +481,14 @@ export default function CadastrarEmpresaPage() {
 
   return (
     <MainLayout>
-      <div className="min-h-screen p-4 md:p-8 bg-cream dark:bg-navy-dark">
-        <div className="max-w-2xl mx-auto space-y-6">
-          <h1 className="text-2xl md:text-3xl font-bold text-ink dark:text-cream text-center">
+      <div className="min-h-screen px-2 py-4 sm:px-4 sm:py-6 bg-white dark:bg-navy-dark">
+        <div className="w-full space-y-4">
+          <h1 className="text-xl font-semibold text-ink dark:text-cream text-center">
             Cadastro de Empresa
           </h1>
 
           {submitError && (
-            <div role="alert" className="p-3 bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 rounded-[4px] text-sm">
+            <div role="alert" className="p-3 bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 rounded-lg text-sm">
               {submitError}
             </div>
           )}

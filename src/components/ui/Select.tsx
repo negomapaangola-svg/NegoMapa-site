@@ -26,7 +26,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           ref={ref}
           id={selectId}
           className={cn(
-            'w-full appearance-none rounded-xl border bg-white px-4 py-3 text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100 dark:[color-scheme:dark]',
+            'w-full appearance-none rounded-lg border bg-white px-4 py-3 text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100 dark:[color-scheme:dark]',
             'focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500',
             error ? 'border-red-500 dark:border-red-400' : 'border-neutral-200 dark:border-neutral-700',
             className

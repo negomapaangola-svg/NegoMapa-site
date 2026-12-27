@@ -48,16 +48,16 @@ export default function RedefinirSenhaPage() {
   }
 
   return (
-    <div className="min-h-screen p-8 bg-cream dark:bg-navy-dark flex items-center justify-center">
-      <div className="max-w-md w-full bg-white rounded-[4px] p-8 shadow dark:bg-neutral-800 border border-card-border">
-        <h1 className="text-2xl font-bold text-center mb-2 text-ink dark:text-cream">
+    <div className="min-h-screen p-8 bg-white dark:bg-navy-dark flex items-center justify-center">
+      <div className="max-w-md w-full bg-white rounded-lg p-8 dark:bg-neutral-800 border border-card-border">
+        <h1 className="text-2xl font-semibold text-center mb-2 text-ink dark:text-cream">
           Redefinir senha
         </h1>
         <p className="text-center text-neutral-600 dark:text-cream-text mb-6">
           Crie uma nova senha para a sua conta NegóMapa.
         </p>
 
-        <div className="mb-6 p-4 bg-orange-50 dark:bg-neutral-700 border border-orange-200 dark:border-neutral-600 rounded-[4px]">
+        <div className="mb-6 p-4 bg-neutral-50 dark:bg-neutral-700 border border-orange-200 dark:border-neutral-600 rounded-lg">
           <h2 className="text-sm font-semibold text-ink dark:text-cream mb-2">
             Como funciona a recuperação de senha
           </h2>
@@ -76,7 +76,7 @@ export default function RedefinirSenhaPage() {
         </div>
 
         {error ? (
-          <div className="mb-4 p-3 bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 rounded-[4px] text-sm">
+          <div className="mb-4 p-3 bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 rounded-lg text-sm">
             {error}
           </div>
         ) : null}
@@ -91,7 +91,7 @@ export default function RedefinirSenhaPage() {
               type="password"
               value={senha}
               onChange={(e) => setSenha(e.target.value)}
-              className="w-full px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
+              className="w-full px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
               required
               minLength={SENHA_MINIMA}
               disabled={isLoading}
@@ -107,7 +107,7 @@ export default function RedefinirSenhaPage() {
               type="password"
               value={confirmarSenha}
               onChange={(e) => setConfirmarSenha(e.target.value)}
-              className="w-full px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
+              className="w-full px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
               required
               minLength={SENHA_MINIMA}
               disabled={isLoading}

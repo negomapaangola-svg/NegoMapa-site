@@ -129,7 +129,7 @@ export function ProfissionaisAdminList({ profissionais }: Props) {
       <div className="flex min-w-0 flex-wrap gap-2">
         <Link
           href={`/admin/profissionais/${profissional.id}`}
-          className="inline-flex min-h-9 items-center justify-center rounded-[4px] border border-card-border px-3 py-1.5 text-sm font-medium text-ink hover:border-orange-500 hover:text-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:text-cream"
+          className="inline-flex min-h-9 items-center justify-center rounded-lg border border-card-border px-3 py-1.5 text-sm font-medium text-ink hover:border-orange-500 hover:text-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:text-cream"
         >
           Ver detalhes
         </Link>
@@ -178,8 +178,8 @@ export function ProfissionaisAdminList({ profissionais }: Props) {
           aria-live={feedback.tipo === 'erro' ? 'assertive' : 'polite'}
           className={
             feedback.tipo === 'sucesso'
-              ? 'rounded-[4px] border border-green-300 bg-green-50 px-4 py-3 text-green-800 dark:border-green-800 dark:bg-green-900/20 dark:text-green-300'
-              : 'rounded-[4px] border border-red-300 bg-red-50 px-4 py-3 text-red-800 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300'
+              ? 'rounded-lg border border-green-300 bg-green-50 px-4 py-3 text-green-800 dark:border-green-800 dark:bg-green-900/20 dark:text-green-300'
+              : 'rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-red-800 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300'
           }
         >
           {feedback.texto}
@@ -188,7 +188,7 @@ export function ProfissionaisAdminList({ profissionais }: Props) {
 
       {acao && (
         <Card variant="default" padding="lg" className="border-card-border space-y-4">
-          <h2 className="text-lg font-bold text-ink dark:text-cream">{TITULO_CONFIRMACAO[acao.tipo]}</h2>
+          <h2 className="text-lg font-semibold text-ink dark:text-cream">{TITULO_CONFIRMACAO[acao.tipo]}</h2>
           <p className="text-neutral-700 dark:text-cream-text">{TEXTO_CONFIRMACAO[acao.tipo](acao.profissional.nome)}</p>
           {acao.tipo === 'rejeitado' && (
             <div className="space-y-1">
@@ -200,7 +200,7 @@ export function ProfissionaisAdminList({ profissionais }: Props) {
                 value={motivo}
                 onChange={(e) => setMotivo(e.target.value)}
                 rows={3}
-                className="w-full min-w-0 rounded-[4px] border border-card-border bg-white px-3 py-2 text-ink shadow-sm placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-800 dark:text-cream dark:placeholder:text-neutral-400"
+                className="w-full min-w-0 rounded-lg border border-card-border bg-white px-3 py-2 text-ink placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-800 dark:text-cream dark:placeholder:text-neutral-400"
                 placeholder="Descreva o motivo (mínimo 10 caracteres)"
               />
             </div>
@@ -230,20 +230,20 @@ export function ProfissionaisAdminList({ profissionais }: Props) {
                   </div>
                   <dl className="grid min-w-0 grid-cols-1 gap-2 text-sm sm:grid-cols-2">
                     <div className="min-w-0">
-                      <dt className="text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-cream-text/70">Categoria</dt>
+                      <dt className="text-xs font-semibold text-neutral-500 dark:text-cream-text/70">Categoria</dt>
                       <dd className="break-words text-neutral-700 dark:text-cream-text/90">{profissional.categoria || '—'}</dd>
                     </div>
                     <div className="min-w-0">
-                      <dt className="text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-cream-text/70">Província / Município</dt>
+                      <dt className="text-xs font-semibold text-neutral-500 dark:text-cream-text/70">Província / Município</dt>
                       <dd className="break-words text-neutral-700 dark:text-cream-text/90">{[profissional.provincia, profissional.municipio].filter(Boolean).join(', ') || '—'}</dd>
                     </div>
                     <div className="min-w-0">
-                      <dt className="text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-cream-text/70">Criado em</dt>
+                      <dt className="text-xs font-semibold text-neutral-500 dark:text-cream-text/70">Criado em</dt>
                       <dd className="text-neutral-700 dark:text-cream-text/90">{formatarData(profissional.created_at)}</dd>
                     </div>
                     {profissional.estado === 'rejeitado' && profissional.motivo_rejeicao && (
                       <div className="min-w-0 sm:col-span-2">
-                        <dt className="text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-cream-text/70">Motivo da rejeição</dt>
+                        <dt className="text-xs font-semibold text-neutral-500 dark:text-cream-text/70">Motivo da rejeição</dt>
                         <dd className="break-words text-neutral-700 dark:text-cream-text/90">{profissional.motivo_rejeicao}</dd>
                       </div>
                     )}
@@ -254,7 +254,7 @@ export function ProfissionaisAdminList({ profissionais }: Props) {
             ))}
           </ul>
 
-          <div className="hidden min-w-0 overflow-x-auto rounded-[4px] border border-card-border md:block">
+          <div className="hidden min-w-0 overflow-x-auto rounded-lg border border-card-border md:block">
             <table className="w-full table-auto text-sm">
               <thead className="bg-navy text-cream dark:bg-navy-dark">
                 <tr>

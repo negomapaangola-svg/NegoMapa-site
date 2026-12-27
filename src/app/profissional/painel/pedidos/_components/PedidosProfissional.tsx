@@ -67,8 +67,8 @@ export function PedidosProfissional({ pedidos }: Props) {
     <div className="space-y-4">
       {feedback && (
         <div role="status" aria-live="polite" className={feedback.tipo === 'sucesso'
-          ? 'px-4 py-3 rounded-[4px] border border-green-300 bg-green-50 text-green-800 dark:bg-green-900/20 dark:text-green-300 dark:border-green-800'
-          : 'px-4 py-3 rounded-[4px] border border-red-300 bg-red-50 text-red-800 dark:bg-red-900/20 dark:text-red-300 dark:border-red-800'}>
+          ? 'px-4 py-3 rounded-lg border border-green-300 bg-green-50 text-green-800 dark:bg-green-900/20 dark:text-green-300 dark:border-green-800'
+          : 'px-4 py-3 rounded-lg border border-red-300 bg-red-50 text-red-800 dark:bg-red-900/20 dark:text-red-300 dark:border-red-800'}>
           {feedback.texto}
         </div>
       )}
@@ -76,7 +76,7 @@ export function PedidosProfissional({ pedidos }: Props) {
       {pedidos.map((pedido) => {
         const acoes = pedido.acoes
         return (
-          <div key={pedido.id} className="p-4 rounded-[4px] border border-card-border bg-white/50 dark:bg-neutral-800/50 space-y-3">
+          <div key={pedido.id} className="p-4 rounded-lg border border-card-border bg-white/50 dark:bg-neutral-800/50 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <p className="font-medium text-ink dark:text-cream">{pedido.titulo}</p>
               <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium self-start sm:self-auto ${ESTADO_ESTILO[pedido.estado] ?? ''}`}>

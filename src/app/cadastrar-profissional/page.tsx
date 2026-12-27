@@ -23,8 +23,8 @@ export default async function CadastrarProfissionalPage() {
   const categorias = await getActiveCategories()
 
   return (
-    <MainLayout className="py-8 px-4">
-      <div className="mx-auto w-full max-w-2xl">
+    <MainLayout className="py-4 px-2 sm:px-4">
+      <div className="mx-auto w-full">
         <CadastroProfissionalForm categorias={categorias} userId={contexto.userId} />
       </div>
     </MainLayout>

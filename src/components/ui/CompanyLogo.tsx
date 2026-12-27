@@ -44,7 +44,7 @@ export function CompanyLogo({
       priority={priority}
       className={cn('rounded-lg object-contain', className)}
       fallback={
-        <span className="flex h-full w-full items-center justify-center bg-neutral-100 font-heading text-sm font-bold text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">
+        <span className="flex h-full w-full items-center justify-center bg-neutral-100 text-sm font-semibold text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">
           {iniciais(name)}
         </span>
       }

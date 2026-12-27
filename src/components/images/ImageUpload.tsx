@@ -151,16 +151,16 @@ export function ImageUpload({bucket,folder,value,onChange,multiple=false,label}:
       <button type="button" onClick={()=>input.current?.click()} disabled={busy||(!multiple&&(value.length+pending.length>0))} className="min-h-11 rounded-lg border px-4 text-sm">Seleccionar imagem</button>
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" multiple={multiple} className="sr-only" onChange={e=>e.target.files&&void select(e.target.files)}/>
     </div>
-    <div onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(!busy)void select(e.dataTransfer.files)}} className="flex min-h-28 items-center justify-center rounded-xl border-2 border-dashed border-slate-300 p-4 text-center text-sm text-slate-500">Arraste imagens para aqui ou seleccione no dispositivo.</div>
+    <div onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(!busy)void select(e.dataTransfer.files)}} className="flex min-h-28 items-center justify-center rounded-lg border-2 border-dashed border-slate-300 p-4 text-center text-sm text-slate-500">Arraste imagens para aqui ou seleccione no dispositivo.</div>
     {(shown.length>0||pending.length>0)&&<div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-      {shown.map((item,i)=><div key={item.key} className="overflow-hidden rounded-xl border">
+      {shown.map((item,i)=><div key={item.key} className="overflow-hidden rounded-lg border">
         {item.url?<img src={item.url} alt={'Pré-visualização '+(i+1)} className="h-32 w-full object-cover"/>:<div className="flex h-32 items-center justify-center text-xs text-slate-500">A preparar pré-visualização…</div>}
         <div className="flex items-center justify-between p-1">
           {multiple&&<><button type="button" className="min-h-11 min-w-11" aria-label="Mover para cima" onClick={()=>move(item.index,-1)}>↑</button><button type="button" className="min-h-11 min-w-11" aria-label="Mover para baixo" onClick={()=>move(item.index,1)}>↓</button></>}
           <button type="button" className="min-h-11 px-3 text-sm text-red-700" onClick={()=>removeExisting(item.index)}>Remover</button>
         </div>
       </div>)}
-      {pending.map((item,i)=><div key={item.id} className="overflow-hidden rounded-xl border"><img src={item.url} alt={'Nova imagem '+(i+1)} className="h-32 w-full object-cover"/><button type="button" className="min-h-11 w-full px-3 text-sm text-red-700" onClick={()=>removePending(item.id)}>Remover</button></div>)}
+      {pending.map((item,i)=><div key={item.id} className="overflow-hidden rounded-lg border"><img src={item.url} alt={'Nova imagem '+(i+1)} className="h-32 w-full object-cover"/><button type="button" className="min-h-11 w-full px-3 text-sm text-red-700" onClick={()=>removePending(item.id)}>Remover</button></div>)}
     </div>}
     {pending.length>0&&<button type="button" onClick={()=>void confirm()} disabled={busy} className="min-h-11 w-full rounded-lg bg-orange-700 px-4 text-sm font-semibold text-white disabled:opacity-50">{busy?'A carregar…':'Confirmar upload'}</button>}
     {busy&&<div role="status" className="space-y-1"><div className="h-2 rounded-lg bg-slate-200"><div className="h-2 rounded-lg bg-orange-600" style={{width:progress+'%'}}/></div><p className="text-xs text-slate-500">Progresso: {progress}%</p></div>}

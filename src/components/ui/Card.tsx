@@ -9,21 +9,21 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   hover?: boolean;
 }
 
-const baseStyles = 'rounded-xl transition-all duration-200 ease-out';
+const baseStyles = 'rounded-lg transition-all duration-200 ease-out';
 
 const variants = {
   default: `
     bg-white dark:bg-neutral-900
-    border border-neutral-100 dark:border-neutral-700
-    shadow-sm
+    border border-neutral-200 dark:border-neutral-700
+    
   `,
   muted: `
     bg-neutral-50 dark:bg-neutral-800
-    border border-neutral-100 dark:border-neutral-700
+    border border-neutral-200 dark:border-neutral-700
   `,
   elevated: `
     bg-white dark:bg-neutral-900
-    shadow-lg
+    
     border-none
   `,
   outlined: `
@@ -32,8 +32,8 @@ const variants = {
   `,
   liquid: `
     bg-white dark:bg-neutral-900
-    border border-neutral-100 dark:border-neutral-700
-    shadow-sm
+    border border-neutral-200 dark:border-neutral-700
+    
   `,
 };
 
@@ -63,7 +63,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
           baseStyles,
           variants[variant],
           paddings[padding],
-          hover && 'hover:shadow-md hover:-translate-y-0.5 cursor-pointer',
+          hover && ' cursor-pointer',
           className
         )}
         {...props}
@@ -148,7 +148,7 @@ export const CardFooter = forwardRef<HTMLDivElement, CardFooterProps>(
   ({ className, children, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn('mt-6 pt-4 border-t border-neutral-100 dark:border-neutral-700 flex items-center gap-3', className)}
+      className={cn('mt-6 pt-4 border-t border-neutral-200 dark:border-neutral-700 flex items-center gap-3', className)}
       {...props}
     >
       {children}

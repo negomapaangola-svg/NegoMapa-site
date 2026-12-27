@@ -37,7 +37,7 @@ export function AppImage({
         role="img"
         aria-label={alt}
         className={cn(
-          'flex items-center justify-center overflow-hidden bg-neutral-100 text-neutral-400 dark:bg-neutral-800 dark:text-neutral-500',
+          'flex items-center justify-center overflow-hidden bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-500',
           className
         )}
         style={{ width, height }}

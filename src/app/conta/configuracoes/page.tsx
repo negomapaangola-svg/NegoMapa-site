@@ -22,9 +22,9 @@ export default async function ContaConfiguracoesPage({ searchParams }: { searchP
     {mensagemErro && <p role="alert" className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200">{mensagemErro}</p>}
     {pedidoRegistado && <p role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">Pedido de eliminação registado. A conta fica pendente até ser concluída a eliminação.</p>}
     <div className="grid gap-3 sm:grid-cols-2">
-      {secoes.map((s) => <article key={s.href} className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+      {secoes.map((s) => <article key={s.href} className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         <h2 className="font-semibold">{s.titulo}</h2><p className="mt-1 text-sm text-slate-500">{s.descricao}</p>
-        <Link href={s.href} className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-orange-700 px-4 text-sm font-semibold text-white hover:bg-orange-800">Abrir</Link>
+        <Link href={s.href} className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-orange-700 px-4 text-sm font-semibold text-white hover:bg-orange-800">Abrir</Link>
       </article>)}
     </div>
   </section>

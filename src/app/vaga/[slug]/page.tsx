@@ -1,3 +1,4 @@
+import { FolhaInferior } from '@/components/ui/FolhaInferior';
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -161,8 +162,8 @@ export default async function VagaDetailPage({
 
   return (
     <MainLayout>
-      <div className="p-6 md:p-8 bg-cream dark:bg-navy-dark">
-        <div className="max-w-4xl mx-auto">
+      <div className="px-2 py-4 sm:px-4 bg-white dark:bg-navy-dark">
+        <div className="w-full">
           <Link
             href="/vagas"
             className="inline-flex items-center gap-2 text-sm text-neutral-600 dark:text-cream-text/80 hover:text-orange-500 dark:hover:text-orange-400 mb-6 transition-colors"
@@ -184,18 +185,18 @@ export default async function VagaDetailPage({
             Voltar às vagas
           </Link>
 
-          <Card variant="default" padding="lg" className="space-y-8">
+          <div className="space-y-6">
             <Image
               src={IMAGENS.vagaPadrao}
               alt=""
               width={1200}
               height={800}
               sizes="(max-width: 768px) 100vw, 768px"
-              className="mb-2 h-56 w-full rounded-[16px] object-cover"
+              className="mb-2 h-56 w-full rounded-lg object-cover"
             />
             <CardHeader className="space-y-4">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center px-3 py-1 rounded-full bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 text-sm font-medium">
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-neutral-100 dark:bg-neutral-800 text-orange-700 dark:text-orange-300 text-sm font-medium">
                   {vaga.categoria}
                 </span>
                 {vaga.tipo_contrato && (
@@ -205,7 +206,7 @@ export default async function VagaDetailPage({
                 )}
               </div>
 
-              <CardTitle as="h1" className="text-3xl md:text-4xl">
+              <CardTitle as="h1" className="text-2xl md:text-3xl">
                 {vaga.titulo}
               </CardTitle>
 
@@ -279,9 +280,9 @@ export default async function VagaDetailPage({
 
             <CardContent className="space-y-6">
               {vaga.salario && vaga.salario !== "A combinar" && (
-                <div className="flex items-center gap-2 px-4 py-3 bg-accent-50 dark:bg-accent-900/20 rounded-[4px] border border-accent-100 dark:border-accent-900/30">
+                <div className="flex items-center gap-2 px-4 py-3 bg-accent-50 dark:bg-accent-900/20 rounded-lg border border-accent-100 dark:border-accent-900/30">
                   <svg
-                    className="h-5 w-5 text-orange-500 dark:text-orange-400 flex-shrink-0"
+                    className="h-5 w-5 text-orange-700 dark:text-orange-400 flex-shrink-0"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -301,7 +302,7 @@ export default async function VagaDetailPage({
               )}
 
               <div className="prose prose-neutral dark:prose-invert max-w-none">
-                <h2 className="text-xl font-bold text-ink dark:text-cream mb-3">
+                <h2 className="text-xl font-semibold text-ink dark:text-cream mb-3">
                   Descrição da Vaga
                 </h2>
                 <div className="whitespace-pre-wrap text-neutral-700 dark:text-cream-text leading-relaxed">
@@ -310,20 +311,12 @@ export default async function VagaDetailPage({
               </div>
 
               {vaga.requisitos && vaga.requisitos.trim() && (
-                <div className="prose prose-neutral dark:prose-invert max-w-none border-t border-card-border dark:border-neutral-800 pt-6">
-                  <h2 className="text-xl font-bold text-ink dark:text-cream mb-3">
-                    Requisitos
-                  </h2>
-                  <div className="whitespace-pre-wrap text-neutral-700 dark:text-cream-text leading-relaxed">
-                    {vaga.requisitos}
-                  </div>
-                </div>
+                <FolhaInferior icone="briefcase" rotulo="Requisitos">
+                  <p className="whitespace-pre-wrap leading-relaxed">{vaga.requisitos}</p>
+                </FolhaInferior>
               )}
 
-              <div id="candidatar" className="scroll-mt-24 border-t border-card-border dark:border-neutral-800 pt-6">
-                <h2 className="text-xl font-bold text-ink dark:text-cream mb-4">
-                  Candidatar-se
-                </h2>
+              <FolhaInferior id="candidatar" destaque icone="chat" rotulo="Candidatar-se">
                 {user ? (
                   <CandidaturaForm vagaId={vaga.id} nomeInicial={nomeInicial} contactoInicial={contactoInicial} />
                 ) : (
@@ -338,17 +331,9 @@ export default async function VagaDetailPage({
                     </Link>
                   </div>
                 )}
-              </div>
+              </FolhaInferior>
 
-              <div className="pt-4 border-t border-card-border dark:border-neutral-800">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-lg font-semibold text-ink dark:text-cream">Segurança</h2>
-                  {user && <ReportForm alvo={alvoDenuncia} userId={user.id} triggerLabel="Denunciar esta vaga" />}
-                </div>
-              </div>
-
-              <div className="pt-6 border-t border-card-border dark:border-neutral-800">
-                <h2 className="text-lg font-semibold text-ink dark:text-cream mb-4">Avalia\u00e7\u00f5es</h2>
+              <FolhaInferior icone="star" rotulo="Avaliações" resumo={media.total > 0 ? `${media.media.toFixed(1)} · ${media.total} avaliação(ões)` : 'Sem avaliações'}>
                 <div className="space-y-6">
                   <div className="flex items-center gap-4">
                     <Rating media={media.media} total={media.total} size="lg" />
@@ -359,7 +344,7 @@ export default async function VagaDetailPage({
                       {avaliacoes.map((avaliacao) => (
                         <Card key={avaliacao.id} variant="outlined" padding="md" className="border-card-border">
                           <div className="flex items-start gap-3">
-                            <div className="w-10 h-10 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-lg font-bold text-orange-500 dark:text-orange-400 flex-shrink-0">
+                            <div className="w-10 h-10 rounded-full bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-lg font-semibold text-orange-700 dark:text-orange-400 flex-shrink-0">
                               {avaliacao.user?.email?.charAt(0).toUpperCase() || 'U'}
                             </div>
                             <div className="flex-1 min-w-0">
@@ -389,16 +374,21 @@ export default async function VagaDetailPage({
                       ))}
                     </div>
                   ) : (
-                    <p className="text-neutral-500 dark:text-cream-text/70 text-center py-8">Sem avalia\u00e7\u00f5es</p>
+                    <p className="text-neutral-500 dark:text-cream-text/70 text-center py-8">Sem avaliações</p>
                   )}
 
                   {user && (
                     <ReviewForm alvo={alvo} userId={user.id} />
                   )}
                 </div>
-              </div>
+              </FolhaInferior>
+
+              <FolhaInferior icone="shield" rotulo="Segurança e denúncia">
+                {user ? <ReportForm alvo={alvoDenuncia} userId={user.id} triggerLabel="Denunciar esta vaga" /> : <p className="text-sm">Entre na sua conta para denunciar esta vaga.</p>}
+              </FolhaInferior>
+
             </CardContent>
-          </Card>
+          </div>
         </div>
       </div>
       <BarraAcaoMovel acoes={[{ rotulo: 'Candidatar-me', href: '#candidatar', variante: 'primaria' }]} />

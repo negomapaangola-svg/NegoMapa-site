@@ -49,9 +49,9 @@ export default function RecuperarSenhaPage() {
   }
 
   return (
-    <div className="min-h-screen p-8 bg-cream dark:bg-navy-dark flex items-center justify-center">
-      <div className="max-w-md w-full bg-white rounded-[4px] p-8 shadow dark:bg-neutral-800 border border-card-border">
-        <h1 className="text-2xl font-bold text-center mb-2 text-ink dark:text-cream">
+    <div className="min-h-screen p-8 bg-white dark:bg-navy-dark flex items-center justify-center">
+      <div className="max-w-md w-full bg-white rounded-lg p-8 dark:bg-neutral-800 border border-card-border">
+        <h1 className="text-2xl font-semibold text-center mb-2 text-ink dark:text-cream">
           Recuperar senha
         </h1>
         <p className="text-center text-neutral-600 dark:text-cream-text mb-6">
@@ -59,13 +59,13 @@ export default function RecuperarSenhaPage() {
         </p>
 
         {sucesso ? (
-          <div className="mb-4 rounded-[4px] bg-green-100 p-3 text-sm text-green-800 dark:bg-green-900 dark:text-green-200">
+          <div className="mb-4 rounded-lg bg-green-100 p-3 text-sm text-green-800 dark:bg-green-900 dark:text-green-200">
             Se este e-mail estiver associado a uma conta NegóMapa, enviámos um link para recuperar a senha.
           </div>
         ) : null}
 
         {error ? (
-          <div className="mb-4 p-3 bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 rounded-[4px] text-sm">
+          <div className="mb-4 p-3 bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 rounded-lg text-sm">
             {error}
           </div>
         ) : null}
@@ -80,7 +80,7 @@ export default function RecuperarSenhaPage() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3 py-2 border border-card-border rounded-[4px] shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
+              className="w-full px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
               required
               disabled={isLoading}
             />

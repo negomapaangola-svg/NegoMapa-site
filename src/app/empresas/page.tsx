@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { EditorialPageImage } from "@/components/ui/EditorialPageImage"
 import { MainLayout } from "@/components/layout/MainLayout"
 import { BotaoContactarEmpresa } from "@/components/empresas/BotaoContactarEmpresa"
 import { verificarPodeContactarEmpresas } from "@/lib/actions/conversas"
@@ -9,7 +10,6 @@ import { ordenarPorDistanciaEAdministrativa, type LocalizacaoAdministrativa } fr
 import { obterDistanciasAproximadas } from "@/lib/actions/proximidade"
 import { PageHeader, SearchBar, FilterChips, SettingsSheet, ResultsHeader, CompanyCard, LoadingSkeleton, ErrorState } from "@/components/ui/CatalogComponents"
 import { EmptyState } from "@/components/ui/EmptyState"
-import { EditorialPageImage } from "@/components/ui/EditorialPageImage"
 
 type Empresa = {
   id: string; name: string; sector: string | null; province: string | null;
@@ -76,7 +76,7 @@ function EmpresasContent() {
   const limpar = () => { setSetor(""); setProvincia(""); setNome("") }
 
   return (
-    <main className="min-h-[60vh] bg-cream px-4 py-8 dark:bg-navy-dark sm:px-4 lg:px-8">
+    <main className="min-h-[60vh] bg-white px-4 py-8 dark:bg-navy-dark sm:px-4 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-6">
         <EditorialPageImage src="/images/home/empresas.webp" alt="Pequeno empresário à entrada da sua loja" />
         <PageHeader title="Empresas" description="Encontre empresas perto de si." />
@@ -85,11 +85,11 @@ function EmpresasContent() {
         <SettingsSheet activeCount={[nome, setor, provincia].filter(Boolean).length}>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <label className="block text-sm font-medium text-ink dark:text-cream">Província
-              <select value={provincia} onChange={(e)=>setProvincia(e.target.value)} className="mt-1.5 min-h-11 w-full rounded-xl border border-card-border bg-white px-3 text-sm dark:bg-neutral-900">
+              <select value={provincia} onChange={(e)=>setProvincia(e.target.value)} className="mt-1.5 min-h-11 w-full rounded-lg border border-card-border bg-white px-3 text-sm dark:bg-neutral-900">
                 <option value="">Todas as províncias</option>{provincias.map((item)=><option key={item} value={item}>{item}</option>)}
               </select>
             </label>
-            <div className="flex items-end"><button type="button" onClick={limpar} className="min-h-11 rounded-xl border border-card-border px-4 text-sm font-semibold">Limpar filtros</button></div>
+            <div className="flex items-end"><button type="button" onClick={limpar} className="min-h-11 rounded-lg border border-card-border px-4 text-sm font-semibold">Limpar filtros</button></div>
           </div>
         </SettingsSheet>
         {carregando ? <LoadingSkeleton count={6} /> : erro ? <ErrorState onRetry={()=>window.location.reload()} /> : (

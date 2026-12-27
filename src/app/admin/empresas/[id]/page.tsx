@@ -39,7 +39,7 @@ function valor(v: string | null | undefined) {
 function Campo({ rotulo, children }: { rotulo: string; children: ReactNode }) {
   return (
     <div>
-      <p className="text-xs font-heading font-semibold text-navy dark:text-cream uppercase tracking-wider mb-1">{rotulo}</p>
+      <p className="text-xs font-semibold text-navy dark:text-cream mb-1">{rotulo}</p>
       <div className="text-ink dark:text-cream">{children}</div>
     </div>
   )
@@ -48,7 +48,7 @@ function Campo({ rotulo, children }: { rotulo: string; children: ReactNode }) {
 function Seccao({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <Card variant="default" padding="lg" className="border-card-border">
-      <h2 className="text-lg font-bold text-ink dark:text-cream mb-5">{titulo}</h2>
+      <h2 className="text-lg font-semibold text-ink dark:text-cream mb-5">{titulo}</h2>
       {children}
     </Card>
   )
@@ -67,7 +67,7 @@ async function DetalheEmpresaContent({ id }: { id: string }) {
     if (resultado.naoEncontrada) notFound()
     return (
       <MainLayout>
-        <div className="min-h-screen bg-cream dark:bg-navy-dark">
+        <div className="min-h-screen bg-white dark:bg-navy-dark">
           <main className="max-w-4xl mx-auto px-6 py-8">
             <Card variant="default" padding="lg" className="border-card-border text-center">
               <p className="text-neutral-600 dark:text-cream-text/70">{resultado.error}</p>
@@ -84,14 +84,14 @@ async function DetalheEmpresaContent({ id }: { id: string }) {
 
   return (
     <MainLayout>
-      <div className="min-h-screen bg-cream dark:bg-navy-dark">
+      <div className="min-h-screen bg-white dark:bg-navy-dark">
         <header className="bg-navy dark:bg-navy-dark border-b border-card-border">
           <div className="max-w-4xl mx-auto px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <Link href="/admin/empresas" className="text-sm text-cream/80 hover:text-cream underline-offset-2 hover:underline">
                 ← Voltar à lista de empresas
               </Link>
-              <h1 className="mt-1 text-2xl md:text-3xl font-heading font-bold text-cream">{empresa.name}</h1>
+              <h1 className="mt-1 text-2xl md:text-2xl font-semibold text-cream">{empresa.name}</h1>
             </div>
             <span className={`inline-flex self-start items-center px-3 py-1 rounded-full text-sm font-medium ${estado.classe}`}>
               {estado.rotulo}
@@ -101,7 +101,7 @@ async function DetalheEmpresaContent({ id }: { id: string }) {
 
         <main className="max-w-4xl mx-auto px-6 py-8 space-y-6">
           <Card variant="default" padding="lg" className="border-card-border">
-            <h2 className="text-lg font-bold text-ink dark:text-cream mb-1">Estado e ações</h2>
+            <h2 className="text-lg font-semibold text-ink dark:text-cream mb-1">Estado e ações</h2>
             <p className="text-sm text-neutral-600 dark:text-cream-text/70 mb-5">
               Enviado em {formatarData(empresa.created_at)}. Conta que criou o cadastro: <span className="font-mono text-xs break-all">{valor(empresa.user_id)}</span>
             </p>
@@ -142,7 +142,7 @@ async function DetalheEmpresaContent({ id }: { id: string }) {
                 {logoUrl ? (
                   <div className="flex flex-col gap-2 items-start">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={logoUrl} alt={`Logótipo de ${empresa.name}`} className="h-24 w-24 object-contain rounded-[4px] border border-card-border bg-white" />
+                    <img src={logoUrl} alt={`Logótipo de ${empresa.name}`} className="h-24 w-24 object-contain rounded-lg border border-card-border bg-white" />
                     <a href={logoUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-orange-600 dark:text-orange-400 underline underline-offset-2">
                       Abrir logótipo
                     </a>

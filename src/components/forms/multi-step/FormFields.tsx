@@ -18,7 +18,7 @@ export function FieldShell({ id, label, required, error, hint, children }: Field
   const hintId = `${id}-dica`
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={id} className="font-heading text-base font-bold text-neutral-900 dark:text-neutral-50">
+      <label htmlFor={id} className="text-base font-semibold text-neutral-900 dark:text-neutral-50">
         {label}
         {required && (
           <span className="ml-1 text-red-600" aria-hidden="true">
@@ -83,7 +83,7 @@ export function TextField({
         placeholder={placeholder}
         autoComplete={autoComplete}
         className={cn(
-          'w-full rounded-[4px] border bg-white px-4 py-3 text-base text-neutral-900',
+          'w-full rounded-lg border bg-white px-4 py-3 text-base text-neutral-900',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500',
           'dark:bg-neutral-900 dark:text-neutral-50',
           error ? 'border-red-600' : 'border-card-border dark:border-neutral-700'

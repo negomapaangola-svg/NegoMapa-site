@@ -35,7 +35,7 @@ export function BarraAcaoMovel({ acoes }: { acoes: ReadonlyArray<AcaoMovel> }): 
               key={a.rotulo}
               href={a.href}
               {...(a.externa ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-              className={`inline-flex min-h-12 items-center justify-center rounded-xl px-4 text-center text-sm font-bold ${CLASSES[a.variante]}`}
+              className={`inline-flex min-h-12 items-center justify-center rounded-lg px-4 text-center text-sm font-semibold ${CLASSES[a.variante]}`}
             >
               {a.rotulo}
             </a>

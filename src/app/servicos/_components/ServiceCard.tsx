@@ -45,7 +45,7 @@ function WhatsAppButton({ telefone }: { telefone: string | null | undefined }) {
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="relative z-10 inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[4px] bg-orange-500 px-3 py-2 text-sm font-heading font-bold text-ink shadow-sm hover:bg-orange-600 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
+      className="relative z-10 inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-orange-500 px-3 py-2 text-sm font-semibold text-ink hover:bg-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
     >
       <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 16v1a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h10a2 2 0 012 2v1m-3.678-1.636A16.039 16.039 0 016 12.353 16.083 16.083 0 0112.05 3s10.03 8.347 10.323 9.378a7.97 7.97 0 00-1.677 2.043 7.926 7.926 0 01-3.062.094A11.956 11.956 0 0018 16z" />
@@ -90,7 +90,7 @@ export function ServiceCard({ service }: { service: Service }) {
         </CardTitle>
         <CardDescription className="text-sm">
           {service.categoria?.nome && (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 text-xs font-medium">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-orange-700 dark:text-orange-300 text-xs font-medium">
               {service.categoria.nome}
             </span>
           )}
@@ -120,7 +120,7 @@ export function ServiceCard({ service }: { service: Service }) {
 
         {service.preco !== null && service.preco !== undefined && (
           <div className="flex items-center gap-2">
-            <span className="text-xl font-bold text-orange-500 dark:text-orange-400">
+            <span className="text-xl font-semibold text-orange-700 dark:text-orange-400">
               {formatCurrency(service.preco)}
             </span>
             {service.preco_tipo && (

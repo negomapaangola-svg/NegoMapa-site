@@ -38,7 +38,7 @@ export function EscolhaTipoConta({ tipo, sigla }: { tipo: Tipo; sigla: string })
       <div
         aria-hidden="true"
         className={
-          'mb-4 flex h-12 w-12 items-center justify-center rounded-xl font-heading text-base font-bold ' +
+          'mb-4 flex h-12 w-12 items-center justify-center rounded-lg text-base font-semibold ' +
           cores[tipo]
         }
       >

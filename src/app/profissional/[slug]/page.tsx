@@ -1,3 +1,4 @@
+import { FolhaInferior } from '@/components/ui/FolhaInferior';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -118,8 +119,8 @@ export default async function ProfissionalPublicoPage({ params }: { params: Para
 
   return (
     <MainLayout>
-      <main className="min-w-0 overflow-x-clip bg-cream py-7 dark:bg-navy-dark sm:py-10" aria-labelledby="profissional-nome">
-        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+      <main className="min-w-0 overflow-x-clip bg-white py-7 dark:bg-navy-dark sm:py-10" aria-labelledby="profissional-nome">
+        <div className="mx-auto w-full px-2 sm:px-4">
           <nav aria-label="Navegação" className="mb-6">
             <Link
               href="/profissionais"
@@ -129,11 +130,11 @@ export default async function ProfissionalPublicoPage({ params }: { params: Para
             </Link>
           </nav>
 
-          <Card variant="liquid" padding="none" className="overflow-hidden border border-white/70 shadow-xl shadow-slate-900/5 dark:border-white/10 dark:shadow-black/20">
+          <div className="overflow-hidden rounded-lg border border-card-border bg-white dark:bg-neutral-900">
             <div className="p-5 sm:p-8">
               {dados.categoria && (
                 <div className="mb-4 space-y-1">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-cream-text/70">Serviço principal</p>
+                  <p className="text-xs font-semibold text-neutral-500 dark:text-cream-text/70">Serviço principal</p>
                   <Badge variant="primary">{dados.categoria}</Badge>
                 </div>
               )}
@@ -145,10 +146,10 @@ export default async function ProfissionalPublicoPage({ params }: { params: Para
                   width={112}
                   height={112}
                   priority
-                  className="h-24 w-24 shrink-0 rounded-xl border-4 border-white shadow-lg dark:border-neutral-900 sm:-mt-16 sm:h-28 sm:w-28"
+                  className="h-24 w-24 shrink-0 rounded-lg border-4 border-white dark:border-neutral-900 sm:-mt-16 sm:h-28 sm:w-28"
                 />
                 <div className="min-w-0 flex-1">
-                  <h1 id="profissional-nome" className="break-words text-3xl font-bold tracking-tight text-ink dark:text-cream sm:text-4xl">
+                  <h1 id="profissional-nome" className="break-words text-2xl font-semibold tracking-tight text-ink dark:text-cream sm:text-3xl">
                     {dados.nome}
                   </h1>
                   <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-neutral-600 dark:text-cream-text">
@@ -164,7 +165,7 @@ export default async function ProfissionalPublicoPage({ params }: { params: Para
                     )}
                   </div>
                 </div>
-                <div className="rounded-xl border border-card-border bg-white/75 px-4 py-3 dark:bg-white/5">
+                <div className="rounded-lg border border-card-border bg-white/75 px-4 py-3 dark:bg-white/5">
                   <Rating media={resumo.media} total={resumo.total} size="md" />
                 </div>
               </div>
@@ -175,7 +176,7 @@ export default async function ProfissionalPublicoPage({ params }: { params: Para
                 </div>
                 <a
                   href="#servicos"
-                  className="inline-flex min-h-[48px] w-full items-center justify-center rounded-xl border border-card-border bg-white/80 px-5 py-3 text-center text-sm font-semibold text-ink shadow-sm transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:bg-white/5 dark:text-cream dark:hover:bg-white/10 sm:w-auto"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center rounded-lg border border-card-border bg-white/80 px-5 py-3 text-center text-sm font-semibold text-ink transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:bg-white/5 dark:text-cream dark:hover:bg-white/10 sm:w-auto"
                 >
                   Ver serviços
                 </a>
@@ -183,7 +184,7 @@ export default async function ProfissionalPublicoPage({ params }: { params: Para
               </div>
 
               {!user && (
-                <div className="mt-4 rounded-xl border border-card-border bg-neutral-50/80 p-4 dark:bg-white/5 sm:flex sm:items-center sm:justify-between sm:gap-4">
+                <div className="mt-4 rounded-lg border border-card-border bg-neutral-50/80 p-4 dark:bg-white/5 sm:flex sm:items-center sm:justify-between sm:gap-4">
                   <p className="text-sm text-neutral-700 dark:text-cream-text">
                     Crie uma conta gratuita para enviar mensagens através do NegóMapa.
                   </p>
@@ -193,18 +194,20 @@ export default async function ProfissionalPublicoPage({ params }: { params: Para
                 </div>
               )}
             </div>
-          </Card>
+          </div>
 
-          <div className="mt-7 grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.72fr)]">
+          <div className="mt-7 min-w-0">
             <div className="min-w-0 space-y-6">
-              <Card variant="liquid" padding="lg" className="min-w-0 border border-white/70 shadow-md shadow-slate-900/5 dark:border-white/10 dark:shadow-black/20">
+              <div className="min-w-0">
                 <section aria-labelledby="sobre-titulo">
-                  <h2 id="sobre-titulo" className="text-xl font-bold text-ink dark:text-cream">Sobre o profissional</h2>
+                  <h2 id="sobre-titulo" className="text-xl font-semibold text-ink dark:text-cream">Sobre o profissional</h2>
                   <p className="mt-3 whitespace-pre-line break-words leading-relaxed text-neutral-700 dark:text-cream-text">
                     {dados.bio?.trim() || 'Este profissional ainda não adicionou uma descrição.'}
                   </p>
                 </section>
-                <section aria-labelledby="formacao-titulo" className="mt-7 border-t border-card-border pt-6">
+                <div className="mt-6">
+                  <FolhaInferior icone="user" rotulo="Mais sobre o profissional" resumo="Formação, especialidades e horários">
+                <section aria-labelledby="formacao-titulo" className="border-b border-card-border pb-4">
                   <h2 id="formacao-titulo" className="text-lg font-semibold text-ink dark:text-cream">Formação</h2>
                   <p className="mt-2 text-sm text-neutral-600 dark:text-cream-text">A informação sobre formação ainda não foi disponibilizada neste perfil.</p>
                 </section>
@@ -228,12 +231,14 @@ export default async function ProfissionalPublicoPage({ params }: { params: Para
                     <p className="mt-2 text-sm text-neutral-600 dark:text-cream-text">Este profissional ainda não indicou os seus dias e horários disponíveis.</p>
                   )}
                 </section>
-              </Card>
+                  </FolhaInferior>
+                </div>
+              </div>
 
-              <Card variant="liquid" padding="lg" className="border border-white/70 shadow-md shadow-slate-900/5 dark:border-white/10 dark:shadow-black/20">
+              <FolhaInferior icone="star" rotulo="Avaliações e classificação" resumo={resumo.total > 0 ? `${resumo.media.toFixed(1)} · ${resumo.total} avaliação(ões)` : 'Sem avaliações'}>
                 <section aria-labelledby="avaliacoes-titulo">
-                  <h2 id="avaliacoes-titulo" className="text-xl font-bold text-ink dark:text-cream">Avaliações e classificação</h2>
-                  <div className="mt-4 rounded-xl bg-neutral-50/80 p-4 dark:bg-white/5">
+                  <h3 id="avaliacoes-titulo" className="sr-only">Classificação</h3>
+                  <div className="mt-4 rounded-lg bg-neutral-50/80 p-4 dark:bg-white/5">
                     <Rating media={resumo.media} total={resumo.total} size="lg" />
                   </div>
                   <AvaliacoesProfissional avaliacoes={avaliacoes} resumo={resumo} />
@@ -244,33 +249,19 @@ export default async function ProfissionalPublicoPage({ params }: { params: Para
                     />
                   </div>
                 </section>
-              </Card>
+              </FolhaInferior>
 
-              <Card variant="liquid" padding="lg" className="border border-white/70 shadow-md shadow-slate-900/5 dark:border-white/10 dark:shadow-black/20">
+              <div>
                 <PortfolioProfissional itens={dados.portfolio} />
-              </Card>
+              </div>
             </div>
 
-            <aside className="min-w-0 space-y-6" aria-label="Serviços e contacto do profissional">
-              <Card variant="liquid" padding="lg" className="border border-white/70 shadow-md shadow-slate-900/5 dark:border-white/10 dark:shadow-black/20">
-                <h2 className="text-lg font-bold text-ink dark:text-cream">Contactar</h2>
-                <p className="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-cream-text">
-                  Tem interesse nos serviços deste profissional? Entre em contacto directamente ou envie uma mensagem pela plataforma.
-                </p>
-                <a
-                  href="#servicos"
-                  className="mt-4 inline-flex min-h-[44px] items-center text-sm font-semibold text-orange-700 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:text-orange-300"
-                >
-                  Explorar serviços publicados
-                </a>
-              </Card>
-            </aside>
           </div>
 
           <section id="servicos" className="mt-10 scroll-mt-24" aria-labelledby="servicos-titulo">
             <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <h2 id="servicos-titulo" className="text-2xl font-bold text-ink dark:text-cream">Serviços publicados</h2>
+                <h2 id="servicos-titulo" className="text-2xl font-semibold text-ink dark:text-cream">Serviços publicados</h2>
                 <p className="mt-1 text-sm text-neutral-600 dark:text-cream-text">Serviços aprovados e disponíveis deste profissional.</p>
               </div>
               <Badge variant="neutral">{servicos.length} {servicos.length === 1 ? 'serviço' : 'serviços'}</Badge>
@@ -282,19 +273,19 @@ export default async function ProfissionalPublicoPage({ params }: { params: Para
                   <Link
                     key={servico.id}
                     href={`/servico/${servico.slug}`}
-                    className="group block min-w-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-navy-dark"
+                    className="group block min-w-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-navy-dark"
                     aria-label={`Ver serviço ${servico.titulo}`}
                   >
-                    <Card variant="liquid" padding="lg" hover className="h-full min-w-0 border border-white/70 shadow-sm dark:border-white/10">
+                    <Card variant="liquid" padding="lg" hover className="h-full min-w-0 border border-white/70 dark:border-white/10">
                       {servico.categoria && <Badge variant="neutral">{servico.categoria.nome}</Badge>}
-                      <h3 className="mt-3 break-words text-lg font-bold text-ink transition-colors group-hover:text-orange-700 dark:text-cream dark:group-hover:text-orange-300">
+                      <h3 className="mt-3 break-words text-lg font-semibold text-ink transition-colors group-hover:text-orange-700 dark:text-cream dark:group-hover:text-orange-300">
                         {servico.titulo}
                       </h3>
                       <p className="mt-3 break-words text-sm leading-relaxed text-neutral-600 dark:text-cream-text">
                         {servico.descricao?.trim() || 'Consulte os detalhes deste serviço.'}
                       </p>
                       <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-card-border pt-4">
-                        <span className="break-words text-sm font-bold text-orange-700 dark:text-orange-300">
+                        <span className="break-words text-sm font-semibold text-orange-700 dark:text-orange-300">
                           {precoServico(servico.preco, servico.preco_tipo)}
                         </span>
                         <span className="inline-flex min-h-[44px] items-center text-sm font-semibold text-ink dark:text-cream">
@@ -315,14 +306,14 @@ export default async function ProfissionalPublicoPage({ params }: { params: Para
 
           <section className="mt-12" aria-labelledby="relacionados-titulo">
             <div className="mb-5">
-              <h2 id="relacionados-titulo" className="text-2xl font-bold text-ink dark:text-cream">Serviços relacionados</h2>
+              <h2 id="relacionados-titulo" className="text-2xl font-semibold text-ink dark:text-cream">Serviços relacionados</h2>
               <p className="mt-1 text-sm text-neutral-600 dark:text-cream-text">Outras opções aprovadas na mesma área de actuação.</p>
             </div>
             {relacionados.length > 0 ? (
               <div className="grid min-w-0 grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
                 {relacionados.map((servico) => (
-                  <Link key={servico.id} href={`/servico/${servico.slug}`} className="group block min-w-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500">
-                    <Card variant="liquid" padding="md" hover className="h-full min-w-0 border border-white/70 shadow-sm dark:border-white/10">
+                  <Link key={servico.id} href={`/servico/${servico.slug}`} className="group block min-w-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500">
+                    <Card variant="liquid" padding="md" hover className="h-full min-w-0 border border-white/70 dark:border-white/10">
                       <h3 className="break-words text-lg font-semibold text-ink group-hover:text-orange-700 dark:text-cream dark:group-hover:text-orange-300">{servico.titulo}</h3>
                       <p className="mt-3 break-words text-sm font-semibold text-orange-700 dark:text-orange-300">{precoServico(servico.preco, servico.preco_tipo)}</p>
                       <p className="mt-2 break-words text-sm text-neutral-600 dark:text-cream-text">

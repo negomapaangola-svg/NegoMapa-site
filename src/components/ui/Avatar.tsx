@@ -44,7 +44,7 @@ export function Avatar({
       priority={priority}
       className={cn('rounded-full object-cover', className)}
       fallback={
-        <span className="flex h-full w-full items-center justify-center bg-orange-50 font-heading text-sm font-bold text-orange-600 dark:bg-orange-950/30 dark:text-orange-300">
+        <span className="flex h-full w-full items-center justify-center bg-neutral-50 text-sm font-semibold text-orange-600 dark:bg-neutral-800 dark:text-orange-300">
           {iniciais(name)}
         </span>
       }

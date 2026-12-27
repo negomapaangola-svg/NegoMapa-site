@@ -20,11 +20,11 @@ export default async function AdminMessagesPage() {
 
   return (
     <MainLayout>
-      <main className="min-h-screen bg-cream px-4 py-8 dark:bg-navy-dark sm:px-6">
+      <main className="min-h-screen bg-white px-4 py-8 dark:bg-navy-dark sm:px-6">
         <div className="mx-auto max-w-6xl">
           <header className="mb-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-orange-600 dark:text-orange-400">Administração</p>
-            <h1 className="mt-2 text-3xl font-bold text-ink dark:text-cream">Mensagens</h1>
+            <p className="text-xs font-semibold text-orange-600 dark:text-orange-400">Administração</p>
+            <h1 className="mt-2 text-2xl font-semibold text-ink dark:text-cream">Mensagens</h1>
             <p className="mt-2 max-w-2xl text-sm text-neutral-600 dark:text-cream-text/70">Pedidos de contacto enviados pelos utilizadores. As conversas privadas entre utilizadores permanecem separadas.</p>
           </header>
           {messages === null ? (

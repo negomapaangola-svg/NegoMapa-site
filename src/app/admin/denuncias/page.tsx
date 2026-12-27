@@ -111,10 +111,10 @@ export default async function AdminDenunciasPage({
 
   return (
     <MainLayout>
-      <div className="p-6 md:p-8 bg-cream dark:bg-navy-dark">
+      <div className="p-6 md:p-8 bg-white dark:bg-navy-dark">
         <div className="max-w-7xl mx-auto">
           <div className="mb-8">
-            <h1 className="text-3xl font-bold text-ink dark:text-cream">Moderação de Denúncias</h1>
+            <h1 className="text-2xl font-semibold text-ink dark:text-cream">Moderação de Denúncias</h1>
             <p className="text-neutral-500 dark:text-cream-text/70 mt-1">
               Gerir e resolver denúncias reportadas por utilizadores
             </p>
@@ -122,7 +122,7 @@ export default async function AdminDenunciasPage({
 
           <Card variant="default" padding="md" className="mb-6 border-card-border">
             <details className="group">
-              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-2 py-1 text-sm font-semibold text-ink hover:bg-cream/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:text-cream dark:hover:bg-neutral-800">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-2 py-1 text-sm font-semibold text-ink hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:text-cream dark:hover:bg-neutral-800">
                 <span>Filtros{(filtros.estado || filtros.tipo_alvo) && <span className="ml-2 text-xs font-normal text-neutral-500">({Number(Boolean(filtros.estado)) + Number(Boolean(filtros.tipo_alvo))})</span>}</span>
                 <span aria-hidden="true" className="text-orange-700 dark:text-orange-300 transition-transform group-open:rotate-180">⌄</span>
               </summary>
@@ -194,7 +194,7 @@ export default async function AdminDenunciasPage({
                                 href={`/${denuncia.alvoInfo.tipo.toLowerCase() === 'empresa' ? 'empresa' : denuncia.alvoInfo.tipo.toLowerCase()}/${denuncia.alvoInfo.slug}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-orange-500 dark:text-orange-400 hover:underline"
+                                className="text-orange-700 dark:text-orange-400 hover:underline"
                               >
                                 Ver pública
                               </a>

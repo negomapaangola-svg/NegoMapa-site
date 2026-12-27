@@ -8,10 +8,10 @@ export function RecomendacoesCliente({ itens }: { itens: RecomendacaoDescobrir[]
     <section className="mb-10" aria-labelledby="recomendado-titulo">
       <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-orange-600 dark:text-orange-400">
+          <p className="text-sm font-semibold text-orange-600 dark:text-orange-400">
             Selecção para descobrir
           </p>
-          <h2 id="recomendado-titulo" className="text-2xl font-bold text-ink dark:text-cream">
+          <h2 id="recomendado-titulo" className="text-2xl font-semibold text-ink dark:text-cream">
             Recomendado para si
           </h2>
           <p className="mt-1 text-sm text-neutral-600 dark:text-cream-text">
@@ -27,10 +27,10 @@ export function RecomendacoesCliente({ itens }: { itens: RecomendacaoDescobrir[]
               <Card
                 variant="liquid"
                 padding="md"
-                className="flex h-full flex-col border-white/70 bg-white/75 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-neutral-900/70"
+                className="flex h-full flex-col border-white/70 bg-white/75 backdrop-blur-xl dark:border-white/10 dark:bg-neutral-900/70"
               >
                 <div className="mb-3 flex items-center justify-between gap-2">
-                  <span className="rounded-full bg-orange-100 px-3 py-1 text-xs font-semibold text-orange-800 dark:bg-orange-900/40 dark:text-orange-200">
+                  <span className="rounded-full bg-neutral-100 px-3 py-1 text-xs font-semibold text-orange-800 dark:bg-neutral-800 dark:text-orange-200">
                     {item.tipo === 'produto' ? 'Produto' : 'Serviço'}
                   </span>
                   {item.categoria && (
@@ -42,7 +42,7 @@ export function RecomendacoesCliente({ itens }: { itens: RecomendacaoDescobrir[]
                 <h3 className="line-clamp-2 text-lg font-semibold text-ink dark:text-cream">
                   {item.titulo}
                 </h3>
-                <p className="mt-2 font-bold text-orange-600 dark:text-orange-400">
+                <p className="mt-2 font-semibold text-orange-600 dark:text-orange-400">
                   {item.preco === null || item.preco_tipo === 'sob_consulta'
                     ? 'Sob consulta'
                     : `${formatCurrency(item.preco)}`}

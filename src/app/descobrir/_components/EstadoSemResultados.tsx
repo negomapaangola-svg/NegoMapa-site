@@ -8,7 +8,7 @@ interface EstadoSemResultadosProps {
 }
 
 const botaoSugestao =
-  'inline-flex min-h-[44px] items-center justify-center rounded-[4px] border border-card-border bg-white px-4 text-sm font-semibold text-ink hover:border-orange-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:bg-neutral-700 dark:text-cream';
+  'inline-flex min-h-[44px] items-center justify-center rounded-lg border border-card-border bg-white px-4 text-sm font-semibold text-ink hover:border-orange-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:bg-neutral-700 dark:text-cream';
 
 export function EstadoSemResultados({ params, categorias }: EstadoSemResultadosProps) {
   const pesquisa = params.q ? `“${params.q}”` : 'os critérios escolhidos';
@@ -16,7 +16,7 @@ export function EstadoSemResultados({ params, categorias }: EstadoSemResultadosP
   const outrasCategorias = categorias.filter((c) => c.slug !== params.categoria).slice(0, 6);
 
   return (
-    <div className="rounded-xl border border-dashed border-card-border bg-white/70 p-6 text-center shadow-sm dark:bg-neutral-800/70 sm:p-10">
+    <div className="rounded-lg border border-dashed border-card-border bg-white/70 p-6 text-center dark:bg-neutral-800/70 sm:p-10">
       <h2 className="text-xl font-semibold text-ink dark:text-cream">
         Não encontrámos resultados para {pesquisa} em {local}.
       </h2>

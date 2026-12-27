@@ -23,11 +23,11 @@ export default async function EditarVagaPage({
 
   return (
     <MainLayout>
-      <section className="min-h-[60vh] bg-cream px-4 py-10 dark:bg-navy-dark">
+      <section className="min-h-[60vh] bg-white px-4 py-10 dark:bg-navy-dark">
         <div className="mx-auto max-w-3xl">
           <Card variant="liquid" padding="lg">
             <CardHeader>
-              <CardTitle as="h1" className="text-2xl md:text-3xl">Editar vaga</CardTitle>
+              <CardTitle as="h1" className="text-2xl md:text-2xl">Editar vaga</CardTitle>
               <p className="text-sm text-neutral-600 dark:text-cream-text">Empresa: {company.name}</p>
             </CardHeader>
             <CardContent>

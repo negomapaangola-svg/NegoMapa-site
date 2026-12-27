@@ -92,7 +92,7 @@ export function NotificacoesLista({ notificacoes }: Props) {
       </div>
 
       {erro && (
-        <div role="alert" className="px-4 py-3 rounded-[4px] border border-red-300 bg-red-50 text-red-800 dark:bg-red-900/20 dark:text-red-300 dark:border-red-800">
+        <div role="alert" className="px-4 py-3 rounded-lg border border-red-300 bg-red-50 text-red-800 dark:bg-red-900/20 dark:text-red-300 dark:border-red-800">
           {erro}
         </div>
       )}
@@ -107,10 +107,10 @@ export function NotificacoesLista({ notificacoes }: Props) {
             tabIndex={notificacao.lida ? undefined : 0}
             onClick={() => aoClicarCartao(notificacao)}
             onKeyDown={(evento) => aoTeclarCartao(evento, notificacao)}
-            className={`p-4 rounded-[4px] border border-card-border space-y-2 ${
+            className={`p-4 rounded-lg border border-card-border space-y-2 ${
               notificacao.lida
                 ? 'bg-white/30 dark:bg-neutral-800/30'
-                : 'bg-orange-50 dark:bg-orange-900/20 cursor-pointer hover:border-orange-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500'
+                : 'bg-neutral-50 dark:bg-neutral-800 cursor-pointer hover:border-orange-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500'
             }`}
           >
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
