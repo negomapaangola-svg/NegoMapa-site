@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { FormSubmitButton } from '@/components/ui/FormSubmitButton'
+import { TurnstileWidget, TURNSTILE_ATIVO } from '@/components/auth/TurnstileWidget'
 
 type Props = {
   status: string
@@ -12,6 +13,8 @@ type Props = {
 export function AcoesConta({ status, desativarAction, eliminarAction }: Props) {
   const [modal, setModal] = useState<'desativar' | 'eliminar' | null>(null)
   const [confirmacao, setConfirmacao] = useState('')
+  const [palavraPasse, setPalavraPasse] = useState('')
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
 
   if (status === 'deleted') return <p className="text-sm text-red-700">Esta conta foi eliminada.</p>
   if (status === 'deactivated' || status === 'pending_deletion') {
@@ -20,8 +23,8 @@ export function AcoesConta({ status, desativarAction, eliminarAction }: Props) {
 
   return <>
     <div className="flex flex-wrap gap-3">
-      <button type="button" onClick={() => setModal('desativar')} className="min-h-11 rounded-lg border border-amber-500 px-4 text-sm font-semibold text-amber-800">Desactivar conta</button>
-      <button type="button" onClick={() => { setConfirmacao(''); setModal('eliminar') }} className="min-h-11 rounded-lg bg-red-700 px-4 text-sm font-semibold text-white">Eliminar conta</button>
+      <button type="button" onClick={() => setModal('desativar')} className="min-h-11 rounded-xl border border-amber-500 px-4 text-sm font-semibold text-amber-800">Desactivar conta</button>
+      <button type="button" onClick={() => { setConfirmacao(''); setPalavraPasse(''); setCaptchaToken(null); setModal('eliminar') }} className="min-h-11 rounded-xl bg-red-700 px-4 text-sm font-semibold text-white">Eliminar conta</button>
     </div>
     {modal && <div role="presentation" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) setModal(null) }}>
       <section role="dialog" aria-modal="true" aria-labelledby="confirmar-acao-conta" className="w-full max-w-lg space-y-4 rounded-lg bg-white p-6 shadow-xl dark:bg-slate-900">
@@ -39,9 +42,14 @@ export function AcoesConta({ status, desativarAction, eliminarAction }: Props) {
             <label className="block space-y-1.5 text-sm font-medium">Escreva ELIMINAR para confirmar
               <input name="confirmacao" value={confirmacao} onChange={e => setConfirmacao(e.target.value)} required autoComplete="off" className="min-h-11 w-full rounded-lg border border-red-300 bg-white px-3 dark:bg-slate-950" />
             </label>
+            <label className="block space-y-1.5 text-sm font-medium">Palavra-passe actual
+              <input name="palavra_passe" type="password" value={palavraPasse} onChange={e => setPalavraPasse(e.target.value)} required autoComplete="current-password" className="min-h-11 w-full rounded-xl border border-red-300 bg-white px-3 dark:bg-slate-950" />
+            </label>
+            <input type="hidden" name="captchaToken" value={captchaToken ?? ''} />
+            <TurnstileWidget onToken={setCaptchaToken} />
             <div className="flex flex-wrap justify-end gap-2">
-              <button type="button" onClick={() => setModal(null)} className="min-h-11 rounded-lg border px-4 text-sm">Cancelar</button>
-              <FormSubmitButton pendingText="A eliminar…" disabled={confirmacao !== 'ELIMINAR'} className="min-h-11 rounded-lg bg-red-700 px-4 text-sm font-semibold text-white">Eliminar permanentemente</FormSubmitButton>
+              <button type="button" onClick={() => setModal(null)} className="min-h-11 rounded-xl border px-4 text-sm">Cancelar</button>
+              <FormSubmitButton pendingText="A eliminar…" disabled={confirmacao !== 'ELIMINAR' || !palavraPasse || (TURNSTILE_ATIVO && !captchaToken)} className="min-h-11 rounded-xl bg-red-700 px-4 text-sm font-semibold text-white">Eliminar permanentemente</FormSubmitButton>
             </div>
           </form>
         </>}

@@ -23,9 +23,6 @@ export function PaginaLegal({ titulo, descricao, atualizadoEm, children }: Pagin
               <p className="text-sm text-neutral-500 dark:text-cream-text/70">Última atualização: {atualizadoEm}</p>
             </CardHeader>
             <CardContent className="mt-6 space-y-8 text-neutral-700 dark:text-cream-text leading-relaxed">
-              <div className="p-4 rounded-lg border border-yellow-200 bg-yellow-50 dark:border-yellow-800 dark:bg-yellow-900/20 text-sm text-yellow-800 dark:text-yellow-300">
-                Versão preliminar. Este texto está sujeito a revisão final pelo responsável da plataforma antes de ser considerado definitivo.
-              </div>
               {children}
             </CardContent>
           </Card>

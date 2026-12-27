@@ -5,10 +5,24 @@ import { revalidatePath } from 'next/cache'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { PROVINCIAS_ANGOLA } from '@/lib/listas-selecao'
 import { isAdmin } from '@/lib/auth'
+import { cadastroClienteCompleto } from '@/lib/cadastro-cliente'
 
 type PerfilInput = { nome: string; telefone: string; whatsapp: string; avatar_url: string }
 const emailValido = (v: string) => v.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)
 function contactoValido(v: string) { return !v || (v.length <= 20 && /^\+?[0-9\s().-]{7,20}$/.test(v) && v.replace(/\D/g, '').length >= 7 && v.replace(/\D/g, '').length <= 15) }
+
+// Cadastro de cliente concluído = nome, telefone, província e município preenchidos.
+// Mantém profiles.profile_completed_at alinhado com esses campos: data quando completo, NULL quando não.
+async function sincronizarCadastroCliente(supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>, userId: string) {
+  const { data } = await supabase.from('profiles')
+    .select('account_type,nome,telefone,localizacao_provincia,localizacao_municipio,profile_completed_at')
+    .eq('id', userId).maybeSingle()
+  if (!data || data.account_type !== 'cliente') return
+  const completo = cadastroClienteCompleto(data)
+  const jaConcluido = data.profile_completed_at != null
+  if (completo === jaConcluido) return
+  await supabase.from('profiles').update({ profile_completed_at: completo ? new Date().toISOString() : null }).eq('id', userId)
+}
 
 async function sessao() {
   const supabase = await createSupabaseServerClient()
@@ -53,6 +67,7 @@ export async function actualizarPerfilPessoal(input: PerfilInput) {
     }
     const { data, error } = await supabase.from('profiles').update({ nome, telefone: telefone || null, whatsapp: whatsapp || null, avatar_url }).eq('id', user.id).select('id').maybeSingle()
     if (error || !data) return { ok: false, message: 'Não foi possível guardar o perfil. Verifique a sessão e tente novamente.' }
+    await sincronizarCadastroCliente(supabase, user.id)
     revalidatePath('/perfil')
     return { ok: true, message: 'Perfil pessoal actualizado.' }
   } catch (e) {
@@ -93,6 +108,7 @@ export async function actualizarLocalizacaoCliente(input: { provincia: unknown; 
       if (error) console.error('Erro ao guardar localização do cliente. Código:', error.code);
       return { ok: false, message: 'Não foi possível guardar a localização. Verifique as permissões da conta e tente novamente.' };
     }
+    await sincronizarCadastroCliente(supabase, user.id);
     revalidatePath('/perfil'); revalidatePath('/servicos'); revalidatePath('/descobrir'); revalidatePath('/profissionais'); revalidatePath('/empresas');
     return { ok: true, message: 'Localização administrativa guardada.' };
   } catch (e) { return { ok: false, message: e instanceof Error ? e.message : 'Erro ao guardar a localização.' }; }
@@ -119,6 +135,7 @@ export async function removerLocalizacaoCliente() {
       if (error) console.error('Erro ao remover localização do cliente. Código:', error.code);
       return { ok: false, message: 'Não foi possível remover a localização. Verifique as permissões da conta e tente novamente.' };
     }
+    await sincronizarCadastroCliente(supabase, user.id);
     revalidatePath('/perfil'); revalidatePath('/servicos'); revalidatePath('/descobrir'); revalidatePath('/profissionais'); revalidatePath('/empresas');
     return { ok: true, message: 'Localização e consentimento removidos.' };
   } catch (e) { return { ok: false, message: e instanceof Error ? e.message : 'Erro ao remover a localização.' }; }

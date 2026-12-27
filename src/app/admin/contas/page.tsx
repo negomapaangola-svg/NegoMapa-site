@@ -9,8 +9,8 @@ export const dynamic = 'force-dynamic'
 export const revalidate = 0
 
 export const metadata: Metadata = {
-  title: 'Eliminar conta | Administração NegóMapa',
-  description: 'Desactivação segura e auditada de contas.',
+  title: 'Suspender conta | Administração NegóMapa',
+  description: 'Suspensão segura e auditada de contas.',
 }
 
 export default async function AdminAccountDeletionPage() {
@@ -23,10 +23,10 @@ export default async function AdminAccountDeletionPage() {
       <main className="min-h-screen bg-white px-4 py-7 dark:bg-navy-dark sm:px-6 lg:py-9">
         <div className="mx-auto max-w-6xl space-y-7">
           <header className="border-b border-slate-200 pb-5 dark:border-slate-700">
-            <p className="text-xs font-semibold text-orange-700 dark:text-orange-400">Área restrita</p>
-            <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950 dark:text-white">Eliminar conta</h1>
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-orange-700 dark:text-orange-400">Área restrita</p>
+            <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950 dark:text-white">Suspender conta</h1>
             <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-300">
-              Desactivação administrativa de clientes, profissionais e empresas, com confirmação obrigatória e histórico de auditoria.
+              Suspensão administrativa de clientes, profissionais e empresas, com confirmação obrigatória e histórico de auditoria.
             </p>
           </header>
 

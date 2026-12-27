@@ -6,7 +6,7 @@ import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { MainLayout } from '@/components/layout/MainLayout'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card'
 import { EscolhaTipoConta } from '@/components/perfil/EscolhaTipoConta'
-import { escolherTipoConta } from '@/lib/actions/perfil-pessoal'
+import { cadastroClienteCompleto } from '@/lib/cadastro-cliente'
 
 export const metadata: Metadata = {
   title: 'Tipo de conta | NegóMapa',
@@ -47,16 +47,12 @@ export default async function EscolherTipoPage({ searchParams }: { searchParams:
   const user = await getUser()
   if (!user) redirect('/login?redirectTo=' + encodeURIComponent('/escolher-tipo?tipo=' + (tipo ?? '')))
 
-  if (tipo === 'cliente' || tipo === 'profissional' || tipo === 'empresa') {
-    const escolha = await escolherTipoConta('cliente')
-    if (!escolha.ok) redirect('/escolher-tipo?erro=tipo')
-    redirect(tipo === 'cliente' ? '/cadastrar-cliente' : tipo === 'profissional' ? '/cadastrar-profissional' : '/cadastrar-empresa')
-  }
-
+  // Esta página só lê. A escrita (criar o papel de cliente) é feita pelo
+  // botão do componente cliente ou pelo callback de autenticação, nunca no render.
   const supabase = await createSupabaseServerClient()
   const { data: perfil, error } = await supabase
     .from('profiles')
-    .select('account_type')
+    .select('account_type,nome,telefone,localizacao_provincia,localizacao_municipio')
     .eq('id', user.id)
     .maybeSingle()
   if (error) throw new Error('Não foi possível verificar o tipo de conta.')
@@ -66,10 +62,11 @@ export default async function EscolherTipoPage({ searchParams }: { searchParams:
 
   const temTipo = Boolean(perfil?.account_type)
   const eCliente = perfil?.account_type === 'cliente'
+  const cadastroClienteConcluido = cadastroClienteCompleto(perfil)
 
   return (
-    <MainLayout>
-      <section className="min-h-[70vh] bg-white px-4 py-12 dark:bg-navy-dark sm:py-16">
+    <MainLayout ocultarCabecalho={!temTipo || (eCliente && !cadastroClienteConcluido)}>
+      <section className="min-h-[70vh] bg-cream px-4 py-12 dark:bg-navy-dark sm:py-16">
         <div className="mx-auto max-w-5xl">
           <header className="mx-auto mb-9 max-w-2xl text-center">
             <p className="text-sm font-semibold text-orange-600 dark:text-orange-300">Tipos de conta</p>
@@ -98,18 +95,15 @@ export default async function EscolherTipoPage({ searchParams }: { searchParams:
                   {o.tipo === 'cliente' && eCliente && (
                     <p className="text-sm font-medium text-sky-800 dark:text-sky-200">A sua conta atual.</p>
                   )}
-                  {o.tipo !== 'cliente' && eCliente && (
-                    <Link
-                      href={o.tipo === 'profissional' ? '/cadastrar-profissional' : '/cadastrar-empresa'}
-                      className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-orange-500 bg-white px-3 py-2 text-sm font-semibold text-orange-600 transition-all duration-200 hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 dark:border-orange-400 dark:bg-transparent dark:text-orange-300 dark:hover:bg-neutral-800 dark:focus-visible:ring-offset-neutral-950"
-                    >
-                      {o.tipo === 'profissional' ? 'Tornar-me profissional' : 'Tornar-me empresa'}
+                  {o.tipo === 'cliente' && eCliente && !cadastroClienteConcluido && (
+                    <Link href="/cadastrar-cliente" className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-sky-500 bg-white px-3 py-2 font-heading text-sm font-bold text-sky-700 transition-all duration-200 hover:bg-sky-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 dark:border-sky-400 dark:bg-transparent dark:text-sky-200 dark:hover:bg-sky-950/40">
+                      Completar cadastro
                     </Link>
                   )}
                   {o.tipo !== 'cliente' && eCliente && (
                     <Link
                       href={o.tipo === 'profissional' ? '/cadastrar-profissional' : '/cadastrar-empresa'}
-                      className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-orange-500 bg-white px-3 py-2 text-sm font-semibold text-orange-600 hover:bg-neutral-50 dark:border-orange-400 dark:bg-transparent dark:text-orange-300"
+                      className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-orange-500 bg-white px-3 py-2 font-heading text-sm font-bold text-orange-600 transition-all duration-200 hover:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 dark:border-orange-400 dark:bg-transparent dark:text-orange-300 dark:hover:bg-orange-950/40 dark:focus-visible:ring-offset-neutral-950"
                     >
                       {o.tipo === 'profissional' ? 'Tornar-me profissional' : 'Tornar-me empresa'}
                     </Link>

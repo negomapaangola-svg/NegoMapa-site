@@ -14,6 +14,8 @@ export const metadata: Metadata = {
 export default async function CadastrarProfissionalPage() {
   if (await isAdmin()) redirect('/admin')
   const contexto = await obterContextoUtilizador()
+  // O formulário só se mostra a quem tem sessão; sem sessão, entra-se primeiro.
+  if (!contexto.autenticado || !contexto.userId) redirect('/login?redirectTo=' + encodeURIComponent('/cadastrar-profissional'))
   if (contexto.empresa) redirect('/empresa/painel')
   if (contexto.profissional) redirect('/profissional/painel')
   if (contexto.autenticado && contexto.accountType !== 'cliente') redirect('/')
@@ -23,7 +25,7 @@ export default async function CadastrarProfissionalPage() {
   return (
     <MainLayout className="py-4 px-2 sm:px-4">
       <div className="mx-auto w-full">
-        <CadastroProfissionalForm categorias={categorias} />
+        <CadastroProfissionalForm categorias={categorias} userId={contexto.userId} />
       </div>
     </MainLayout>
   )

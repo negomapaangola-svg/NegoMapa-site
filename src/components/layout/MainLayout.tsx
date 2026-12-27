@@ -12,6 +12,8 @@ interface MainLayoutProps {
   children: ReactNode;
   className?: string;
   hideGlobalSearch?: boolean;
+  // Oculta o cabeçalho (navegação da conta) em fluxos de cadastro ainda por concluir.
+  ocultarCabecalho?: boolean;
 }
 
 const ADMIN_LINKS = [
@@ -25,12 +27,12 @@ const ADMIN_LINKS = [
   { href: '/admin/denuncias', label: 'Denúncias' },
 ];
 
-export function MainLayout({ children, className, hideGlobalSearch = false }: MainLayoutProps) {
+export function MainLayout({ children, className, hideGlobalSearch = false, ocultarCabecalho = false }: MainLayoutProps) {
   const pathname = usePathname();
   const isAdminArea = pathname === '/admin' || pathname.startsWith('/admin/');
   return (
     <div className={cn('min-h-screen flex flex-col overflow-x-hidden', className)}>
-      <Header hideGlobalSearch={hideGlobalSearch} />
+      {!ocultarCabecalho ? <Header hideGlobalSearch={hideGlobalSearch} /> : null}
       <BotaoRecuar />
       {isAdminArea ? (
         <nav aria-label="Navegação administrativa" className="border-b border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-950">
