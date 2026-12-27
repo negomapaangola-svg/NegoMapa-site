@@ -1,5 +1,6 @@
 "use client"
 
+import { FolhaInferior } from '@/components/ui/FolhaInferior';
 import * as React from "react"
 import { useParams } from "next/navigation"
 import Link from "next/link"
@@ -156,10 +157,11 @@ function EmpresaContent() {
         <div className="w-full [&_button]:min-h-11 [&_button]:w-full [&_a]:min-h-11 [&_a]:w-full"><BotaoContactarEmpresa empresaId={empresa.id} visivel={podeContactar} className="w-full [&>button]:w-full" /></div>
         {empresa.whatsapp && <div className="w-full [&_a]:min-h-11 [&_a]:w-full [&_a]:justify-center [&_button]:w-full"><ProfissionalWhatsApp whatsapp={empresa.whatsapp} tipoEntidade="empresa" /></div>}
       </section>}
-      {(endereco || empresa.horario_atendimento) && <section aria-label="Informações rápidas" className="grid min-w-0 gap-4 rounded-lg border border-card-border p-4 sm:grid-cols-2">
-        {endereco && <div className="min-w-0"><h2 className="text-sm font-semibold">Endereço</h2><p className="mt-1 break-words text-sm text-neutral-600 dark:text-cream-text">{endereco}</p></div>}
-        {empresa.horario_atendimento && <div className="min-w-0"><h2 className="text-sm font-semibold">Horário de atendimento</h2><p className="mt-1 whitespace-pre-wrap break-words text-sm text-neutral-600 dark:text-cream-text">{empresa.horario_atendimento}</p></div>}
-      </section>}
+      {(endereco || empresa.horario_atendimento || empresa.referencia_localizacao) && <FolhaInferior rotulo="Endereço e horário" resumo={localizacao || undefined}>
+        {endereco && <div><h3 className="text-sm font-semibold">Endereço</h3><p className="mt-1 break-words text-sm">{endereco}</p></div>}
+        {empresa.referencia_localizacao && <div><h3 className="text-sm font-semibold">Referência</h3><p className="mt-1 break-words text-sm">{empresa.referencia_localizacao}</p></div>}
+        {empresa.horario_atendimento && <div><h3 className="text-sm font-semibold">Horário de atendimento</h3><p className="mt-1 whitespace-pre-wrap break-words text-sm">{empresa.horario_atendimento}</p></div>}
+      </FolhaInferior>}
       {abas.length > 0 && <section className="min-w-0 space-y-4">
         <div role="tablist" aria-label="Conteúdos da empresa" className="flex flex-wrap gap-1 border-b border-card-border">
           {abas.map((item) => <button key={item.id} id={`empresa-aba-${item.id}`} type="button" role="tab" aria-selected={selecionada === item.id} aria-controls={`empresa-painel-${item.id}`} onClick={() => setAba(item.id)} onKeyDown={(event) => {
@@ -177,8 +179,9 @@ function EmpresaContent() {
           {item.id === "avaliacoes" && <div className="space-y-5">{avaliacoesCarregando ? <p role="status" className="py-4 text-center">Carregando avaliações...</p> : <AvaliacoesProfissional avaliacoes={avaliacoes} resumo={media} tipoEntidade="empresa" />}{userId && <ReviewForm alvo={alvo} userId={userId} />}</div>}
         </div>)}
       </section>}
-      {(endereco || empresa.referencia_localizacao) && <section aria-labelledby="empresa-localizacao" className="space-y-2 rounded-lg border border-card-border p-4"><h2 id="empresa-localizacao" className="text-lg font-semibold">Localização</h2>{endereco && <p className="break-words text-sm text-neutral-600 dark:text-cream-text">{endereco}</p>}{empresa.referencia_localizacao && <p className="break-words text-sm text-neutral-600 dark:text-cream-text">Referência: {empresa.referencia_localizacao}</p>}</section>}
-      <section className="space-y-3 border-t border-card-border pt-4"><SectionHeader title="Segurança" />{userId ? <ReportForm alvo={alvoDenuncia} userId={userId} triggerLabel="Denunciar esta empresa" /> : <EmptyState title="Denúncia indisponível" description="Crie uma conta para denunciar informações desta empresa." />}</section>
+      <FolhaInferior rotulo="Segurança e denúncia">
+        {userId ? <ReportForm alvo={alvoDenuncia} userId={userId} triggerLabel="Denunciar esta empresa" /> : <EmptyState title="Denúncia indisponível" description="Crie uma conta para denunciar informações desta empresa." />}
+      </FolhaInferior>
     </div>
     {linkWhatsAppValido(empresa.whatsapp) && <BarraAcaoMovel acoes={[{ rotulo: 'Contactar no WhatsApp', href: linkWhatsAppValido(empresa.whatsapp) as string, variante: 'whatsapp', externa: true }]} />}
   </MainLayout>

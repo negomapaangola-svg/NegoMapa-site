@@ -1,4 +1,5 @@
 import { Metadata } from "next"
+import { EditorialPageImage } from "@/components/ui/EditorialPageImage"
 import { MainLayout } from "@/components/layout/MainLayout"
 import { getVagasPublicas, VagaPublic, VagasPublicasResult } from "@/lib/actions/vagas-public"
 import { VagasContent } from "./_components/VagasContent"
@@ -78,6 +79,7 @@ export default async function VagasPage({ searchParams }: { searchParams: Search
     <MainLayout>
       <div className="p-6 md:p-8 bg-white dark:bg-navy-dark">
         <div className="max-w-7xl mx-auto">
+          <EditorialPageImage src="/images/home/vagas.webp" alt="Candidata numa conversa de entrevista profissional" />
           <div className="mb-6">
             <h1 className="text-2xl md:text-3xl font-semibold text-ink dark:text-cream">
               Vagas de Emprego

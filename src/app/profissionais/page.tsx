@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { EditorialPageImage } from '@/components/ui/EditorialPageImage';
 import Link from 'next/link';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { listarProfissionaisPublicos, obterProfissionaisContactoPorIds, type ProfissionalPublico } from '@/lib/actions/profissionais-publicos';
@@ -50,6 +51,7 @@ export default async function ProfissionaisPage({ searchParams }: { searchParams
   return <MainLayout>
     <section className="bg-white py-8 dark:bg-navy-dark lg:py-10">
       <div className="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
+        <EditorialPageImage src="/images/home/profissionais.webp" alt="Profissional de costura no seu espaço de trabalho" />
         <PageHeader title="Profissionais" description="Encontre profissionais qualificados por área e localização em Angola." />
         <SearchBar action="/profissionais" defaultValue={filtros.q} placeholder="Nome, serviço ou província" />
         <FilterChips value={filtros.categoria} items={[

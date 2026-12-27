@@ -1,3 +1,4 @@
+import { FolhaInferior } from '@/components/ui/FolhaInferior';
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -310,20 +311,12 @@ export default async function VagaDetailPage({
               </div>
 
               {vaga.requisitos && vaga.requisitos.trim() && (
-                <div className="prose prose-neutral dark:prose-invert max-w-none border-t border-card-border dark:border-neutral-800 pt-6">
-                  <h2 className="text-xl font-semibold text-ink dark:text-cream mb-3">
-                    Requisitos
-                  </h2>
-                  <div className="whitespace-pre-wrap text-neutral-700 dark:text-cream-text leading-relaxed">
-                    {vaga.requisitos}
-                  </div>
-                </div>
+                <FolhaInferior rotulo="Requisitos">
+                  <p className="whitespace-pre-wrap leading-relaxed">{vaga.requisitos}</p>
+                </FolhaInferior>
               )}
 
-              <div id="candidatar" className="scroll-mt-24 border-t border-card-border dark:border-neutral-800 pt-6">
-                <h2 className="text-xl font-semibold text-ink dark:text-cream mb-4">
-                  Candidatar-se
-                </h2>
+              <FolhaInferior id="candidatar" destaque rotulo="Candidatar-se">
                 {user ? (
                   <CandidaturaForm vagaId={vaga.id} nomeInicial={nomeInicial} contactoInicial={contactoInicial} />
                 ) : (
@@ -338,17 +331,9 @@ export default async function VagaDetailPage({
                     </Link>
                   </div>
                 )}
-              </div>
+              </FolhaInferior>
 
-              <div className="pt-4 border-t border-card-border dark:border-neutral-800">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-lg font-semibold text-ink dark:text-cream">Segurança</h2>
-                  {user && <ReportForm alvo={alvoDenuncia} userId={user.id} triggerLabel="Denunciar esta vaga" />}
-                </div>
-              </div>
-
-              <div className="pt-6 border-t border-card-border dark:border-neutral-800">
-                <h2 className="text-lg font-semibold text-ink dark:text-cream mb-4">Avalia\u00e7\u00f5es</h2>
+              <FolhaInferior rotulo="Avaliações" resumo={media.total > 0 ? `${media.media.toFixed(1)} · ${media.total} avaliação(ões)` : 'Sem avaliações'}>
                 <div className="space-y-6">
                   <div className="flex items-center gap-4">
                     <Rating media={media.media} total={media.total} size="lg" />
@@ -389,14 +374,19 @@ export default async function VagaDetailPage({
                       ))}
                     </div>
                   ) : (
-                    <p className="text-neutral-500 dark:text-cream-text/70 text-center py-8">Sem avalia\u00e7\u00f5es</p>
+                    <p className="text-neutral-500 dark:text-cream-text/70 text-center py-8">Sem avaliações</p>
                   )}
 
                   {user && (
                     <ReviewForm alvo={alvo} userId={user.id} />
                   )}
                 </div>
-              </div>
+              </FolhaInferior>
+
+              <FolhaInferior rotulo="Segurança e denúncia">
+                {user ? <ReportForm alvo={alvoDenuncia} userId={user.id} triggerLabel="Denunciar esta vaga" /> : <p className="text-sm">Entre na sua conta para denunciar esta vaga.</p>}
+              </FolhaInferior>
+
             </CardContent>
           </Card>
         </div>

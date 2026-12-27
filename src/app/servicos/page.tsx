@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { EditorialPageImage } from '@/components/ui/EditorialPageImage';
 import Image from 'next/image';
 import { IMAGENS } from '@/lib/imagens';
 import { createSupabaseServerClient } from '@/lib/supabase-server';
@@ -262,6 +263,7 @@ export default async function ServicosPage({
     <MainLayout>
       <section className="py-8 lg:py-10 bg-white dark:bg-navy-dark" aria-labelledby="servicos-title">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <EditorialPageImage src="/images/home/servicos.webp" alt="Técnico angolano a trabalhar numa instalação eléctrica" />
           <div className="max-w-3xl mb-6">
             <h1 id="servicos-title" className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink dark:text-cream">
               Serviços Profissionais
@@ -271,7 +273,9 @@ export default async function ServicosPage({
             </p>
           </div>
 
-          <div className="mb-8 rounded-lg border border-card-border p-4 sm:p-6">
+          <div className="relative mb-8 overflow-hidden rounded-lg border border-card-border p-4 sm:p-6">
+            <Image src={IMAGENS.fundoPadrao} alt="" fill sizes="100vw" className="object-cover" />
+            <div className="absolute inset-0 bg-white/85 dark:bg-navy-dark/90" aria-hidden="true" />
             <div className="relative">
             <SettingsSheet activeCount={[searchParams.q, searchParams.categoria, searchParams.provincia, searchParams.municipio].filter(Boolean).length}>
             <FiltersForm

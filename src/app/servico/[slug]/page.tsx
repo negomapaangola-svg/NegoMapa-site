@@ -1,3 +1,4 @@
+import { FolhaInferior } from '@/components/ui/FolhaInferior';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -276,8 +277,7 @@ export default async function ServicoPage({ params }: { params: Promise<{ slug: 
                 </div>
               </Card>
 
-              <Card variant="liquid" padding="md" className="border border-white/60 dark:border-white/10 sm:p-7">
-                <h2 className="text-xl font-semibold text-ink dark:text-cream">Avaliações do serviço</h2>
+              <FolhaInferior rotulo="Avaliações do serviço" resumo={media.total > 0 ? `${media.media.toFixed(1)} · ${media.total} avaliação(ões)` : 'Sem avaliações'}>
                 <div className="mt-4">
                   <Rating media={media.media} total={media.total} size="lg" />
                 </div>
@@ -312,12 +312,11 @@ export default async function ServicoPage({ params }: { params: Promise<{ slug: 
                 )}
 
                 {user && <div className="mt-6"><ReviewForm alvo={alvo} userId={user.id} /></div>}
-              </Card>
+              </FolhaInferior>
             </div>
 
             <aside className="min-w-0 space-y-6" aria-label="Informações do profissional e contacto">
-              <Card variant="liquid" padding="md" className="border border-white/60 dark:border-white/10 sm:p-6">
-                <h2 className="text-lg font-semibold text-ink dark:text-cream">O profissional</h2>
+              <FolhaInferior rotulo={profissional.nome} resumo="Sobre o profissional, experiência e horários" titulo="O profissional">
                 <div className="mt-5 flex min-w-0 items-center gap-4">
                   <Avatar
                     src={profissional.avatar_url}
@@ -351,10 +350,9 @@ export default async function ServicoPage({ params }: { params: Promise<{ slug: 
                 >
                   Ver perfil completo
                 </Link>
-              </Card>
+              </FolhaInferior>
 
-              <Card id="contactar" variant="liquid" padding="md" className="scroll-mt-24 border border-white/60 dark:border-white/10 sm:p-6">
-                <h2 className="text-lg font-semibold text-ink dark:text-cream">Contactar o profissional</h2>
+              <FolhaInferior id="contactar" destaque rotulo="Pedir orçamento ou enviar mensagem" titulo="Contactar o profissional">
                 <p className="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-cream-text">
                   Fale directamente com o profissional ou envie um pedido através do NegóMapa.
                 </p>
@@ -376,17 +374,16 @@ export default async function ServicoPage({ params }: { params: Promise<{ slug: 
                   </div>
                 )}
                 {ehProprio && <p className="mt-4 text-sm text-neutral-600 dark:text-cream-text">Este é o seu próprio serviço.</p>}
-              </Card>
+              </FolhaInferior>
 
-              <Card variant="liquid" padding="md" className="border border-white/60 dark:border-white/10 sm:p-6">
+              <FolhaInferior rotulo="Segurança e denúncia">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="text-lg font-semibold text-ink dark:text-cream">Segurança</h2>
                   {user && <ReportForm alvo={alvoDenuncia} userId={user.id} triggerLabel="Denunciar serviço" />}
                 </div>
                 <p className="mt-2 text-sm text-neutral-600 dark:text-cream-text">
                   Nunca partilhe passwords ou documentos pessoais numa conversa.
                 </p>
-              </Card>
+              </FolhaInferior>
             </aside>
           </div>
 

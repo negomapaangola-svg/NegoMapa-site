@@ -1,3 +1,4 @@
+import { FolhaInferior } from '@/components/ui/FolhaInferior';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -195,7 +196,7 @@ export default async function ProfissionalPublicoPage({ params }: { params: Para
             </div>
           </Card>
 
-          <div className="mt-7 grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.72fr)]">
+          <div className="mt-7 min-w-0">
             <div className="min-w-0 space-y-6">
               <Card variant="liquid" padding="lg" className="min-w-0 border border-white/70 dark:border-white/10">
                 <section aria-labelledby="sobre-titulo">
@@ -204,7 +205,9 @@ export default async function ProfissionalPublicoPage({ params }: { params: Para
                     {dados.bio?.trim() || 'Este profissional ainda não adicionou uma descrição.'}
                   </p>
                 </section>
-                <section aria-labelledby="formacao-titulo" className="mt-7 border-t border-card-border pt-6">
+                <div className="mt-6">
+                  <FolhaInferior rotulo="Mais sobre o profissional" resumo="Formação, especialidades e horários">
+                <section aria-labelledby="formacao-titulo" className="border-b border-card-border pb-4">
                   <h2 id="formacao-titulo" className="text-lg font-semibold text-ink dark:text-cream">Formação</h2>
                   <p className="mt-2 text-sm text-neutral-600 dark:text-cream-text">A informação sobre formação ainda não foi disponibilizada neste perfil.</p>
                 </section>
@@ -228,11 +231,13 @@ export default async function ProfissionalPublicoPage({ params }: { params: Para
                     <p className="mt-2 text-sm text-neutral-600 dark:text-cream-text">Este profissional ainda não indicou os seus dias e horários disponíveis.</p>
                   )}
                 </section>
+                  </FolhaInferior>
+                </div>
               </Card>
 
-              <Card variant="liquid" padding="lg" className="border border-white/70 dark:border-white/10">
+              <FolhaInferior rotulo="Avaliações e classificação" resumo={resumo.total > 0 ? `${resumo.media.toFixed(1)} · ${resumo.total} avaliação(ões)` : 'Sem avaliações'}>
                 <section aria-labelledby="avaliacoes-titulo">
-                  <h2 id="avaliacoes-titulo" className="text-xl font-semibold text-ink dark:text-cream">Avaliações e classificação</h2>
+                  <h3 id="avaliacoes-titulo" className="sr-only">Classificação</h3>
                   <div className="mt-4 rounded-lg bg-neutral-50/80 p-4 dark:bg-white/5">
                     <Rating media={resumo.media} total={resumo.total} size="lg" />
                   </div>
@@ -244,27 +249,13 @@ export default async function ProfissionalPublicoPage({ params }: { params: Para
                     />
                   </div>
                 </section>
-              </Card>
+              </FolhaInferior>
 
               <Card variant="liquid" padding="lg" className="border border-white/70 dark:border-white/10">
                 <PortfolioProfissional itens={dados.portfolio} />
               </Card>
             </div>
 
-            <aside className="min-w-0 space-y-6" aria-label="Serviços e contacto do profissional">
-              <Card variant="liquid" padding="lg" className="border border-white/70 dark:border-white/10">
-                <h2 className="text-lg font-semibold text-ink dark:text-cream">Contactar</h2>
-                <p className="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-cream-text">
-                  Tem interesse nos serviços deste profissional? Entre em contacto directamente ou envie uma mensagem pela plataforma.
-                </p>
-                <a
-                  href="#servicos"
-                  className="mt-4 inline-flex min-h-[44px] items-center text-sm font-semibold text-orange-700 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:text-orange-300"
-                >
-                  Explorar serviços publicados
-                </a>
-              </Card>
-            </aside>
           </div>
 
           <section id="servicos" className="mt-10 scroll-mt-24" aria-labelledby="servicos-titulo">
