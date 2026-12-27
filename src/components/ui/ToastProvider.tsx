@@ -17,7 +17,7 @@ function ToastIcon({ type }: { type: ToastType }) {
 
 function ToastViewport({ items, dismiss }: { items: ToastItem[]; dismiss: (id: number) => void }) {
   return (
-    <div className="toast-viewport" aria-label="Notificações" aria-live="polite" aria-relevant="additions">
+    <div role="region" className="toast-viewport" aria-label="Notificações" aria-live="polite" aria-relevant="additions">
       {items.map((item) => (
         <section
           key={item.id}
