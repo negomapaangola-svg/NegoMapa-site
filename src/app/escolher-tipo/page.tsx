@@ -63,7 +63,7 @@ export default async function EscolherTipoPage({ searchParams }: { searchParams:
   const eCliente = perfil?.account_type === 'cliente'
 
   return (
-    <MainLayout>
+    <MainLayout ocultarCabecalho={!temTipo}>
       <section className="min-h-[70vh] bg-cream px-4 py-12 dark:bg-navy-dark sm:py-16">
         <div className="mx-auto max-w-5xl">
           <header className="mx-auto mb-9 max-w-2xl text-center">
