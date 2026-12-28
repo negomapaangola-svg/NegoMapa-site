@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 import { getContaSnapshot } from '@/lib/actions/conta'
+import { cadastroClienteCompleto } from '@/lib/cadastro-cliente'
 
 export const metadata: Metadata = { title: 'Perfil | NegóMapa' }
 
@@ -26,6 +28,8 @@ function Section({ title, description, href, children }: { title: string; descri
 export default async function ContaPerfilPage() {
   const data = await getContaSnapshot()
   if (!data) return null
+  // Conta de cliente sem cadastro concluído: encaminha para completar os dados em vez de mostrar um perfil vazio.
+  if (data.accountType === 'cliente' && !cadastroClienteCompleto(data.profile)) redirect('/cadastrar-cliente')
   const professional = data.accountType === 'profissional'
   const company = data.accountType === 'empresa'
   const p = data.professional
