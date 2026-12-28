@@ -460,6 +460,7 @@ export function NovaVagaForm({ companyId }: { companyId: string }) {
               </Button>
               <Button
                 type="submit"
+                loading={status === "submitting"}
                 disabled={status === "submitting"}
               >
                 {status === "submitting" ? "A publicar..." : "Publicar Vaga"}

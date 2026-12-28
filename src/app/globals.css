@@ -410,3 +410,16 @@ pre {
 /* Confirmação de sucesso (UX U28): entrada curta, sem atraso. */
 @keyframes sucesso-enter { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: none; } }
 .sucesso-enter { animation: sucesso-enter var(--duration-base) var(--ease-out-soft) both; }
+
+/* Feedback de toque: botões encolhem ao serem premidos (todos os <button> nativos). */
+button:not(:disabled) {
+  transition-property: transform, opacity, background-color, color, box-shadow;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+}
+button:not(:disabled):active {
+  transform: scale(0.97);
+}
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled):active { transform: none; }
+}

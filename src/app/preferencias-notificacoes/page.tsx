@@ -1,3 +1,4 @@
+import { FormSubmitButton } from '@/components/ui/FormSubmitButton'
 import { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { getUser, isAdmin } from '@/lib/auth'
@@ -105,12 +106,7 @@ export default async function PreferenciasNotificacoesPage({ searchParams }: Pag
                   </span>
                 </label>
 
-                <button
-                  type="submit"
-                  className="inline-flex items-center justify-center rounded-lg bg-orange-500 px-[26px] py-[12px] text-[14px] font-semibold text-ink transition-colors hover:bg-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
-                >
-                  Guardar preferências
-                </button>
+                <FormSubmitButton className="inline-flex items-center justify-center rounded-lg bg-orange-500 px-[26px] py-[12px] text-[14px] font-semibold text-ink transition-colors hover:bg-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2" pendingText="A guardar…">Guardar preferências</FormSubmitButton>
               </form>
             </CardContent>
           </Card>

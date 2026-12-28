@@ -111,7 +111,7 @@ export function CandidaturaForm({ vagaId, nomeInicial = '', contactoInicial = ''
         </div>
       )}
 
-      <Button type="submit" variant="primary" size="lg" disabled={pending}>
+      <Button type="submit" variant="primary" size="lg" loading={pending} disabled={pending}>
         {pending ? 'A enviar…' : 'Enviar candidatura'}
       </Button>
     </form>

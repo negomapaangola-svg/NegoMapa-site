@@ -345,7 +345,7 @@ export function MensagensPainel({ conversas: conversasIniciais, userId, basePath
                 <span>{anexoPendente ? 'A anexar…' : 'Anexar'}</span>
                 <input type="file" className="sr-only" accept=".pdf,.jpg,.jpeg,.png,.webp,.txt,application/pdf,image/jpeg,image/png,image/webp,text/plain" onChange={anexar} disabled={pending || anexoPendente} aria-label="Anexar ficheiro" />
               </label>
-              <Button type="submit" disabled={pending || texto.trim().length === 0} className="min-h-[44px] shrink-0">
+              <Button type="submit" loading={pending} disabled={pending || texto.trim().length === 0} className="min-h-[44px] shrink-0">
                 {pending && !anexoPendente ? 'A enviar…' : 'Enviar'}
               </Button>
             </form>
