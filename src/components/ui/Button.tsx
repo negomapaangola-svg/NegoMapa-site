@@ -3,6 +3,7 @@
 import { forwardRef, ButtonHTMLAttributes, ElementType } from 'react';
 import { useFormStatus } from 'react-dom';
 import { cn } from '@/lib/utils';
+import { IosSpinner } from './IosSpinner';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'whatsapp' | 'destructive';
@@ -19,7 +20,7 @@ const baseStyles = `
   transition-all duration-200 ease-out
   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-neutral-950
   disabled:opacity-70 disabled:cursor-not-allowed disabled:pointer-events-none
-  active:scale-[0.98]
+  active:scale-[0.97] active:duration-100
 `;
 
 const variants = {
@@ -101,12 +102,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         {...buttonProps}
       >
         {isLoading && (
-          <svg className="h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            {Array.from({ length: 8 }, (_, index) => {
-              const angle = index * 45
-              return <circle key={angle} cx="12" cy="4" r="1.35" fill="currentColor" opacity={0.18 + index * 0.1} transform={`rotate(${angle} 12 12)`} />
-            })}
-          </svg>
+          <IosSpinner />
         )}
         {children}
       </Comp>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useFormStatus } from 'react-dom'
+import { IosSpinner } from './IosSpinner'
 
 type FormSubmitButtonProps = {
   children: React.ReactNode
@@ -28,24 +29,7 @@ export function FormSubmitButton({
     >
       {pending ? (
         <span className="inline-flex items-center justify-center gap-2" role="status" aria-live="polite">
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 32 32"
-            className="h-5 w-5 shrink-0 animate-spin"
-            fill="none"
-          >
-            {Array.from({ length: 8 }, (_, index) => (
-              <path
-                key={index}
-                d="M16 3.5v5"
-                stroke="currentColor"
-                strokeWidth="3"
-                strokeLinecap="round"
-                opacity={(index + 1) / 8}
-                transform={`rotate(${index * 45} 16 16)`}
-              />
-            ))}
-          </svg>
+          <IosSpinner />
           <span>{pendingText}</span>
         </span>
       ) : children}
