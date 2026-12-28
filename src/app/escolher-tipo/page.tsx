@@ -64,6 +64,15 @@ export default async function EscolherTipoPage({ searchParams }: { searchParams:
   const eCliente = perfil?.account_type === 'cliente'
   const cadastroClienteConcluido = cadastroClienteCompleto(perfil)
 
+  // Pedido de mudança em análise. A tabela não tem leitura directa: a função devolve só o pedido do próprio utilizador.
+  let pedido: { tipo: 'profissional' | 'empresa'; pedido_em: string } | null = null
+  if (eCliente) {
+    const { data: pedidoPendente, error: erroPedido } = await supabase.rpc('pedido_tipo_conta_pendente')
+    if (erroPedido) console.error('Erro ao ler pedido de tipo de conta. Código:', erroPedido.code)
+    pedido = (pedidoPendente as typeof pedido) ?? null
+  }
+  const dataPedido = pedido ? new Date(pedido.pedido_em).toLocaleDateString('pt-AO', { day: 'numeric', month: 'long', year: 'numeric' }) : ''
+
   return (
     <MainLayout ocultarCabecalho={!temTipo || (eCliente && !cadastroClienteConcluido)}>
       <section className="min-h-[70vh] bg-cream px-4 py-12 dark:bg-navy-dark sm:py-16">
@@ -100,7 +109,12 @@ export default async function EscolherTipoPage({ searchParams }: { searchParams:
                       Completar cadastro
                     </Link>
                   )}
-                  {o.tipo !== 'cliente' && eCliente && (
+                  {o.tipo !== 'cliente' && eCliente && pedido?.tipo === o.tipo && (
+                    <p className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-100">
+                      Pedido em análise desde {dataPedido}.
+                    </p>
+                  )}
+                  {o.tipo !== 'cliente' && eCliente && !pedido && (
                     <Link
                       href={o.tipo === 'profissional' ? '/cadastrar-profissional' : '/cadastrar-empresa'}
                       className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-orange-500 bg-white px-3 py-2 font-heading text-sm font-bold text-orange-600 transition-all duration-200 hover:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 dark:border-orange-400 dark:bg-transparent dark:text-orange-300 dark:hover:bg-orange-950/40 dark:focus-visible:ring-offset-neutral-950"

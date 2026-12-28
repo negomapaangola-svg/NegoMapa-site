@@ -1,7 +1,6 @@
 'use server'
 
 import 'server-only'
-import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { isAdmin } from '@/lib/auth'
@@ -43,14 +42,20 @@ async function validarClienteSemPerfil(supabase: Awaited<ReturnType<typeof creat
   }
   const [profissional, empresa] = await Promise.all([
     supabase.from('profissionais').select('id').eq('user_id', userId).limit(1).maybeSingle(),
-    supabase.from('companies').select('id').eq('user_id', userId).limit(1).maybeSingle(),
+    supabase.from('companies').select('id,estado').eq('user_id', userId).limit(1).maybeSingle(),
   ])
   if (profissional.error || empresa.error) {
     console.error('Falha ao validar perfis associados.', profissional.error?.code, empresa.error?.code)
     return { ok: false as const, message: 'Não foi possível validar os perfis associados. Tente novamente.' }
   }
   if (profissional.data) return { ok: false as const, message: 'Esta conta já tem um perfil profissional associado e não pode criar uma empresa.' }
-  if (empresa.data) return { ok: false as const, message: 'Esta conta já tem uma empresa associada.' }
+  if (empresa.data) {
+    // Empresa recusada pode ser corrigida e reenviada (a RPC reaproveita a mesma linha).
+    if (empresa.data.estado === 'rejeitado') return { ok: true as const }
+    if (empresa.data.estado === 'suspenso') return { ok: false as const, message: 'A empresa associada a esta conta está suspensa. Contacte a equipa NegóMapa.' }
+    if (empresa.data.estado === 'aprovado') return { ok: false as const, message: 'Esta conta já tem uma empresa aprovada.' }
+    return { ok: false as const, message: 'A sua empresa já está em análise. Aguarde a decisão da equipa NegóMapa.' }
+  }
   return { ok: true as const }
 }
 
@@ -141,37 +146,3 @@ export async function criarEmpresaPendente(dados: DadosEmpresaPendente) {
   return { success: true }
 }
 
-export async function converterContaCliente(formData: FormData) {
-  const supabase = await createSupabaseServerClient()
-  const { data: { user }, error: authError } = await supabase.auth.getUser()
-
-  if (authError || !user) {
-    redirect('/login?erro=conversao')
-  }
-
-  const targetRole = typeof formData.get('target_role') === 'string' ? String(formData.get('target_role')) : ''
-  const displayName = typeof formData.get('nome') === 'string' ? String(formData.get('nome')).trim() : ''
-
-  if (targetRole !== 'profissional' && targetRole !== 'empresa') {
-    redirect('/conta/configuracoes?erro=conversao')
-  }
-
-  if (displayName.length < 2 || displayName.length > 160) {
-    redirect('/conta/configuracoes?erro=conversao')
-  }
-
-  const { data, error } = await supabase.rpc('request_account_type_change', {
-    p_requested_type: targetRole,
-    p_display_name: displayName,
-  })
-
-  if (error || !data) {
-    console.error('Erro ao criar pedido de mudança de tipo de conta. Código:', error?.code)
-    redirect('/conta/configuracoes?erro=pedido_tipo')
-  }
-
-  revalidatePath('/conta')
-  revalidatePath('/conta/configuracoes')
-  revalidatePath('/admin')
-  redirect('/conta/configuracoes?pedido_tipo=criado')
-}
