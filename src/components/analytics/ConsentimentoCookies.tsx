@@ -24,7 +24,7 @@ export function ConsentimentoCookies() {
       style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }}
     >
       <div className="mx-auto flex max-w-4xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-slate-700 dark:text-slate-300">
+        <p className="relative z-10 bg-white text-sm text-slate-700 dark:bg-slate-900 dark:text-slate-300">
           Usamos o Google Analytics, apenas com a sua autorização, para perceber como a plataforma é utilizada.
           Pode alterar a sua escolha a qualquer momento na{' '}
           <a href="/cookies" className="underline">política de cookies</a>.
