@@ -174,7 +174,11 @@ export async function criarPerfilProfissional(dados: DadosCadastroProfissional):
     return { success: false, error: 'Não foi possível verificar o seu perfil. Tente novamente.' }
   }
   // Perfil recusado pode ser reaberto (a RPC reaproveita a linha); outros estados continuam bloqueados.
-  if (existente && existente.estado !== 'rejeitado') return { success: false, error: 'Já existe um perfil profissional associado a esta conta.' }
+  if (existente && existente.estado !== 'rejeitado') {
+    if (existente.estado === 'pendente') return { success: false, error: 'O seu perfil profissional já está em análise. Aguarde a decisão da equipa NegóMapa.' }
+    if (existente.estado === 'aprovado') return { success: false, error: 'Esta conta já tem um perfil profissional aprovado.' }
+    return { success: false, error: 'Esta conta já tem um perfil profissional associado. Contacte a equipa NegóMapa para o gerir.' }
+  }
 
   const { error } = await supabase.rpc('create_professional_profile_and_request', {
     p_profile_data: {

@@ -173,53 +173,13 @@ export async function guardarPreferenciasCliente(categoriaIds: unknown) {
 
 export async function escolherTipoConta(tipo: unknown): Promise<{ ok: boolean; message: string }> {
   try {
-    if (tipo !== 'cliente' && tipo !== 'profissional' && tipo !== 'empresa') {
+    // Só a escolha inicial de cliente é feita aqui. Pedidos de profissional e empresa
+    // passam pelos formulários de cadastro (RPC de criação + pedido), nunca por esta função.
+    if (tipo !== 'cliente') {
       return { ok: false, message: 'Tipo de conta inválido.' }
     }
 
-    const { supabase, user } = await sessao()
-
-    // Pedidos de profissional/empresa não alteram profiles.account_type.
-    // A alteração só é feita pela RPC administrativa depois da aprovação.
-    if (tipo === 'profissional' || tipo === 'empresa') {
-      const { data: perfil, error: perfilError } = await supabase
-        .from('profiles')
-        .select('account_type,nome')
-        .eq('id', user.id)
-        .maybeSingle()
-
-      if (perfilError) {
-        return { ok: false, message: 'Não foi possível verificar a sua conta.' }
-      }
-      if (!perfil || perfil.account_type !== 'cliente') {
-        return { ok: false, message: 'Conclua primeiro a escolha inicial da conta de cliente.' }
-      }
-      const perfilActual = perfil
-      if (perfilActual.account_type !== 'cliente') {
-        return { ok: false, message: 'Apenas contas de cliente podem pedir mudança de tipo.' }
-      }
-
-      const nome = typeof perfilActual.nome === 'string' ? perfilActual.nome.trim() : ''
-      const nomePedido = nome.length >= 2 ? nome : (user.email?.split('@')[0] ?? '')
-      if (nomePedido.length < 2 || nomePedido.length > 160) {
-        return { ok: false, message: 'Actualize primeiro o seu nome no perfil para pedir a mudança.' }
-      }
-
-      const { data, error } = await supabase.rpc('request_account_type_change', {
-        p_requested_type: tipo,
-        p_display_name: nomePedido,
-      })
-      if (error || !data) {
-        console.error('Erro ao criar pedido de mudança de tipo. Código:', error?.code)
-        return { ok: false, message: 'Não foi possível enviar o pedido. Verifique se já existe um pedido pendente.' }
-      }
-
-      revalidatePath('/perfil')
-      revalidatePath('/conta')
-      revalidatePath('/conta/configuracoes')
-      revalidatePath('/admin')
-      return { ok: true, message: 'Pedido enviado. A sua conta continua como cliente até à aprovação administrativa.' }
-    }
+    const { user } = await sessao()
 
     // A escolha inicial de cliente mantém-se directa; não é uma conversão de papel.
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL
