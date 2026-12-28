@@ -419,7 +419,7 @@ export default function CadastrarEmpresaPage() {
               )}
               <TurnstileWidget onToken={setCaptchaToken} resetSignal={captchaReset} />
 
-              <Button type="submit" className="w-full" disabled={accountStatus === "submitting"}>
+              <Button type="submit" className="w-full" loading={accountStatus === "submitting"} disabled={accountStatus === "submitting"}>
                 {accountStatus === "submitting" ? "A criar conta..." : "Criar conta"}
               </Button>
             </form>

@@ -114,7 +114,7 @@ export default function RedefinirSenhaPage() {
             />
           </div>
 
-          <Button type="submit" className="w-full" disabled={isLoading}>
+          <Button type="submit" className="w-full" loading={isLoading} disabled={isLoading}>
             {isLoading ? 'A guardar...' : 'Guardar nova senha'}
           </Button>
         </form>

@@ -1,5 +1,6 @@
 'use client'
 
+import { FormSubmitButton } from '@/components/ui/FormSubmitButton'
 import * as React from 'react'
 import { sendMessageToAdmin } from '@/lib/actions/admin-foundation'
 
@@ -47,13 +48,7 @@ export function ContactAdminForm() {
           className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
         />
       </div>
-      <button
-        type="submit"
-        disabled={pending || subject.trim().length < 3 || !body.trim()}
-        className="rounded-lg bg-orange-700 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-neutral-950"
-      >
-        Enviar à administração
-      </button>
+      <FormSubmitButton pending={pending} disabled={subject.trim().length < 3 || !body.trim()} className="rounded-lg bg-orange-700 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-neutral-950" pendingText="A enviar…">Enviar à administração</FormSubmitButton>
       {feedback ? <p role="status" className="text-sm text-neutral-600 dark:text-neutral-300">{feedback}</p> : null}
     </form>
   )

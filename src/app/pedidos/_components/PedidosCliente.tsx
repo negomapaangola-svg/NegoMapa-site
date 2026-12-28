@@ -139,7 +139,7 @@ export function PedidosCliente({ pedidos, prefill = null }: Props) {
           </div>
         )}
 
-        <Button type="submit" variant="primary" size="lg" disabled={pending}>
+        <Button type="submit" variant="primary" size="lg" loading={pending} disabled={pending}>
           {pending ? 'A enviar…' : 'Enviar pedido'}
         </Button>
       </form>

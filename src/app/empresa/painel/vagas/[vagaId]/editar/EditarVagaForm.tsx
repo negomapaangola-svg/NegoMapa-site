@@ -76,7 +76,7 @@ export function EditarVagaForm({ vaga, empresaId }: Props) {
         </p>
       )}
       <div className="flex flex-wrap gap-3">
-        <Button type="submit" size="lg" disabled={pending}>{pending ? 'A guardar…' : 'Guardar alterações'}</Button>
+        <Button type="submit" size="lg" loading={pending} disabled={pending}>{pending ? 'A guardar…' : 'Guardar alterações'}</Button>
         <Button type="button" size="lg" variant="outline" disabled={pending} onClick={() => router.back()}>Cancelar</Button>
       </div>
     </form>

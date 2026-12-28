@@ -1,5 +1,6 @@
 'use client'
 
+import { FormSubmitButton } from '@/components/ui/FormSubmitButton'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -85,9 +86,7 @@ export function AdminBottomBar() {
           </li>
           <li className="flex flex-1">
             <form action={logoutAction} className="flex flex-1">
-              <button type="submit" className={`${itemBase} w-full`}>
-                Sair
-              </button>
+              <FormSubmitButton className={`${itemBase} w-full`} pendingText="A sair…">Sair</FormSubmitButton>
             </form>
           </li>
         </ul>
