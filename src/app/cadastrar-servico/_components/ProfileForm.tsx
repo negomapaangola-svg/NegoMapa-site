@@ -511,7 +511,7 @@ export function ProfileForm({ initialData, categorias, defaultData }: ProfileFor
           size="lg"
         >
           {status === 'submitting' ? (
-            {isEditing ? 'A actualizar...' : 'A criar perfil...'}
+            isEditing ? 'A actualizar...' : 'A criar perfil...'
           ) : status === 'success' ? (
             isEditing ? 'Perfil actualizado!' : 'Perfil criado! A redirecionar...'
           ) : (

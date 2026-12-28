@@ -296,7 +296,7 @@ export function ServiceForm({ categorias }: ServiceFormProps) {
           size="lg"
         >
           {status === 'submitting' ? (
-            A cadastrar serviço...
+            'A cadastrar serviço...'
           ) : status === 'success' ? (
             'Serviço cadastrado! A redirecionar...'
           ) : (
