@@ -111,7 +111,7 @@ export default async function ProfissionalPainelPage() {
             <div><dt className="text-xs text-neutral-700 dark:text-neutral-300">Portfólio</dt><dd className="font-medium text-ink dark:text-neutral-100">{portfolio.length} {portfolio.length === 1 ? 'item' : 'itens'}</dd></div>
             <div><dt className="text-xs text-neutral-700 dark:text-neutral-300">Perfil avaliado em</dt><dd className="font-medium text-ink dark:text-neutral-100">{dataLegivel(perfil.avaliado_em)}</dd></div>
           </dl>
-          <Link href="/configuracoes" className={BOTAO_ENTRAR}>Abrir configurações</Link>
+          <Link href="/conta/configuracoes" className={BOTAO_ENTRAR}>Abrir configurações</Link>
         </FolhaInferior>
 
         {aprovado && <FolhaInferior id="localizacao-profissional" icone="pin" rotulo="Localização de atendimento">

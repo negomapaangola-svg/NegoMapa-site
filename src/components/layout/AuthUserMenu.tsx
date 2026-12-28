@@ -67,7 +67,7 @@ export function AuthUserMenu({ variante = 'cabecalho', onNavigate }: { variante?
         <div className="px-3 pb-2 text-xs text-neutral-500">A minha conta</div>
         <div className="space-y-1">
           {!contexto.administrador && <Link href={itemPerfil.rota} onClick={() => setAberto(false)} className="block rounded-lg px-3 py-2 text-sm font-medium hover:bg-cream dark:hover:bg-white/10">Perfil</Link>}
-          {!contexto.administrador && <Link href="/configuracoes" onClick={() => setAberto(false)} className="block rounded-lg px-3 py-2 text-sm font-medium hover:bg-cream dark:hover:bg-white/10">Configurações</Link>}
+          {!contexto.administrador && <Link href="/conta/configuracoes" onClick={() => setAberto(false)} className="block rounded-lg px-3 py-2 text-sm font-medium hover:bg-cream dark:hover:bg-white/10">Configurações</Link>}
           {contexto.accountType === 'profissional' && contexto.profissional && <Link role="menuitem" href="/profissional/painel" onClick={() => setAberto(false)} className="block rounded-lg px-3 py-2.5 text-sm hover:bg-cream dark:hover:bg-white/10">Painel profissional</Link>}
           {contexto.accountType === 'empresa' && contexto.empresa && <Link role="menuitem" href="/empresa/painel" onClick={() => setAberto(false)} className="block rounded-lg px-3 py-2.5 text-sm hover:bg-cream dark:hover:bg-white/10">Painel empresarial</Link>}
           {contexto.accountType === 'empresa' && contexto.empresa && <Link role="menuitem" href="/empresa/painel/pedidos" onClick={() => setAberto(false)} className="block rounded-lg px-3 py-2.5 text-sm hover:bg-cream dark:hover:bg-white/10">Gerir pedidos</Link>}
