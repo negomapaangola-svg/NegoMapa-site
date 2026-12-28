@@ -1,17 +1,18 @@
--- Fase 4 de contas (correcções ao fluxo de mudar de conta). Não aplicada em produção até autorização explícita.
--- 1. Reabre empresa recusada: a linha e o slug são reaproveitados; pendente ou aprovada continua bloqueada.
--- 2. Repõe a exceção de reabertura do profissional na guarda de campos geridos. A migração 20261224100000
---    substituiu a guarda sem essa exceção, o que faria falhar a reabertura de perfil profissional recusado.
--- 3. Função de leitura do estado do pedido de mudança de tipo (só o próprio utilizador).
--- Depende de 20261223130000 e 20261224100000 (aplicar por esta ordem).
+-- Correcções ao fluxo de mudar de conta. Gerada a partir das definições REAIS de produção
+-- (não das do repositório, que divergem: ver nota). Aplicada em produção depois de autorização explícita.
+--  1. Guarda de campos geridos: a reabertura de empresa recusada activa o sinal 'negomapa.reabertura_empresa'
+--     (a exceção do profissional e a de devolução de cliente mantêm-se iguais às de produção).
+--  2. create_company_profile_and_request: empresa recusada é reaberta (mesma linha e slug, estado volta a 'pendente');
+--     pendente, aprovada ou suspensa continuam bloqueadas.
+--  3. pedido_tipo_conta_pendente(): estado do pedido de mudança de tipo do próprio utilizador.
 begin;
 
-create or replace function negomapa_private.guard_account_managed_fields()
-returns trigger
-language plpgsql
-security definer
-set search_path to ''
-as $function$
+CREATE OR REPLACE FUNCTION negomapa_private.guard_account_managed_fields()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
 BEGIN
   IF NOT public.is_admin() THEN
     IF tg_table_name = 'companies' AND current_setting('negomapa.reabertura_empresa', true) IS DISTINCT FROM 'on' THEN
@@ -43,13 +44,18 @@ BEGIN
       IF new.id IS DISTINCT FROM old.id
          OR new.user_id IS DISTINCT FROM old.user_id
          OR new.slug IS DISTINCT FROM old.slug
-         OR (current_setting('negomapa.reabertura_profissional', true) IS DISTINCT FROM 'on' AND (new.estado IS DISTINCT FROM old.estado
-             OR new.motivo_rejeicao IS DISTINCT FROM old.motivo_rejeicao
-             OR new.avaliado_em IS DISTINCT FROM old.avaliado_em
-             OR new.avaliado_por IS DISTINCT FROM old.avaliado_por))
          OR new.bi_numero IS DISTINCT FROM old.bi_numero
          OR new.bi_foto_path IS DISTINCT FROM old.bi_foto_path
          OR new.created_at IS DISTINCT FROM old.created_at THEN
+        RAISE EXCEPTION 'Campos de aprovação, identificação e propriedade só podem ser alterados pela administração'
+          USING ERRCODE = '42501';
+      END IF;
+
+      IF current_setting('negomapa.reabertura_profissional', true) IS DISTINCT FROM 'on'
+         AND (new.estado IS DISTINCT FROM old.estado
+              OR new.motivo_rejeicao IS DISTINCT FROM old.motivo_rejeicao
+              OR new.avaliado_em IS DISTINCT FROM old.avaliado_em
+              OR new.avaliado_por IS DISTINCT FROM old.avaliado_por) THEN
         RAISE EXCEPTION 'Campos de aprovação, identificação e propriedade só podem ser alterados pela administração'
           USING ERRCODE = '42501';
       END IF;
@@ -78,12 +84,12 @@ BEGIN
 END;
 $function$;
 
-create or replace function public.create_company_profile_and_request(p_profile_data jsonb)
-returns jsonb
-language plpgsql
-security definer
-set search_path to ''
-as $function$
+CREATE OR REPLACE FUNCTION public.create_company_profile_and_request(p_profile_data jsonb)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
 declare
   v_user uuid := auth.uid();
   v_profile public.companies;
@@ -200,7 +206,7 @@ begin
     raise exception 'Esta conta já tem um perfil profissional ou empresarial associado' using errcode = '23505';
   end if;
 
-  -- Empresa recusada pode ser reaberta (mesma linha e slug); pendente ou aprovada bloqueia.
+  -- Empresa recusada pode ser corrigida e reenviada (mesma linha e slug); pendente ou aprovada bloqueia.
   select c.id, c.estado, c.slug
     into v_existing_company_id, v_existing_company_estado, v_existing_company_slug
   from public.companies c
@@ -211,7 +217,6 @@ begin
     raise exception 'Esta conta já tem um perfil profissional ou empresarial associado' using errcode = '23505';
   end if;
 
-  -- Slug único: a RLS de companies esconde empresas de outros utilizadores, por isso a verificação corre aqui (definer).
   v_slug_base := left(v_profile.slug, 180);
   v_slug := v_slug_base;
   while v_existing_company_id is null and exists (select 1 from public.companies c where c.slug = v_slug) loop
@@ -283,7 +288,8 @@ begin
 end;
 $function$;
 
--- 3. Estado do pedido de mudança de tipo para o próprio utilizador (a tabela não tem leitura directa para authenticated).
+
+-- Estado do pedido de mudança de tipo para o próprio utilizador (a tabela não tem leitura directa para authenticated).
 create or replace function public.pedido_tipo_conta_pendente()
 returns jsonb
 language sql
