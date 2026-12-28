@@ -8,6 +8,17 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { EscolhaTipoConta } from '@/components/perfil/EscolhaTipoConta'
 import { cadastroClienteCompleto } from '@/lib/cadastro-cliente'
 
+type PedidoPendente = { tipo: 'profissional' | 'empresa'; pedido_em: string }
+
+async function lerPedidoPendente(supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>): Promise<PedidoPendente | null> {
+  const { data, error } = await supabase.rpc('pedido_tipo_conta_pendente')
+  if (error) {
+    console.error('Erro ao ler pedido de tipo de conta. Código:', error.code)
+    return null
+  }
+  return (data as PedidoPendente | null) ?? null
+}
+
 export const metadata: Metadata = {
   title: 'Tipo de conta | NegóMapa',
   description: 'Veja os tipos de conta da NegóMapa e como mudar de cliente para profissional ou empresa.',
@@ -65,12 +76,7 @@ export default async function EscolherTipoPage({ searchParams }: { searchParams:
   const cadastroClienteConcluido = cadastroClienteCompleto(perfil)
 
   // Pedido de mudança em análise. A tabela não tem leitura directa: a função devolve só o pedido do próprio utilizador.
-  let pedido: { tipo: 'profissional' | 'empresa'; pedido_em: string } | null = null
-  if (eCliente) {
-    const { data: pedidoPendente, error: erroPedido } = await supabase.rpc('pedido_tipo_conta_pendente')
-    if (erroPedido) console.error('Erro ao ler pedido de tipo de conta. Código:', erroPedido.code)
-    pedido = (pedidoPendente as typeof pedido) ?? null
-  }
+  const pedido = eCliente ? await lerPedidoPendente(supabase) : null
   const dataPedido = pedido ? new Date(pedido.pedido_em).toLocaleDateString('pt-AO', { day: 'numeric', month: 'long', year: 'numeric' }) : ''
 
   return (
