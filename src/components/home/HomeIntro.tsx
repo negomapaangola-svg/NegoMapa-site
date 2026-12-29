@@ -15,6 +15,7 @@ export function HomeIntro() {
 
   useEffect(() => {
     let jaVisto = false
+    let fim: number | undefined
     try {
       jaVisto = sessionStorage.getItem(CHAVE) === '1'
     } catch {
@@ -28,8 +29,10 @@ export function HomeIntro() {
     } catch {
       /* sem armazenamento: a abertura pode repetir-se, o que é aceitável */
     }
-    setVisivel(true)
-    const fim = window.setTimeout(() => setVisivel(false), DURACAO_MS)
+    const abrir = window.setTimeout(() => {
+      setVisivel(true)
+      fim = window.setTimeout(() => setVisivel(false), DURACAO_MS)
+    }, 0)
 
     const saltar = () => setVisivel(false)
     const aoTecla = (e: KeyboardEvent) => {
@@ -37,7 +40,8 @@ export function HomeIntro() {
     }
     window.addEventListener('keydown', aoTecla)
     return () => {
-      window.clearTimeout(fim)
+      window.clearTimeout(abrir)
+      if (fim !== undefined) window.clearTimeout(fim)
       window.removeEventListener('keydown', aoTecla)
     }
   }, [])
