@@ -7,6 +7,7 @@ import { HomeConfianca } from '@/components/home/HomeConfianca';
 import { HomeCtaFinal } from '@/components/home/HomeCtaFinal';
 import { HomeStyles } from '@/components/home/HomeStyles';
 import { HomeAtalhos } from '@/components/home/HomeAtalhos';
+import { HomeIntro } from '@/components/home/HomeIntro';
 import { obterContextoUtilizador, eProfissionalAprovado, eEmpresaAprovada, type ContextoUtilizador } from '@/lib/permissoes';
 import { getActiveCategories } from '@/lib/actions/servicos';
 
@@ -32,6 +33,7 @@ export default async function Home() {
 
   return (
     <MainLayout hideGlobalSearch>
+      <HomeIntro />
       <div className="nm-home">
         <HomeStyles />
         <div className="nm-wrap">
