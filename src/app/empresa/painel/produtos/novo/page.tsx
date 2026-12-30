@@ -6,9 +6,11 @@ import { getUserCompany } from '@/lib/actions/vagas'
 import { publicarProduto } from '@/lib/actions/pedidos-produtos'
 import { MainLayout } from '@/components/layout/MainLayout'
 import { QuantidadeStockField } from './QuantidadeStockField'
+import { FormularioRascunho } from '@/components/forms/FormularioRascunho'
+import { LimparRascunho } from '@/components/forms/LimparRascunho'
 
-export default async function NovoProdutoPage({ searchParams }: { searchParams: Promise<{ empresa?: string }> }) {
-  const { empresa } = await searchParams
+export default async function NovoProdutoPage({ searchParams }: { searchParams: Promise<{ empresa?: string; publicado?: string }> }) {
+  const { empresa, publicado } = await searchParams
   const company = await getUserCompany(empresa)
   if (!company) redirect('/login?redirectTo=/empresa/painel/produtos/novo')
   const supabase = await createSupabaseServerClient()
@@ -19,7 +21,12 @@ export default async function NovoProdutoPage({ searchParams }: { searchParams: 
         <Link href="/empresa/painel/conteudos" className="text-sm font-semibold text-orange-700 dark:text-orange-300">← Voltar</Link>
         <h1 className="mt-4 text-2xl font-semibold text-ink dark:text-cream">Adicionar produto</h1>
         <p className="mt-1 text-sm text-neutral-600 dark:text-cream-text">{company.name}</p>
-        <form action={publicarProduto} className="mt-6 space-y-5">
+        {publicado === '1' && <>
+          <LimparRascunho chave="produto" />
+          <p role="status" className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">Produto publicado. Pode adicionar outro ou ver o produto na área de descoberta.</p>
+          <Link href="/descobrir?tipo=produtos" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-orange-700 hover:underline dark:text-orange-300">Ver produtos</Link>
+        </>}
+        <FormularioRascunho chave="produto" action={publicarProduto} className="mt-6 space-y-5">
           <input type="hidden" name="empresa" value={company.id} />
           <label className="block rounded-lg border-2 border-dashed border-card-border bg-white p-6 text-center dark:bg-neutral-800">
             <span className="block text-sm font-semibold">Foto do produto</span>
@@ -40,7 +47,7 @@ export default async function NovoProdutoPage({ searchParams }: { searchParams: 
           <div><label className="mb-1 block text-sm font-semibold" htmlFor="ponto">Ponto de referência da loja</label><input id="ponto" name="ponto_referencia" className="w-full rounded-lg border border-card-border bg-white p-3 dark:bg-neutral-800" /></div>
           <div><label className="mb-1 block text-sm font-semibold" htmlFor="descricao">Descrição completa</label><textarea id="descricao" name="descricao" rows={6} required minLength={10} className="w-full rounded-lg border border-card-border bg-white p-3 dark:bg-neutral-800" /></div>
           <div className="fixed inset-x-0 bottom-0 z-20 border-t border-card-border bg-white/95 p-4 backdrop-blur dark:bg-neutral-900/95"><FormSubmitButton pendingText="A publicar produto…" className="mx-auto block w-full max-w-2xl rounded-lg bg-orange-500 px-6 py-4 text-base font-semibold text-ink disabled:cursor-wait disabled:opacity-60">Publicar produto</FormSubmitButton></div>
-        </form>
+        </FormularioRascunho>
       </div>
     </section>
   </MainLayout>

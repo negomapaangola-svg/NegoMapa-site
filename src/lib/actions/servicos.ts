@@ -322,7 +322,8 @@ export async function createService(formData: ServiceFormData): Promise<ActionRe
 
   revalidatePath('/servicos')
   revalidatePath('/cadastrar-servico')
-  redirect('/servicos?cadastro=sucesso')
+  // O serviço entra como pendente: só aparece publicamente depois de aprovado.
+  redirect('/conta/conteudo?enviado=servico')
 }
 
 export async function getUserProfile() {

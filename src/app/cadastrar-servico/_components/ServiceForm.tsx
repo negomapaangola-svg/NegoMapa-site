@@ -6,6 +6,19 @@ import { createService } from '@/lib/actions/servicos'
 import { Button } from '@/components/ui/Button'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/Card'
 import { useRouter } from 'next/navigation'
+import { useRascunhoSessao, limparRascunhoSessao } from '@/lib/rascunho-sessao'
+
+const CHAVE_RASCUNHO = 'servico'
+const SERVICO_INICIAL = {
+  titulo: '',
+  categoria_id: '',
+  descricao: '',
+  preco: '',
+  preco_tipo: '',
+  whatsapp: '',
+  provincia: '',
+  municipio: '',
+}
 
 interface ServiceFormProps {
   categorias: { id: string; nome: string; slug: string }[]
@@ -21,16 +34,9 @@ const PRECO_TIPOS = [
 export function ServiceForm({ categorias }: ServiceFormProps) {
   const router = useRouter()
 
-  const [formData, setFormData] = React.useState({
-    titulo: '',
-    categoria_id: '',
-    descricao: '',
-    preco: '',
-    preco_tipo: '',
-    whatsapp: '',
-    provincia: '',
-    municipio: '',
-  })
+  const [formData, setFormData] = React.useState(SERVICO_INICIAL)
+  // Rascunho: um cadastro interrompido pode ser retomado neste separador.
+  useRascunhoSessao(CHAVE_RASCUNHO, formData, setFormData, SERVICO_INICIAL)
 
   const [fieldErrors, setFieldErrors] = React.useState<Record<string, string>>({})
   const [status, setStatus] = React.useState<'idle' | 'submitting' | 'success'>('idle')
@@ -70,9 +76,10 @@ export function ServiceForm({ categorias }: ServiceFormProps) {
       const result = await createService(formData)
 
       if (result.success) {
+        limparRascunhoSessao(CHAVE_RASCUNHO)
         setStatus('success')
         setTimeout(() => {
-          router.push('/servicos?cadastro=sucesso')
+          router.push('/conta/conteudo?enviado=servico')
         }, 1500)
       } else {
         setStatus('idle')
