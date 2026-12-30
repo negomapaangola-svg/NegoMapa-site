@@ -22,7 +22,7 @@ export function DescobrirPage({ params, categorias, municipios, totalPaginas, se
   const resultados = ehProdutos ? produtos?.produtos ?? [] : servicos?.servicos ?? [];
   const total = ehProdutos ? produtos?.total ?? 0 : servicos?.total ?? 0;
   const limitado = !ehProdutos && Boolean(servicos?.limitado);
-  const categoriasRapidas = categorias.slice(0, 8).map((categoria) => ({
+  const categoriasRapidas = categorias.slice(0, 3).map((categoria) => ({
     label: categoria.nome,
     value: categoria.slug,
     href: hrefDescobrir(params, { categoria: categoria.slug, pagina: 1 }),
@@ -40,7 +40,7 @@ export function DescobrirPage({ params, categorias, municipios, totalPaginas, se
         </div>
         <SeparadoresTipo params={params} />
         <div className="mt-5 space-y-4">
-          <FilterChips items={categoriasRapidas} value={params.categoria} />
+          <FilterChips items={categoriasRapidas} value={params.categoria} className="flex-nowrap" />
           <SettingsSheet activeCount={[params.q, params.categoria, params.provincia, params.municipio, params.preco, params.avaliacao, params.estado_produto, params.entrega, params.disponibilidade, params.bairro, params.faz_entrega].filter(Boolean).length}><FiltrosDescobrir params={params} categorias={categorias} municipios={municipios} /></SettingsSheet>
         </div>
         <div className="mt-6">
