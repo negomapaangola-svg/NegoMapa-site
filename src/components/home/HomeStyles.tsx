@@ -14,6 +14,7 @@ const css = `
 .nm-home .nm-atalho img{width:36px;height:36px;max-width:100%}
 .nm-home .nm-atalho:hover{border-color:var(--accent)}
 .nm-home .nm-atalho:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.nm-home .nm-atalho-texto{font-size:14px;font-weight:600;text-align:center;line-height:1.3}
 @keyframes nm-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .nm-home .nm-path-card,.nm-home .nm-step{animation:nm-rise var(--duration-fast) var(--ease-out-soft) both;animation-delay:calc(var(--i,0) * 20ms)}
 .nm-home a{color:inherit}
@@ -56,6 +57,8 @@ const css = `
 .nm-path-card h3,.nm-path-card p,.nm-path-link{margin-inline:4px}
 .nm-path-card p{color:var(--muted);font-size:.93rem}
 .nm-path-link{margin-top:auto;color:var(--accent);font-size:.9rem;font-weight:700}
+.nm-path-media{position:relative}
+.nm-path-contagem{position:absolute;right:8px;bottom:8px;padding:4px 10px;border-radius:999px;background:var(--accent);color:#fff;font-size:.9rem;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums;box-shadow:var(--shadow-soft)}
 .nm-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .nm-step{display:flex;flex-direction:column;gap:14px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow-soft)}
 .nm-step-media{width:100%;aspect-ratio:5/3;overflow:hidden;border-radius:12px;background:var(--soft)}

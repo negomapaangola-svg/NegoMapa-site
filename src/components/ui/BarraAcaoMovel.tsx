@@ -10,7 +10,7 @@ export interface AcaoMovel {
 
 const CLASSES: Record<AcaoMovel['variante'], string> = {
   primaria: 'bg-orange-700 text-white hover:bg-orange-800',
-  whatsapp: 'border border-green-700 bg-white text-green-800 dark:bg-neutral-900 dark:text-green-300',
+  whatsapp: 'border border-green-700 bg-green-600 text-white hover:bg-green-700',
   secundaria: 'border border-card-border bg-white text-ink dark:bg-neutral-900 dark:text-cream',
 }
 

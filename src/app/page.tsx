@@ -10,6 +10,7 @@ import { HomeAtalhos } from '@/components/home/HomeAtalhos';
 import { HomeIntro } from '@/components/home/HomeIntro';
 import { obterContextoUtilizador, eProfissionalAprovado, eEmpresaAprovada, type ContextoUtilizador } from '@/lib/permissoes';
 import { getActiveCategories } from '@/lib/actions/servicos';
+import { obterContadoresHome } from '@/lib/home/contadores';
 
 type CtaPublicar = { href: string; label: string } | null;
 
@@ -26,9 +27,10 @@ function ctaPublicarPara(contexto: ContextoUtilizador | null): CtaPublicar {
 }
 
 export default async function Home() {
-  const [contexto, categorias] = await Promise.all([
+  const [contexto, categorias, contadores] = await Promise.all([
     obterContextoUtilizador().catch(() => null),
     getActiveCategories().catch(() => []),
+    obterContadoresHome().catch(() => undefined),
   ]);
 
   return (
@@ -41,7 +43,7 @@ export default async function Home() {
             <HomeSearch />
             <HomeAtalhos categorias={categorias} />
           </HomeHero>
-          <HomeCaminhos />
+          <HomeCaminhos contadores={contadores} />
           <HomeComoFunciona />
           <HomeConfianca />
           <HomeCtaFinal />

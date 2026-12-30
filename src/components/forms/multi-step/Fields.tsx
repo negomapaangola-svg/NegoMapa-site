@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type KeyboardEvent } from 'react'
 import { cn } from '@/lib/utils'
 import { FieldShell } from './FormFields'
 
@@ -212,6 +212,68 @@ export function FileField({ id, label, file, onChange, accept, required = false,
         className="w-full rounded-lg border border-dashed border-card-border bg-white px-4 py-3 text-base dark:border-neutral-700 dark:bg-neutral-900"
       />
       {file && <p className="text-sm text-neutral-600 dark:text-neutral-400">Selecionado: {file.name}</p>}
+    </FieldShell>
+  )
+}
+
+interface MosaicoFieldProps {
+  id: string
+  label: string
+  value: string
+  onChange: (value: string) => void
+  options: ReadonlyArray<string> | ReadonlyArray<OpcaoSelect>
+  required?: boolean
+  error?: string
+  hint?: string
+  /** Aceita e ignora: mantém compatibilidade com SelectField e SelectSearchField. */
+  placeholder?: string
+}
+
+/**
+ * Escolha por mosaicos em filas de 3. Substitui o menu do sistema (no telemóvel abre uma roda
+ * difícil de usar). Acessível: grupo de rádio, setas para navegar, um só separador.
+ */
+export function MosaicoField({ id, label, value, onChange, options, required = false, error, hint }: MosaicoFieldProps) {
+  const lista: OpcaoSelect[] = options.map((o) => (typeof o === 'string' ? { value: o, label: o } : o))
+  const indiceAtivo = Math.max(0, lista.findIndex((o) => o.value === value))
+
+  function aoTecla(e: KeyboardEvent<HTMLButtonElement>, i: number) {
+    const passo = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
+    if (!passo) return
+    e.preventDefault()
+    const proximo = (i + passo + lista.length) % lista.length
+    onChange(lista[proximo].value)
+    document.getElementById(`${id}-${proximo}`)?.focus()
+  }
+
+  return (
+    <FieldShell id={id} label={label} required={required} error={error} hint={hint}>
+      <div role="radiogroup" aria-labelledby={`${id}-rotulo`} aria-required={required} aria-invalid={Boolean(error)} className="grid grid-cols-3 gap-2">
+        {lista.map((o, i) => {
+          const ativo = o.value === value
+          return (
+            <button
+              key={o.value}
+              id={`${id}-${i}`}
+              type="button"
+              role="radio"
+              aria-checked={ativo}
+              tabIndex={i === indiceAtivo ? 0 : -1}
+              onClick={() => onChange(o.value)}
+              onKeyDown={(e) => aoTecla(e, i)}
+              className={cn(
+                'min-h-[52px] rounded-xl border px-2 py-2 text-center text-sm font-medium leading-tight transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500',
+                ativo
+                  ? 'border-orange-600 bg-orange-600 text-white'
+                  : 'border-card-border bg-white text-neutral-900 hover:border-orange-400 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-50',
+                error && !ativo && 'border-red-600',
+              )}
+            >
+              {o.label}
+            </button>
+          )
+        })}
+      </div>
     </FieldShell>
   )
 }

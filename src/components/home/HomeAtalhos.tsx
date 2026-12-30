@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { EXEMPLOS_PESQUISA } from '@/lib/descobrir/params';
 import { iconeCategoria } from '@/lib/imagens';
@@ -34,8 +33,8 @@ export function HomeAtalhos({ categorias }: { categorias: ReadonlyArray<Categori
           <ul className="nm-atalho-lista">
             {primeiras.map((c) => (
               <li key={c.id}>
-                <Link href={`/descobrir?categoria=${encodeURIComponent(c.slug)}`} className="nm-atalho" aria-label={c.nome} title={c.nome}>
-                  <Image src={iconeCategoria(c.slug)} alt="" width={36} height={36} unoptimized />
+                <Link href={`/descobrir?categoria=${encodeURIComponent(c.slug)}`} className="nm-atalho" title={c.nome}>
+                  <span className="nm-atalho-texto">{c.nome}</span>
                 </Link>
               </li>
             ))}
@@ -46,8 +45,8 @@ export function HomeAtalhos({ categorias }: { categorias: ReadonlyArray<Categori
       <ul className="nm-atalho-lista" aria-label="Exemplos de pesquisa">
         {EXEMPLOS.map((termo) => (
           <li key={termo}>
-            <Link href={`/descobrir?q=${encodeURIComponent(termo)}`} className="nm-atalho" aria-label={termo} title={termo}>
-              <Image src={ICONE_EXEMPLO[termo] ?? '/images/categorias/outros.svg'} alt="" width={36} height={36} unoptimized />
+            <Link href={`/descobrir?q=${encodeURIComponent(termo)}`} className="nm-atalho" title={termo}>
+              <span className="nm-atalho-texto">{termo}</span>
             </Link>
           </li>
         ))}

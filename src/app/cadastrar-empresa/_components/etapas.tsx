@@ -2,7 +2,7 @@
 
 import type { StepDefinition } from '@/components/forms/multi-step/types'
 import { TextField, CheckboxField } from '@/components/forms/multi-step/FormFields'
-import { SelectSearchField, SelectField, RadioGroupField, FileField } from '@/components/forms/multi-step/Fields'
+import { SelectSearchField, MosaicoField, RadioGroupField, FileField } from '@/components/forms/multi-step/Fields'
 import { Button } from '@/components/ui/Button'
 import { LocalizacaoPicker } from '@/components/localizacao/LocalizacaoPicker'
 import { SETORES_EMPRESA, PROVINCIAS_ANGOLA, municipiosDa, FAIXAS_PRECO_DESDE } from '@/lib/listas-selecao'
@@ -102,7 +102,7 @@ export function buildEtapas(categorias: ReadonlyArray<CategoriaOpcao>): Readonly
             required
             error={errors.setor}
           />
-          <SelectSearchField
+          <MosaicoField
             id="provincia"
             label="Província"
             value={data.provincia}
@@ -176,7 +176,7 @@ export function buildEtapas(categorias: ReadonlyArray<CategoriaOpcao>): Readonly
             )}
           </div>
 
-          <SelectField
+          <MosaicoField
             id="faixaPreco"
             label="Preço desde"
             value={data.faixaPreco}
@@ -273,7 +273,7 @@ export function buildEtapas(categorias: ReadonlyArray<CategoriaOpcao>): Readonly
             <>
               <TextField id="nif" label="NIF" value={data.nif} onChange={(v) => setField('nif', v)} required error={errors.nif} />
               {ONBOARDING_V2 && (
-                <SelectField
+                <MosaicoField
                   id="tipoDocumento"
                   label="Tipo de documento"
                   value={data.tipoDocumento}
