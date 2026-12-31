@@ -49,7 +49,7 @@ export function HomeVagas({ perfil, vagas, erro }: Props) {
       <HomeSection id="home-vagas" titulo="Vagas de emprego" descricao="Publique vagas para profissionais de todas as províncias.">
         <EstadoVazio
           titulo="Publique a sua primeira vaga"
-          texto="As vagas só aparecem publicamente depois de aprovadas pela moderação."
+          texto="As vagas são publicadas de imediato pela conta de empresa aprovada."
           imagem={IMAGENS.estadoVazio.vagas}
         >
           <Link href="/empresa/painel/vagas/nova" className="nm-btn nm-btn-p">Publicar vaga</Link>

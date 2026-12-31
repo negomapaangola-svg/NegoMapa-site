@@ -322,7 +322,7 @@ export async function createService(formData: ServiceFormData): Promise<ActionRe
 
   revalidatePath('/servicos')
   revalidatePath('/cadastrar-servico')
-  // O serviço entra como pendente: só aparece publicamente depois de aprovado.
+  // O serviço é publicado na inserção (sem aprovação por item), para contas aprovadas.
   redirect('/conta/conteudo?enviado=servico')
 }
 
