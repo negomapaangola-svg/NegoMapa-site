@@ -45,11 +45,11 @@ export function FilterChips({ items, value, onChange, className }: {
 }) {
   return <div className={cn('flex flex-wrap gap-2', className)} aria-label="Filtros rápidos">
     {items.map((item) => item.href ? <Link key={item.value} href={item.href} aria-current={value === item.value ? 'page' : undefined}
-      className={cn('inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500',
+      className={cn('inline-flex min-h-11 min-w-0 items-center justify-center rounded-full border px-4 py-2 text-center text-sm font-medium leading-snug whitespace-normal break-words transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500',
         value === item.value ? 'border-orange-500 bg-orange-700 text-white' : 'border-card-border bg-white text-ink hover:border-orange-400 dark:bg-neutral-900 dark:text-cream')}>
       {item.label}
     </Link> : <button key={item.value} type="button" aria-pressed={value === item.value} onClick={() => onChange?.(item.value)}
-      className={cn('inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500',
+      className={cn('inline-flex min-h-11 min-w-0 items-center justify-center rounded-full border px-4 py-2 text-center text-sm font-medium leading-snug whitespace-normal break-words transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500',
         value === item.value ? 'border-orange-500 bg-orange-700 text-white' : 'border-card-border bg-white text-ink hover:border-orange-400 dark:bg-neutral-900 dark:text-cream')}>
       {item.label}
     </button>)}

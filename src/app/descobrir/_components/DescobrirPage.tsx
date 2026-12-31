@@ -40,7 +40,7 @@ export function DescobrirPage({ params, categorias, municipios, totalPaginas, se
         </div>
         <SeparadoresTipo params={params} />
         <div className="mt-5 space-y-4">
-          <FilterChips items={categoriasRapidas} value={params.categoria} className="flex-nowrap" />
+          <FilterChips items={categoriasRapidas} value={params.categoria} className="!grid !grid-cols-3 gap-2" />
           <SettingsSheet activeCount={[params.q, params.categoria, params.provincia, params.municipio, params.preco, params.avaliacao, params.estado_produto, params.entrega, params.disponibilidade, params.bairro, params.faz_entrega].filter(Boolean).length}><FiltrosDescobrir params={params} categorias={categorias} municipios={municipios} /></SettingsSheet>
         </div>
         <div className="mt-6">

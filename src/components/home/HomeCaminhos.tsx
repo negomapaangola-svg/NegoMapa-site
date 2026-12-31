@@ -78,11 +78,13 @@ export function HomeCaminhos({ contadores }: { contadores?: ContadoresHome }) {
                   loading="lazy"
                   className="nm-card-image"
                 />
+              </span>
+              <h3>
+                {caminho.titulo}
                 {typeof total === 'number' && (
                   <span className="nm-path-contagem">{formatarNumero.format(total)}</span>
                 )}
-              </span>
-              <h3>{caminho.titulo}</h3>
+              </h3>
               <p>{caminho.descricao}</p>
               <span className="nm-path-link">Explorar <span aria-hidden="true">→</span></span>
             </Link>
