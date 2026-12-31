@@ -9,6 +9,7 @@ const css = `
 .nm-home *{box-sizing:border-box}
 .nm-home .nm-atalhos{margin-top:14px;display:grid;gap:10px}
 .nm-home .nm-atalho-lista{list-style:none;margin:0;padding:0;display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;padding-bottom:4px}
+.nm-home .nm-atalho-lista>li{flex:0 0 auto;min-width:max-content}
 .nm-home .nm-atalhos-titulo{margin:4px 0 0;font-size:13px;color:var(--muted)}
 .nm-home .nm-atalho{display:flex;align-items:center;justify-content:center;flex:0 0 auto;min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--shadow-soft);text-decoration:none}
 .nm-home .nm-atalho img{width:36px;height:36px;max-width:100%}
