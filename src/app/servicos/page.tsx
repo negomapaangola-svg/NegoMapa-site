@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { IMAGENS } from '@/lib/imagens';
 import { createSupabaseServerClient } from '@/lib/supabase-server';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { SettingsSheet } from '@/components/ui/CatalogComponents';
+import { SettingsSheet, FilterChips } from '@/components/ui/CatalogComponents';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/Card';
 import { formatCurrency } from '@/lib/utils';
 import {
@@ -271,6 +271,16 @@ export default async function ServicosPage({
             <p className="mt-4 text-lg text-neutral-600 dark:text-cream-text">
               Encontre o profissional ideal para o seu projeto. Filtre por categoria, localização e mais.
             </p>
+          </div>
+
+          <div className="mb-4">
+            <FilterChips
+              value={searchParams.categoria ?? ''}
+              items={[
+                { label: 'Todas', value: '', href: '/servicos' },
+                ...categorias.map((c) => ({ label: c.nome, value: c.slug, href: `/servicos?categoria=${encodeURIComponent(c.slug)}` })),
+              ]}
+            />
           </div>
 
           <div className="relative mb-8 overflow-hidden rounded-lg border border-card-border p-4 sm:p-6">
