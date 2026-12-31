@@ -322,7 +322,8 @@ export async function createService(formData: ServiceFormData): Promise<ActionRe
 
   revalidatePath('/servicos')
   revalidatePath('/cadastrar-servico')
-  redirect('/servicos?cadastro=sucesso')
+  // O serviço é publicado na inserção (sem aprovação por item), para contas aprovadas.
+  redirect('/conta/conteudo?enviado=servico')
 }
 
 export async function getUserProfile() {

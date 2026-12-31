@@ -22,7 +22,7 @@ export function DescobrirPage({ params, categorias, municipios, totalPaginas, se
   const resultados = ehProdutos ? produtos?.produtos ?? [] : servicos?.servicos ?? [];
   const total = ehProdutos ? produtos?.total ?? 0 : servicos?.total ?? 0;
   const limitado = !ehProdutos && Boolean(servicos?.limitado);
-  const categoriasRapidas = categorias.slice(0, 8).map((categoria) => ({
+  const categoriasRapidas = categorias.slice(0, 3).map((categoria) => ({
     label: categoria.nome,
     value: categoria.slug,
     href: hrefDescobrir(params, { categoria: categoria.slug, pagina: 1 }),

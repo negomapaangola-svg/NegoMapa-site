@@ -138,7 +138,8 @@ export async function publicarProduto(form: FormData): Promise<void> {
   revalidatePath('/descobrir')
   revalidatePath('/empresa/painel/conteudos')
   revalidatePath('/empresa/painel/produtos')
-  redirect('/descobrir?tipo=produtos')
+  // Fica na página de novo produto com confirmação: aí o rascunho do formulário é apagado.
+  redirect('/empresa/painel/produtos/novo?empresa=' + encodeURIComponent(company.id) + '&publicado=1')
 }
 
 export async function criarPedidoProduto(form: FormData): Promise<void> {

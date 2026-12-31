@@ -1,4 +1,4 @@
-import { SelectSearchField, SelectField, RadioGroupField } from "@/components/forms/multi-step/Fields"
+import { SelectSearchField, MosaicoField, RadioGroupField } from "@/components/forms/multi-step/Fields"
 import { EXEMPLO_TELEFONE, telefoneAngolanoValido } from "@/lib/telefone"
 import { LocalizacaoPicker } from "@/components/localizacao/LocalizacaoPicker"
 import { TextField, CheckboxField } from "@/components/forms/multi-step/FormFields"
@@ -100,7 +100,7 @@ export function buildEtapasProfissional(
               error={errors.nome}
               autoComplete="name"
             />
-            <SelectSearchField
+            <MosaicoField
               id="provincia"
               label="Província"
               value={data.provincia}
@@ -209,7 +209,7 @@ export function buildEtapasProfissional(
       requiredFields: [],
       render: ({ data, setField }) => (
         <>
-          <SelectField
+          <MosaicoField
             id="preco"
             label="Preço desde"
             value={data.precoFaixa}

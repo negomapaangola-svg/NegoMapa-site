@@ -37,10 +37,10 @@ export function HomeCategorias({ categorias, servicos, erroCategorias, erroServi
           texto="As categorias aparecerão aqui assim que forem publicadas."
         />
       ) : (
-        <ul className="nm-chips" aria-label="Categorias" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+        <ul className="nm-chips" aria-label="Categorias" style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexWrap: 'nowrap', gap: 8, overflowX: 'auto' }}>
           {categorias.map((c) => (
-            <li key={c.id}>
-              <Link href={`/servicos?categoria=${encodeURIComponent(c.slug)}`} className="nm-chip" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+            <li key={c.id} style={{ flex: '0 0 auto' }}>
+              <Link href={`/servicos?categoria=${encodeURIComponent(c.slug)}`} className="nm-chip" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap' }}>
                 <Image src={iconeCategoria(c.slug)} alt="" width={18} height={18} unoptimized />
                 {c.nome}
               </Link>

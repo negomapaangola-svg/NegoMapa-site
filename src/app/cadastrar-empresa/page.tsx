@@ -8,7 +8,7 @@ import Link from "next/link"
 import { createBrowserSupabaseClient } from "@/lib/supabase-browser"
 import { Button } from "@/components/ui/Button"
 import { MainLayout } from "@/components/layout/MainLayout"
-import { MultiStepForm } from "@/components/forms/multi-step/MultiStepForm"
+import { MultiStepForm, limparRascunho } from "@/components/forms/multi-step/MultiStepForm"
 import { buildEtapas, dadosVazios, type CategoriaOpcao, type DadosEmpresa } from "./_components/etapas"
 import { criarEmpresaPendente, verificarPodeCriarEmpresa } from "@/lib/actions/conversao-conta"
 import { escolherTipoConta } from "@/lib/actions/perfil-pessoal"
@@ -313,6 +313,7 @@ export default function CadastrarEmpresaPage() {
         return
       }
       empresaCriada = true
+      limparRascunho("cadastro-empresa")
       setSubmitted(true)
     } catch {
       if (!empresaCriada) await limparUploadsOrfaos()
@@ -496,6 +497,7 @@ export default function CadastrarEmpresaPage() {
           <MultiStepForm<DadosEmpresa>
             steps={etapas}
             initialData={{ ...dadosVazios, email: user.email ?? "" }}
+            draftKey="cadastro-empresa"
             onSubmit={handleSubmit}
             submitLabel="Enviar para aprovação"
             submitting={submitting}

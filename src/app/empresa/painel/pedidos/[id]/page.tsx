@@ -30,7 +30,7 @@ export default async function DetalhePedidoEmpresa({ params }: { params: Promise
       <hr/><h2 className="text-lg font-semibold">Produto</h2><p>{produto?.titulo} · {p.quantidade} × {new Intl.NumberFormat('pt-AO').format(Number(p.subtotal)/p.quantidade)} Kz</p>
       <hr/><h2 className="text-lg font-semibold">Pagamento</h2><p>{rotulosPagamento[p.preferencia_pagamento] ?? p.preferencia_pagamento}</p><p>Subtotal: {new Intl.NumberFormat('pt-AO').format(Number(p.subtotal))} Kz</p><p>Entrega: {new Intl.NumberFormat('pt-AO').format(Number(p.taxa_entrega))} Kz</p><p className="text-xl font-semibold">Total: {new Intl.NumberFormat('pt-AO').format(Number(p.total))} Kz</p><p>Observações: {p.observacoes || '—'}</p>
     </div>
-    {whatsapp && <a href={whatsapp} target="_blank" rel="noreferrer" className="mt-5 block rounded-lg border border-green-600 p-3 text-center font-semibold text-green-700">Falar no WhatsApp</a>}
+    {whatsapp && <a href={whatsapp} target="_blank" rel="noreferrer" className="mt-5 block rounded-lg bg-green-600 p-3 text-center font-semibold text-white hover:bg-green-700">Falar no WhatsApp</a>}
     <div className="mt-5 space-y-2">{(p.estado === 'a_preparar' ? (p.modo_recebimento === 'entrega' ? [['a_caminho','Marcar como A caminho']] : [['pronto','Marcar como Pronto para levantar']]) : (estados[p.estado] ?? [])).map(([estado,label]) => <form key={estado} action={actualizarEstadoPedidoProduto}><input type="hidden" name="pedido_id" value={p.id}/><input type="hidden" name="estado" value={estado}/><FormSubmitButton pendingText="A actualizar…" className="w-full rounded-lg bg-orange-500 px-4 py-3 font-semibold text-ink disabled:cursor-wait disabled:opacity-40">{label}</FormSubmitButton></form>)}</div>
   </div></section></MainLayout>
 }
