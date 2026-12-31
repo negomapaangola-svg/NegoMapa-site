@@ -24,6 +24,18 @@ type ProdutoPendente = {
 
 const formatarData = new Intl.DateTimeFormat('pt-PT', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Africa/Luanda' })
 
+/** Marca os produtos sem foto ou pendentes há mais de HORAS_LIMITE, em relação ao momento do pedido. */
+function sinalizarRegistos(produtos: ProdutoPendente[]) {
+  const limite = Date.now() - HORAS_LIMITE * 60 * 60 * 1000
+  return produtos
+    .map((p) => ({
+      ...p,
+      semImagem: !p.produto_imagens || p.produto_imagens.length === 0,
+      antigo: new Date(p.criado_em).getTime() < limite,
+    }))
+    .filter((p) => p.semImagem || p.antigo)
+}
+
 /**
  * Lista só de leitura: produtos ainda pendentes que ficaram sem foto ou que estão pendentes há mais
  * de 24 horas. Serve para a equipa decidir o que fazer; não apaga nem altera nada.
@@ -39,14 +51,7 @@ export default async function RegistosIncompletosPage() {
     .order('criado_em', { ascending: true })
     .limit(500)
 
-  const limite = Date.now() - HORAS_LIMITE * 60 * 60 * 1000
-  const registos = ((data ?? []) as ProdutoPendente[])
-    .map((p) => ({
-      ...p,
-      semImagem: !p.produto_imagens || p.produto_imagens.length === 0,
-      antigo: new Date(p.criado_em).getTime() < limite,
-    }))
-    .filter((p) => p.semImagem || p.antigo)
+  const registos = sinalizarRegistos((data ?? []) as ProdutoPendente[])
 
   return (
     <MainLayout>
