@@ -180,6 +180,14 @@ function LoginForm() {
   return (
     <div className="w-full max-w-md">
       <div className="mb-6 flex justify-center"><img src="/identidade/logo-negomapa-fundo-claro.svg" alt="NegóMapa" width="280" height="60" className="h-auto w-56 dark:hidden" /><img src="/identidade/logo-negomapa-fundo-escuro.svg" alt="NegóMapa" width="280" height="60" className="hidden h-auto w-56 dark:block" /></div>
+      <nav aria-label="Acesso à conta" className="mb-7 grid grid-cols-2 gap-2 rounded-xl bg-neutral-100 p-1.5 dark:bg-neutral-800">
+        <span aria-current="page" className="inline-flex min-h-12 items-center justify-center rounded-lg bg-orange-600 px-4 text-base font-bold text-white shadow-md">
+          Entrar
+        </span>
+        <Link href={criarContaHref} className="inline-flex min-h-12 items-center justify-center rounded-lg border-2 border-transparent bg-white px-4 text-base font-bold text-neutral-800 shadow-sm transition-colors hover:border-orange-500 hover:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:bg-neutral-700 dark:text-cream dark:hover:bg-neutral-600">
+          Criar conta
+        </Link>
+      </nav>
       <h2 className="text-2xl sm:text-2xl font-semibold text-center mb-2 text-ink dark:text-cream">
         Entrar
       </h2>
