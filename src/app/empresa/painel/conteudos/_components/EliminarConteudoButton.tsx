@@ -17,7 +17,10 @@ export function EliminarConteudoButton({ tipo, id, empresaId }: Props) {
   const [error, setError] = React.useState<string | null>(null)
 
   function eliminar() {
-    if (!window.confirm('Tem certeza? Esta ação não pode ser revertida.')) return
+    const descricao = tipo === 'produto'
+      ? 'O produto e as suas imagens serão removidos. Os pedidos anteriores serão preservados no histórico, sem ligação ao produto.'
+      : 'O serviço será removido. Os pedidos, avaliações e denúncias anteriores serão preservados, sem ligação ao serviço.'
+    if (!window.confirm(`Tem a certeza? ${descricao}`)) return
 
     setError(null)
     startTransition(async () => {
