@@ -1,0 +1,230 @@
+alter table public.companies
+  add column if not exists preco_desde_kz integer;
+
+alter table public.companies
+  drop constraint if exists companies_preco_desde_kz_check;
+alter table public.companies
+  add constraint companies_preco_desde_kz_check
+  check (preco_desde_kz is null or preco_desde_kz in (-1, 0, 10000, 50000, 100000, 500000, 1000000));
+
+CREATE OR REPLACE FUNCTION public.create_company_profile_and_request(p_profile_data jsonb)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  v_user uuid := auth.uid();
+  v_profile public.companies;
+  v_profile_id uuid;
+  v_request jsonb;
+  v_categoria_id uuid;
+  v_categorias jsonb;
+  v_total_categorias integer := 0;
+  v_total_distintas integer := 0;
+  v_slug_base text;
+  v_slug text;
+  v_sufixo integer := 1;
+  v_existing_company_id uuid;
+  v_existing_company_estado text;
+  v_existing_company_slug text;
+begin
+  if v_user is null or public.is_admin() then
+    raise exception 'Sessão inválida ou conta administrativa' using errcode = '42501';
+  end if;
+
+  if jsonb_typeof(p_profile_data) is distinct from 'object' then
+    raise exception 'Dados do perfil inválidos' using errcode = '22023';
+  end if;
+
+  if exists (
+    select 1
+    from jsonb_object_keys(p_profile_data) as supplied(key)
+    where supplied.key not in (
+      'name', 'slug', 'sector', 'province', 'city', 'bairro',
+      'latitude_aproximada', 'longitude_aproximada', 'description',
+      'phone', 'whatsapp', 'email', 'website', 'logo_url', 'nif',
+      'estado_legalizacao', 'documento_legalizacao_path',
+      'tipo_documento_legalizacao', 'categorias', 'preco_desde_kz', 'preco_desde_kz'
+    )
+  ) then
+    raise exception 'O perfil empresarial contém campos não permitidos' using errcode = '22023';
+  end if;
+
+  if p_profile_data ? 'preco_desde_kz'
+     and p_profile_data ->> 'preco_desde_kz' is not null
+     and p_profile_data ->> 'preco_desde_kz' not in ('-1', '0', '10000', '50000', '100000', '500000', '1000000') then
+    raise exception 'Faixa de preço inválida' using errcode = '22023';
+  end if;
+
+  if p_profile_data ? 'preco_desde_kz'
+     and p_profile_data ->> 'preco_desde_kz' is not null
+     and p_profile_data ->> 'preco_desde_kz' not in ('-1', '0', '10000', '50000', '100000', '500000', '1000000') then
+    raise exception 'Faixa de preço inválida' using errcode = '22023';
+  end if;
+
+  v_categorias := coalesce(p_profile_data -> 'categorias', '[]'::jsonb);
+
+  if jsonb_typeof(v_categorias) is distinct from 'array' then
+    raise exception 'A lista de categorias é inválida' using errcode = '22023';
+  end if;
+
+  select
+    count(*)::integer,
+    count(distinct value)::integer
+  into
+    v_total_categorias,
+    v_total_distintas
+  from jsonb_array_elements_text(v_categorias) as item(value);
+
+  if v_total_categorias > 20 then
+    raise exception 'Seleccione no máximo 20 categorias' using errcode = '22023';
+  end if;
+
+  if v_total_categorias <> v_total_distintas then
+    raise exception 'A lista de categorias contém duplicados' using errcode = '22023';
+  end if;
+
+  if exists (
+    select 1
+    from jsonb_array_elements_text(v_categorias) as item(value)
+    where item.value !~ '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
+  ) then
+    raise exception 'Uma ou mais categorias têm identificadores inválidos' using errcode = '22023';
+  end if;
+
+  if exists (
+    select 1
+    from jsonb_array_elements_text(v_categorias) as item(value)
+    left join public.categorias c
+      on c.id = item.value::uuid
+     and c.ativo is true
+    where c.id is null
+  ) then
+    raise exception 'Uma ou mais categorias já não estão disponíveis' using errcode = '22023';
+  end if;
+
+  if p_profile_data ? 'estado_legalizacao'
+     and p_profile_data ->> 'estado_legalizacao'
+       not in ('sim', 'nao', 'ainda_nao', 'legalizada') then
+    raise exception 'Estado de legalização inválido' using errcode = '22023';
+  end if;
+
+  if length(coalesce(p_profile_data ->> 'tipo_documento_legalizacao', '')) > 80 then
+    raise exception 'Tipo de documento demasiado longo' using errcode = '22023';
+  end if;
+
+  select *
+    into v_profile
+  from jsonb_populate_record(
+    null::public.companies,
+    (p_profile_data - 'categorias')
+      || jsonb_build_object('user_id', v_user, 'is_approved', false)
+  );
+
+  if v_profile.name is null or char_length(btrim(v_profile.name)) not between 2 and 160
+     or v_profile.slug is null or char_length(v_profile.slug) not between 1 and 190 then
+    raise exception 'Nome ou identificador da empresa inválido' using errcode = '22023';
+  end if;
+
+  perform 1
+  from public.profiles
+  where id = v_user
+    and account_type is null
+    and (
+      (account_status = 'active' and is_active is true)
+      or (account_status = 'deactivated' and is_active is false
+          and exists (select 1 from public.account_type_change_requests r where r.user_id = v_user and r.status = 'rejected'))
+    )
+  for update;
+  if not found then
+    raise exception 'A candidatura exige uma identidade sem tipo de conta activo' using errcode = '22023';
+  end if;
+
+  if exists (select 1 from public.profissionais where user_id = v_user) then
+    raise exception 'Esta conta já tem um perfil profissional ou empresarial associado' using errcode = '23505';
+  end if;
+
+  -- Empresa recusada pode ser corrigida e reenviada (mesma linha e slug); pendente ou aprovada bloqueia.
+  select c.id, c.estado, c.slug
+    into v_existing_company_id, v_existing_company_estado, v_existing_company_slug
+  from public.companies c
+  where c.user_id = v_user
+  for update;
+
+  if v_existing_company_id is not null and v_existing_company_estado is distinct from 'rejeitado' then
+    raise exception 'Esta conta já tem um perfil profissional ou empresarial associado' using errcode = '23505';
+  end if;
+
+  v_slug_base := left(v_profile.slug, 180);
+  v_slug := v_slug_base;
+  while v_existing_company_id is null and exists (select 1 from public.companies c where c.slug = v_slug) loop
+    v_sufixo := v_sufixo + 1;
+    if v_sufixo > 999 then
+      raise exception 'Não foi possível gerar um identificador único para a empresa' using errcode = '23505';
+    end if;
+    v_slug := v_slug_base || '-' || v_sufixo::text;
+  end loop;
+
+  if v_existing_company_id is not null then
+    perform set_config('negomapa.reabertura_empresa', 'on', true);
+    v_slug := v_existing_company_slug;
+    update public.companies
+       set name = btrim(v_profile.name),
+           sector = v_profile.sector,
+           province = v_profile.province,
+           city = v_profile.city,
+           bairro = v_profile.bairro,
+           latitude_aproximada = v_profile.latitude_aproximada,
+           longitude_aproximada = v_profile.longitude_aproximada,
+           description = v_profile.description,
+           phone = v_profile.phone,
+           whatsapp = v_profile.whatsapp,
+           email = v_profile.email,
+           website = v_profile.website,
+           logo_url = v_profile.logo_url,
+           nif = v_profile.nif,
+           estado_legalizacao = v_profile.estado_legalizacao,
+           documento_legalizacao_path = v_profile.documento_legalizacao_path,
+           tipo_documento_legalizacao = v_profile.tipo_documento_legalizacao,
+           preco_desde_kz = v_profile.preco_desde_kz,
+           estado = 'pendente',
+           is_approved = false,
+           motivo_decisao = null,
+           decidido_em = null,
+           decidido_por = null
+     where id = v_existing_company_id
+    returning id into v_profile_id;
+    perform set_config('negomapa.reabertura_empresa', 'off', true);
+    delete from public.company_categories where company_id = v_profile_id;
+  else
+  insert into public.companies (
+    user_id, name, slug, sector, province, city, bairro,
+    latitude_aproximada, longitude_aproximada, description,
+    phone, whatsapp, email, website, logo_url, nif,
+    estado_legalizacao, documento_legalizacao_path,
+    tipo_documento_legalizacao, preco_desde_kz, is_approved
+  ) values (
+    v_user, btrim(v_profile.name), v_slug, v_profile.sector,
+    v_profile.province, v_profile.city, v_profile.bairro,
+    v_profile.latitude_aproximada, v_profile.longitude_aproximada,
+    v_profile.description, v_profile.phone, v_profile.whatsapp,
+    v_profile.email, v_profile.website, v_profile.logo_url, v_profile.nif,
+    v_profile.estado_legalizacao, v_profile.documento_legalizacao_path,
+    v_profile.tipo_documento_legalizacao, v_profile.preco_desde_kz, false
+  ) returning id into v_profile_id;
+  end if;
+
+  for v_categoria_id in
+    select item.value::uuid
+    from jsonb_array_elements_text(v_categorias) as item(value)
+  loop
+    insert into public.company_categories (company_id, categoria_id)
+    values (v_profile_id, v_categoria_id);
+  end loop;
+
+  v_request := public.request_account_type_change('empresa', v_profile.name);
+  return v_request || jsonb_build_object('profile_id', v_profile_id, 'slug', v_slug);
+end;
+$function$
+
