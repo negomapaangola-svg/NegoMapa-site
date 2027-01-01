@@ -2,7 +2,7 @@
 
 import { FormSubmitButton } from '@/components/ui/FormSubmitButton'
 import { IconeUI, type IconeUIName } from '@/components/ui/IconeUI'
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { logoutAction } from '@/lib/actions/logout';
 import { obterContextoNavegacao } from '@/lib/actions/permissoes';
@@ -11,7 +11,7 @@ import { GRUPOS_MENU_MOBILE, ITENS_NAVEGACAO, podeVerItem, type ItemNavegacao } 
 type Contexto = Awaited<ReturnType<typeof obterContextoNavegacao>>;
 
 const ICONES_MENU: Record<string, IconeUIName> = {
-  inicio: 'home', descobrir: 'compass', servicos: 'wrench', profissionais: 'user',
+  inicio: 'home', 'minha-conta': 'user', descobrir: 'compass', servicos: 'wrench', profissionais: 'user',
   empresas: 'building', produtos: 'package', vagas: 'briefcase', 'publicar-servico': 'edit',
   'publicar-vaga': 'file', 'cadastrar-empresa': 'building', 'cadastrar-profissional': 'user-plus',
   entrar: 'log-in', registar: 'user-plus', configuracoes: 'settings', perfil: 'user',
