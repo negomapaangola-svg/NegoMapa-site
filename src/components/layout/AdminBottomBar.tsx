@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation'
 import { createBrowserSupabaseClient } from '@/lib/supabase-browser'
 import { checkIsAdmin } from '@/lib/actions/admin'
 import { logoutAction } from '@/lib/actions/logout'
+import { IconeUI } from '@/components/ui/IconeUI'
 
 const itemBase =
   'flex flex-1 flex-col items-center justify-center text-sm font-medium text-cream hover:text-orange-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-500'
@@ -86,7 +87,7 @@ export function AdminBottomBar() {
           </li>
           <li className="flex flex-1">
             <form action={logoutAction} className="flex flex-1">
-              <FormSubmitButton className={`${itemBase} w-full`} pendingText="A sair…">Sair</FormSubmitButton>
+              <FormSubmitButton className={`${itemBase} w-full`} pendingText="A sair…"><IconeUI name="log-out" size={18} />Sair</FormSubmitButton>
             </form>
           </li>
         </ul>

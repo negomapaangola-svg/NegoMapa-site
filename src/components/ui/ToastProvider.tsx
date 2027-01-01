@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from 'react'
+import { IconeUI } from '@/components/ui/IconeUI'
 
 export type ToastType = 'success' | 'error' | 'info'
 type ToastInput = { title: string; description?: string; type?: ToastType; duration?: number }
@@ -10,9 +11,9 @@ type ToastContextValue = { toast: (input: ToastInput) => void; dismiss: (id: num
 const ToastContext = React.createContext<ToastContextValue | null>(null)
 
 function ToastIcon({ type }: { type: ToastType }) {
-  if (type === 'success') return <span aria-hidden="true">✓</span>
-  if (type === 'error') return <span aria-hidden="true">!</span>
-  return <span aria-hidden="true">i</span>
+  if (type === 'success') return <IconeUI name="check" size={18} strokeWidth={2.2} />
+  if (type === 'error') return <IconeUI name="alert" size={18} strokeWidth={2.2} />
+  return <IconeUI name="info" size={18} strokeWidth={2.2} />
 }
 
 function ToastViewport({ items, dismiss }: { items: ToastItem[]; dismiss: (id: number) => void }) {
@@ -35,7 +36,7 @@ function ToastViewport({ items, dismiss }: { items: ToastItem[]; dismiss: (id: n
             onClick={() => dismiss(item.id)}
             aria-label="Fechar notificação"
           >
-            ×
+            <IconeUI name="close" size={16} strokeWidth={2} />
           </button>
         </section>
       ))}
