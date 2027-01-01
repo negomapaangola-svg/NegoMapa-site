@@ -95,10 +95,13 @@ export async function avaliarPedidoMudancaTipoConta(
         if (perfil?.bi_foto_path?.startsWith(pedido.user_id + '/')) ficheiros.push({ bucket: 'documentos-privados', path: perfil.bi_foto_path })
         if (perfil?.avatar_url?.startsWith(pedido.user_id + '/')) ficheiros.push({ bucket: 'profissionais-avatars', path: perfil.avatar_url })
       } else {
-        const { data: empresaRaw } = await supabase.rpc('admin_obter_empresa', { p_id: (await supabase.from('companies').select('id').eq('user_id', pedido.user_id).maybeSingle()).data?.id })
-        const empresa = (Array.isArray(empresaRaw) ? empresaRaw[0] : empresaRaw) as { logo_url?: string | null; documento_legalizacao_path?: string | null } | null
-        if (empresa?.logo_url?.startsWith(pedido.user_id + '/')) ficheiros.push({ bucket: 'empresas-logos', path: empresa.logo_url })
-        if (empresa?.documento_legalizacao_path?.startsWith(pedido.user_id + '/')) ficheiros.push({ bucket: 'documentos-privados', path: empresa.documento_legalizacao_path })
+        const { data: empresaRef } = await supabase.from('companies').select('id').eq('user_id', pedido.user_id).maybeSingle()
+        if (empresaRef?.id) {
+          const { data: empresaRaw } = await supabase.rpc('admin_obter_empresa', { p_id: empresaRef.id })
+          const empresa = (Array.isArray(empresaRaw) ? empresaRaw[0] : empresaRaw) as { logo_url?: string | null; documento_legalizacao_path?: string | null } | null
+          if (empresa?.logo_url?.startsWith(pedido.user_id + '/')) ficheiros.push({ bucket: 'empresas-logos', path: empresa.logo_url })
+          if (empresa?.documento_legalizacao_path?.startsWith(pedido.user_id + '/')) ficheiros.push({ bucket: 'documentos-privados', path: empresa.documento_legalizacao_path })
+        }
       }
     }
   }
