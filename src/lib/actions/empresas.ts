@@ -148,11 +148,8 @@ export async function rejeitarEmpresa(empresaId: string, motivo: string): Promis
   if (!(await isAdmin())) return { success: false, error: 'Acesso negado. Privilégios de administrador necessários.' }
 
   const supabase = await createSupabaseServerClient()
-  const { data: empresa, error: leituraError } = await supabase
-    .from('companies')
-    .select('user_id,logo_url,documento_legalizacao_path')
-    .eq('id', empresaId)
-    .maybeSingle()
+  const { data: empresaRaw, error: leituraError } = await supabase.rpc('admin_obter_empresa', { p_id: empresaId })
+  const empresa = (Array.isArray(empresaRaw) ? empresaRaw[0] : empresaRaw) as { user_id?: string; logo_url?: string | null; documento_legalizacao_path?: string | null } | null
   if (leituraError || !empresa) return { success: false, error: 'Empresa não encontrada.' }
 
   const { error } = await supabase.rpc('admin_rejeitar_empresa', {
