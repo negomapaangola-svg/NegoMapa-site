@@ -653,10 +653,10 @@ export async function guardarDadosClienteBasicos(formData: FormData) {
       telefone.replace(/\\D/g, '').length < 7 || telefone.replace(/\\D/g, '').length > 15) {
     redirect('/conta/perfil?erro=cliente-dados')
   }
-  const { data, error } = await supabase.from('profiles')
-    .update({ nome, morada, telefone, profile_completed_at: new Date().toISOString() })
-    .eq('id', user.id).eq('account_type', 'cliente').select('id').maybeSingle()
-  if (error || !data) redirect('/conta/perfil?erro=cliente-dados')
+  const { error } = await supabase.rpc('update_customer_basic_profile', {
+    p_nome: nome, p_morada: morada, p_telefone: telefone,
+  })
+  if (error) redirect('/conta/perfil?erro=cliente-dados')
   revalidatePath('/conta/perfil')
   redirect('/conta/perfil?salvo=1')
 }
