@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/Button"
 import { createBrowserSupabaseClient } from "@/lib/supabase-browser"
 import { TurnstileWidget, TURNSTILE_ATIVO } from "@/components/auth/TurnstileWidget"
-import { escolherTipoConta } from "@/lib/actions/perfil-pessoal"
+import { finalizarCadastroClienteInicial } from "@/lib/actions/perfil-pessoal"
 
 type Props = {
   /** Destino interno já validado no servidor (redirectSeguro). */
@@ -105,6 +105,9 @@ export function RegistarForm({ destino, tipoInicial }: Props) {
   const [email, setEmail] = React.useState("")
   const [palavraPasse, setPalavraPasse] = React.useState("")
   const [confirmacao, setConfirmacao] = React.useState("")
+  const [nomeCliente, setNomeCliente] = React.useState("")
+  const [moradaCliente, setMoradaCliente] = React.useState("")
+  const [telefoneCliente, setTelefoneCliente] = React.useState("")
   const [mostrarPalavraPasse, setMostrarPalavraPasse] = React.useState(false)
   const [mostrarConfirmacao, setMostrarConfirmacao] = React.useState(false)
   const [erro, setErro] = React.useState<string | null>(null)
@@ -120,6 +123,10 @@ export function RegistarForm({ destino, tipoInicial }: Props) {
     setErro(null)
 
     const emailLimpo = email.trim().toLowerCase()
+    if (tipo === "cliente" && (nomeCliente.trim().length < 2 || moradaCliente.trim().length < 5 || telefoneCliente.trim().length < 7)) {
+      setErro("Para criar uma conta de cliente, preencha o nome, a morada e o telefone.")
+      return
+    }
     if (palavraPasse.length < PALAVRA_PASSE_MINIMA) {
       setErro(`A palavra-passe deve ter pelo menos ${PALAVRA_PASSE_MINIMA} caracteres.`)
       return
@@ -135,8 +142,7 @@ export function RegistarForm({ destino, tipoInicial }: Props) {
     }
 
     setASubmeter(true)
-    const proximoAposConfirmacao = '/escolher-tipo?tipo=' + tipo +
-      (destino !== '/' ? '&redirectTo=' + encodeURIComponent(destino) : '')
+    const proximoAposConfirmacao = tipo === 'cliente' ? '/conta' : tipo === 'profissional' ? '/cadastrar-profissional' : '/cadastrar-empresa'
     const supabase = createBrowserSupabaseClient()
     const { data, error } = await supabase.auth.signUp({
       email: emailLimpo,
@@ -144,6 +150,7 @@ export function RegistarForm({ destino, tipoInicial }: Props) {
       options: {
         emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(proximoAposConfirmacao)}`,
         captchaToken: captchaToken ?? undefined,
+        data: tipo === "cliente" ? { registration_type: "cliente", customer_name: nomeCliente.trim(), customer_address: moradaCliente.trim(), customer_phone: telefoneCliente.trim() } : { registration_type: tipo },
       },
     })
     setASubmeter(false)
@@ -160,16 +167,17 @@ export function RegistarForm({ destino, tipoInicial }: Props) {
     }
     // Confirmação de email desativada: a sessão já existe.
     if (data.session) {
-      // Sessão já activa: a escrita do papel de cliente acontece aqui, no cliente,
-      // e não durante o render da página.
-      const escolha = await escolherTipoConta('cliente')
-      if (!escolha.ok) {
-        router.replace('/escolher-tipo?erro=tipo')
-        return
+      let destinoFinal: string
+      if (tipo === 'cliente') {
+        const resultado = await finalizarCadastroClienteInicial({ nome: nomeCliente, morada: moradaCliente, telefone: telefoneCliente })
+        if (!resultado.ok) {
+          setErro(resultado.message)
+          return
+        }
+        destinoFinal = '/conta'
+      } else {
+        destinoFinal = tipo === 'profissional' ? '/cadastrar-profissional' : '/cadastrar-empresa'
       }
-      const destinoFinal = tipo === 'cliente'
-        ? (destino !== '/' ? destino : '/cadastrar-cliente')
-        : tipo === 'profissional' ? '/cadastrar-profissional' : '/cadastrar-empresa'
       router.replace(destinoFinal)
       router.refresh()
       return
@@ -217,6 +225,22 @@ export function RegistarForm({ destino, tipoInicial }: Props) {
             <option value="empresa">Empresa — sujeita a aprovação</option>
           </select>
         </div>
+        {tipo === "cliente" && (
+          <>
+            <div>
+              <label htmlFor="registar-nome" className="block text-sm font-medium text-ink dark:text-cream mb-2">Nome completo</label>
+              <input id="registar-nome" value={nomeCliente} onChange={(e) => setNomeCliente(e.target.value)} className={campo} autoComplete="name" minLength={2} maxLength={80} required disabled={a_submeter} />
+            </div>
+            <div>
+              <label htmlFor="registar-morada" className="block text-sm font-medium text-ink dark:text-cream mb-2">Morada</label>
+              <input id="registar-morada" value={moradaCliente} onChange={(e) => setMoradaCliente(e.target.value)} className={campo} autoComplete="street-address" minLength={5} maxLength={240} required disabled={a_submeter} />
+            </div>
+            <div>
+              <label htmlFor="registar-telefone" className="block text-sm font-medium text-ink dark:text-cream mb-2">Telefone</label>
+              <input id="registar-telefone" type="tel" value={telefoneCliente} onChange={(e) => setTelefoneCliente(e.target.value)} className={campo} autoComplete="tel" minLength={7} maxLength={20} required disabled={a_submeter} />
+            </div>
+          </>
+        )}
         <div>
           <label htmlFor="registar-email" className="block text-sm font-medium text-ink dark:text-cream mb-2">Email</label>
           <input
