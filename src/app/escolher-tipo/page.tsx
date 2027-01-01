@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { getUser, isAdmin } from '@/lib/auth'
+import { getUser, isAdminPapel } from '@/lib/auth'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { MainLayout } from '@/components/layout/MainLayout'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card'
@@ -54,7 +54,9 @@ const opcoes = [
 
 export default async function EscolherTipoPage({ searchParams }: { searchParams: Promise<{ tipo?: string }> }) {
   const { tipo } = await searchParams
-  if (await isAdmin()) redirect('/admin')
+  // O papel administrativo deve ser reconhecido antes do MFA; isAdmin() exige aal2 e
+  // faria o administrador cair indevidamente no fluxo de escolha de conta.
+  if (await isAdminPapel()) redirect('/admin')
   const user = await getUser()
   if (!user) redirect('/login?redirectTo=' + encodeURIComponent('/escolher-tipo?tipo=' + (tipo ?? '')))
 
