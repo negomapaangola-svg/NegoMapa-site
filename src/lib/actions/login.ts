@@ -37,7 +37,7 @@ export async function loginAction(formData: FormData) {
   }
 
   const adminCheck = await isAdminPapel()
-  if (adminCheck) redirect(redirectTo === '/' ? '/admin' : redirectTo)
+  if (adminCheck) redirect('/admin')
 
   if (!profile) {
     await supabase.auth.signOut({ scope: 'local' })
