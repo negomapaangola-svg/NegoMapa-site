@@ -42,7 +42,8 @@ interface ServiceRaw {
   municipio: string | null;
   created_at: string;
   estado: string;
-  profissional_id: string;
+  profissional_id: string | null;
+  company_id: string | null;
   categoria:
     | { id: string; nome: string; slug: string; ativo: boolean }
     | { id: string; nome: string; slug: string; ativo: boolean }[]
@@ -67,7 +68,7 @@ async function getService(slug: string): Promise<ServiceDetail | null> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from('servicos')
-    .select('id,slug,titulo,descricao,preco,preco_tipo,whatsapp,provincia,municipio,created_at,estado,profissional_id,categoria:categoria_id(id,nome,slug,ativo)')
+    .select('id,slug,titulo,descricao,preco,preco_tipo,whatsapp,provincia,municipio,created_at,estado,profissional_id,company_id,categoria:categoria_id(id,nome,slug,ativo)')
     .eq('slug', slug)
     .eq('estado', 'aprovado')
     .eq('categoria_id.ativo', true)
@@ -89,17 +90,25 @@ async function getService(slug: string): Promise<ServiceDetail | null> {
 async function getRelatedServices(service: ServiceDetail): Promise<RelatedService[]> {
   if (!service.categoria?.id) return [];
 
-  const professionalIds = await obterIdsProfissionaisPublicos();
-  if (professionalIds.length === 0) return [];
-
   const supabase = await createSupabaseServerClient();
+  const [professionalIds, companiesResult] = await Promise.all([
+    obterIdsProfissionaisPublicos(),
+    supabase.from('empresas_publicas').select('id'),
+  ]);
+  const companyIds = (companiesResult.data ?? []).map((empresa) => empresa.id as string);
+  const owners = [
+    ...(professionalIds.length ? [`profissional_id.in.(${professionalIds.join(',')})`] : []),
+    ...(companyIds.length ? [`company_id.in.(${companyIds.join(',')})`] : []),
+  ];
+  if (owners.length === 0) return [];
+
   const { data, error } = await supabase
     .from('servicos')
     .select('id,slug,titulo,preco,preco_tipo,provincia,municipio')
     .eq('estado', 'aprovado')
     .eq('categoria_id', service.categoria.id)
     .neq('id', service.id)
-    .in('profissional_id', professionalIds)
+    .or(owners.join(','))
     .order('created_at', { ascending: false })
     .limit(3);
 
@@ -115,10 +124,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const service = await getService(slug);
   if (!service) return { title: 'Serviço não encontrado | NegóMapa' };
 
-  const profissional = await obterProfissionalContactoPorId(service.profissional_id);
+  const profissional = service.profissional_id ? await obterProfissionalContactoPorId(service.profissional_id) : null;
+  const empresa = service.company_id
+    ? await (await createSupabaseServerClient()).from('empresas_publicas').select('name').eq('id', service.company_id).maybeSingle()
+    : null;
   return {
     title: `${service.titulo} | NegóMapa`,
-    description: service.descricao || `Serviço de ${service.titulo} por ${profissional?.nome ?? 'profissional'}.`,
+    description: service.descricao || `Serviço de ${service.titulo} por ${profissional?.nome ?? empresa?.data?.name ?? 'prestador'}.`,
     openGraph: {
       title: service.titulo,
       description: service.descricao || `Conheça este serviço no NegóMapa.`,
@@ -162,9 +174,53 @@ export default async function ServicoPage({ params }: { params: Promise<{ slug: 
   const service = await getService(slug);
   if (!service) notFound();
 
+  // Serviços de empresas usam a vista pública de empresas; nunca se lêem dados privados.
+  if (service.company_id) {
+    const supabase = await createSupabaseServerClient();
+    const { data: empresa } = await supabase
+      .from('empresas_publicas')
+      .select('id,name,slug,whatsapp,logo_url,province,city,description')
+      .eq('id', service.company_id)
+      .maybeSingle();
+    if (!empresa) notFound();
+    const media = await getMediaAvaliacoes({ tipo: 'servico', id: service.id });
+    return (
+      <MainLayout>
+        <section className="min-h-screen bg-white py-8 dark:bg-navy-dark sm:py-12">
+          <div className="mx-auto max-w-5xl px-4">
+            <Link href="/servicos" className="mb-6 inline-flex min-h-11 items-center text-sm font-semibold text-orange-700 dark:text-orange-300">← Voltar aos serviços</Link>
+            <Card variant="liquid" padding="lg" className="mt-4 border-card-border">
+              <div className="mb-4 flex flex-wrap items-center gap-2">
+                {service.categoria && <Badge variant="primary">{service.categoria.nome}</Badge>}
+                <Badge variant="neutral">Serviço aprovado</Badge>
+                <Badge variant="neutral">Empresa</Badge>
+              </div>
+              <h1 className="text-3xl font-semibold text-ink dark:text-cream">{service.titulo}</h1>
+              <p className="mt-3 text-sm text-neutral-600 dark:text-cream-text">{[service.municipio || empresa.city, service.provincia || empresa.province].filter(Boolean).join(', ')}</p>
+              <p className="mt-6 text-2xl font-semibold text-orange-700 dark:text-orange-300">{formatPreco(service)}</p>
+              <h2 className="mt-8 text-xl font-semibold text-ink dark:text-cream">Sobre este serviço</h2>
+              <p className="mt-3 whitespace-pre-wrap leading-relaxed text-neutral-700 dark:text-neutral-200">{service.descricao || 'A empresa ainda não adicionou uma descrição.'}</p>
+              <div className="mt-8 border-t border-card-border pt-6">
+                <h2 className="text-xl font-semibold text-ink dark:text-cream">Prestado por {empresa.name}</h2>
+                {empresa.description && <p className="mt-2 text-sm text-neutral-600 dark:text-cream-text">{empresa.description}</p>}
+                {service.whatsapp || empresa.whatsapp ? <div className="mt-4"><ServiceWhatsApp telefone={service.whatsapp || empresa.whatsapp} label="Contactar a empresa no WhatsApp" /></div> : <p className="mt-3 text-sm text-neutral-600 dark:text-cream-text">A empresa ainda não disponibilizou contacto por WhatsApp.</p>}
+              </div>
+              <div className="mt-8 border-t border-card-border pt-5">
+                <Rating media={media.media} total={media.total} size="lg" />
+                <p className="mt-2 text-sm text-neutral-600 dark:text-cream-text">{media.total > 0 ? `${media.total} avaliação(ões)` : 'Este serviço ainda não recebeu avaliações.'}</p>
+              </div>
+            </Card>
+          </div>
+        </section>
+      </MainLayout>
+    );
+  }
+
+  // A restrição da tabela exige exactamente um proprietário.
+  if (!service.profissional_id) notFound();
   // A vista pública só devolve profissionais aprovados; se não existir, o serviço não é publicado.
   const profissional: ProfissionalContactoPublico | null =
-    await obterProfissionalContactoPorId(service.profissional_id);
+    service.profissional_id ? await obterProfissionalContactoPorId(service.profissional_id) : null;
   if (!profissional) notFound();
 
   const [user, permissaoContacto, media, avaliacoes, relacionados] = await Promise.all([
