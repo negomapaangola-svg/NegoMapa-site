@@ -123,7 +123,10 @@ export async function eliminarProduto(produtoId: string, companyId: string): Pro
   }
 
   const manifest = data as { objects?: StorageObject[] } | null
-  const warning = await limparStorage(Array.isArray(manifest?.objects) ? manifest.objects : [])
+  const objects = Array.isArray(manifest?.objects)
+    ? manifest.objects.filter((item) => item.bucket === 'produtos' && caminhoSeguro(item.path, company.id))
+    : []
+  const warning = await limparStorage(objects)
   revalidatePath('/empresa/painel/conteudos')
   revalidatePath('/produto')
   revalidatePath('/empresa/painel/pedidos')
