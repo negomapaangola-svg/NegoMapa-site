@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useId, useRef, type PointerEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 
 const ICONES = {
   pin: 'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0ZM12 8.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z',
@@ -43,25 +43,33 @@ function libertarScroll() {
   }
 }
 
-/** Painel inferior acessível, com foco nativo de dialog, bloqueio de scroll partilhado e gesto de fecho. */
+/** Painel inferior acessível, com animação de entrada/saída e respeito pela redução de movimento. */
 export function FolhaInferior({ rotulo, icone, resumo, titulo, children, id, destaque = false }: FolhaInferiorProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const tituloId = useId()
   const toqueInicial = useRef<number | null>(null)
   const scrollBloqueado = useRef(false)
+  const [aFechar, setAFechar] = useState(false)
 
   const abrir = useCallback(() => {
     if (!ref.current || ref.current.open) return
+    setAFechar(false)
     ref.current.showModal()
     bloquearScroll()
     scrollBloqueado.current = true
   }, [])
 
   const fechar = useCallback(() => {
+    if (!ref.current?.open || aFechar) return
+    setAFechar(true)
+  }, [aFechar])
+
+  const concluirFecho = useCallback(() => {
     if (ref.current?.open) ref.current.close()
   }, [])
 
   const aoFechar = useCallback(() => {
+    setAFechar(false)
     if (scrollBloqueado.current) {
       libertarScroll()
       scrollBloqueado.current = false
@@ -111,8 +119,11 @@ export function FolhaInferior({ rotulo, icone, resumo, titulo, children, id, des
         <span aria-hidden="true" className="text-lg">›</span>
       </button>
       <dialog ref={ref} aria-labelledby={tituloId} onClose={aoFechar}
+        onCancel={(evento) => { evento.preventDefault(); fechar() }}
+        onAnimationEnd={(evento) => { if (evento.target === evento.currentTarget && aFechar) concluirFecho() }}
         onClick={(evento) => { if (evento.target === evento.currentTarget) fechar() }}
-        className="fixed inset-x-0 bottom-0 top-auto mx-auto mb-0 mt-auto flex max-h-[90dvh] w-full max-w-xl flex-col overflow-hidden overscroll-contain rounded-t-2xl border-0 bg-white p-0 text-left text-ink shadow-2xl backdrop:bg-black/55 backdrop:backdrop-blur-[2px] dark:bg-neutral-900 dark:text-cream sm:rounded-2xl">
+        data-closing={aFechar ? 'true' : undefined}
+        className="bottom-sheet-dialog fixed inset-x-0 bottom-0 top-auto mx-auto mb-0 mt-auto flex max-h-[90dvh] w-full max-w-xl flex-col overflow-hidden overscroll-contain rounded-t-2xl border-0 bg-white p-0 text-left text-ink shadow-2xl backdrop:bg-black/55 backdrop:backdrop-blur-[2px] dark:bg-neutral-900 dark:text-cream sm:rounded-2xl">
         <div className="shrink-0 touch-pan-y border-b border-card-border bg-white px-4 pb-3 pt-2 dark:bg-neutral-900"
           onPointerDown={iniciarArrasto} onPointerUp={terminarArrasto} onPointerCancel={() => { toqueInicial.current = null }}>
           <div className="mx-auto mb-2 h-1.5 w-11 rounded-full bg-neutral-300 dark:bg-neutral-600" aria-hidden="true" />
