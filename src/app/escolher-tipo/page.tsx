@@ -66,6 +66,10 @@ export default async function EscolherTipoPage({ searchParams }: { searchParams:
     .eq('id', user.id)
     .maybeSingle()
   if (error) throw new Error('Não foi possível verificar o tipo de conta.')
+  if (!perfil?.account_type) {
+    const { data: candidatura } = await supabase.rpc('my_account_application_status')
+    if (candidatura) redirect('/estado-candidatura')
+  }
 
   // Profissional e empresa já escolhidos: a página não se aplica.
   if (perfil?.account_type && perfil.account_type !== 'cliente') redirect('/perfil')
