@@ -21,6 +21,7 @@ const SERVICO_INICIAL = {
 
 interface ServiceFormProps {
   categorias: { id: string; nome: string; slug: string }[]
+  successRedirect?: string
 }
 
 const PRECO_TIPOS = [
@@ -30,7 +31,7 @@ const PRECO_TIPOS = [
   { value: 'sob_consulta', label: 'Sob Consulta' },
 ]
 
-export function ServiceForm({ categorias }: ServiceFormProps) {
+export function ServiceForm({ categorias, successRedirect = '/conta/conteudo?enviado=servico' }: ServiceFormProps) {
   const router = useRouter()
 
   const [formData, setFormData] = React.useState(SERVICO_INICIAL)
@@ -81,7 +82,7 @@ export function ServiceForm({ categorias }: ServiceFormProps) {
         limparRascunhoSessao(CHAVE_RASCUNHO)
         setStatus('success')
         setTimeout(() => {
-          router.push('/conta/conteudo?enviado=servico')
+          router.push(successRedirect)
         }, 1500)
       } else {
         setStatus('idle')
