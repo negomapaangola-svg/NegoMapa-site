@@ -1,18 +1,14 @@
 "use client"
 
-import { SENHA_MAXIMA, SENHA_MINIMA } from '@/lib/senha'
-
 import * as React from "react"
 import type { User } from "@supabase/supabase-js"
 import Link from "next/link"
 import { createBrowserSupabaseClient } from "@/lib/supabase-browser"
-import { Button } from "@/components/ui/Button"
 import { MainLayout } from "@/components/layout/MainLayout"
 import { MultiStepForm, limparRascunho } from "@/components/forms/multi-step/MultiStepForm"
 import { buildEtapas, dadosVazios, type CategoriaOpcao, type DadosEmpresa } from "./_components/etapas"
 import { criarEmpresaPendente, verificarPodeCriarEmpresa } from "@/lib/actions/conversao-conta"
 import { useToast } from "@/components/ui/ToastProvider"
-import { TurnstileWidget, TURNSTILE_ATIVO } from "@/components/auth/TurnstileWidget"
 import { mensagemErroSupabase } from "@/lib/erros-supabase"
 
 // Limites e tipos dos ficheiros (alinhados com src/lib/actions/upload.ts)
@@ -52,22 +48,7 @@ export default function CadastrarEmpresaPage() {
   const [submitError, setSubmitError] = React.useState<string | null>(null)
   const [submitted, setSubmitted] = React.useState(false)
 
-  // Criação de conta (visitante anónimo): mantida como antes, antes da etapa 1
-  const [account, setAccount] = React.useState({ email: "", password: "", confirm: "" })
-  const [accountError, setAccountError] = React.useState<string | null>(null)
-  const [accountStatus, setAccountStatus] = React.useState<"idle" | "submitting">("idle")
-  const [pendingEmail, setPendingEmail] = React.useState<string | null>(null)
-  const [captchaToken, setCaptchaToken] = React.useState<string | null>(null)
-  const [captchaReset, setCaptchaReset] = React.useState(0)
   const { toast } = useToast()
-
-  React.useEffect(() => {
-    if (accountError) toast({ type: "error", title: "Não foi possível criar a conta", description: accountError })
-  }, [accountError, toast])
-
-  React.useEffect(() => {
-    if (submitError) toast({ type: "error", title: "Não foi possível concluir o cadastro", description: submitError })
-  }, [submitError, toast])
 
   // Uma candidatura empresarial usa uma identidade sem tipo de conta.
   const prepararContaCandidatura = async (currentUser: User): Promise<boolean> => {
@@ -116,89 +97,6 @@ export default function CadastrarEmpresaPage() {
     fetchUser()
   }, [])
 
-  const handleAccountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target
-    setAccount(prev => ({ ...prev, [name]: value }))
-  }
-
-  const handleAccountSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setAccountError(null)
-
-    if (account.password.length < SENHA_MINIMA || account.password.length > SENHA_MAXIMA) {
-      setAccountError(`A palavra-passe deve ter entre ${SENHA_MINIMA} e ${SENHA_MAXIMA} caracteres.`)
-      return
-    }
-    if (account.password !== account.confirm) {
-      setAccountError("As palavras-passe não coincidem.")
-      return
-    }
-
-    if (TURNSTILE_ATIVO && !captchaToken) {
-      setAccountError("Confirme a verificação de segurança antes de criar a conta.")
-      return
-    }
-
-    setAccountStatus("submitting")
-    const email = account.email.trim().toLowerCase()
-    const supabase = createBrowserSupabaseClient()
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password: account.password,
-      options: {
-        emailRedirectTo: `${window.location.origin}/auth/callback?next=/cadastrar-empresa`,
-        captchaToken: captchaToken ?? undefined,
-        data: { registration_type: "empresa" },
-      },
-    })
-    setAccountStatus("idle")
-
-    if (error) {
-      setAccountError(mensagemErroSupabase(error, 'Não foi possível criar a conta. Tente novamente.'))
-      setCaptchaReset((valor) => valor + 1)
-      return
-    }
-    // Email já registado: o Supabase não devolve utilizador novo
-    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-      setAccountError("Já existe uma conta com este email. Entre na sua conta.")
-      return
-    }
-    // Confirmação de email desactivada: a sessão já existe e segue para o formulário
-    if (data.session) {
-      await prepararContaCandidatura(data.session.user)
-      return
-    }
-    // Confirmação de email activa: mostrar "Confirme o seu endereço de email"
-    setPendingEmail(email)
-  }
-
-  const gerarSlugUnico = async (nome: string, supabase: ReturnType<typeof createBrowserSupabaseClient>) => {
-    const baseSlug = nome
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "")
-
-    let slug = baseSlug
-    let counter = 2
-    while (true) {
-      const { data: existing, error: findError } = await supabase
-        .from("companies")
-        .select("slug")
-        .eq("slug", slug)
-        .single()
-
-      if (findError && findError.code === "PGRST116") break
-      if (existing) {
-        slug = `${baseSlug}-${counter}`
-        counter++
-        continue
-      }
-      break
-    }
-    return slug
-  }
-
-  // Envio final (etapa 6). Os dados ficam no formulário se algo falhar.
   const handleSubmit = async (d: DadosEmpresa) => {
     setSubmitError(null)
     if (!user) {
@@ -334,103 +232,6 @@ export default function CadastrarEmpresaPage() {
     return <MainLayout><section className="min-h-[60vh] px-2 py-4 sm:px-4"><div className="w-full rounded-lg border border-neutral-200 bg-white p-4 text-center dark:border-neutral-800 dark:bg-neutral-900"><h1 className="text-xl font-semibold text-ink dark:text-cream">Cadastro indisponível</h1><p role="alert" className="mt-3 text-sm text-neutral-600 dark:text-neutral-300">{acessoBloqueado}</p><Link href="/" className="mt-5 inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold text-orange-700 underline dark:text-orange-300">Voltar ao início</Link></div></section></MainLayout>
   }
 
-  // Visitante anónimo: confirmação de email enviada
-  if (!user && pendingEmail) {
-    return (
-      <MainLayout>
-        <div className="min-h-screen px-2 py-4 sm:px-4 sm:py-6 bg-white dark:bg-navy-dark">
-          <div className="w-full space-y-4 bg-white dark:bg-navy-dark">
-            <h1 className="text-2xl font-semibold text-ink dark:text-cream text-center">Verifique o seu email</h1>
-            <p className="text-neutral-600 dark:text-cream-text">
-              Enviámos um link de confirmação para <strong>{pendingEmail}</strong>.
-            </p>
-            <ol className="list-decimal pl-5 space-y-2 text-neutral-600 dark:text-cream-text">
-              <li>Abra o email e clique no link de confirmação.</li>
-              <li>Será levado de volta a este cadastro, já com a sessão iniciada.</li>
-              <li>
-                Se já confirmou e a sessão não abrir, entre em{" "}
-                <a href="/login" className="text-orange-700 dark:text-orange-400 hover:underline">Entrar</a>.
-              </li>
-            </ol>
-            <p className="text-sm text-neutral-500 dark:text-cream-text/70">Não recebeu o email? Verifique a pasta de spam.</p>
-          </div>
-        </div>
-      </MainLayout>
-    )
-  }
-
-  // Visitante anónimo: criação de conta
-  if (!user) {
-    return (
-      <MainLayout>
-        <div className="min-h-screen px-2 py-4 sm:px-4 sm:py-6 bg-white dark:bg-navy-dark">
-          <div className="w-full space-y-4">
-            <h1 className="text-xl font-semibold text-ink dark:text-cream text-center">
-              Cadastro de Empresa
-            </h1>
-            <p className="text-neutral-600 dark:text-cream-text text-center">
-              Será encaminhado para o registo seguro da NegóMapa. A candidatura empresarial não cria uma conta de cliente.
-            </p>
-
-            <form onSubmit={handleAccountSubmit} className="space-y-4 bg-white rounded-lg p-6 dark:bg-neutral-800">
-              <div>
-                <label htmlFor="empresa-email" className="block text-sm font-medium text-ink dark:text-cream mb-2">Email</label>
-                <input
-                  type="email"
-                  id="empresa-email"
-                  name="email"
-                  value={account.email}
-                  onChange={handleAccountChange}
-                  className="w-full px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
-                  required
-                />
-              </div>
-              <div>
-                <label htmlFor="empresa-senha" className="block text-sm font-medium text-ink dark:text-cream mb-2">Senha</label>
-                <input
-                  type="password"
-                  id="empresa-senha"
-                  name="password"
-                  value={account.password}
-                  onChange={handleAccountChange}
-                  minLength={SENHA_MINIMA}
-                  className="w-full px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
-                  required
-                />
-              </div>
-              <div>
-                <label htmlFor="empresa-confirmar" className="block text-sm font-medium text-ink dark:text-cream mb-2">Confirmar palavra-passe</label>
-                <input
-                  type="password"
-                  id="empresa-confirmar"
-                  name="confirm"
-                  value={account.confirm}
-                  onChange={handleAccountChange}
-                  minLength={SENHA_MINIMA}
-                  className="w-full px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
-                  required
-                />
-              </div>
-              {accountError && (
-                <p className="text-sm text-red-600 dark:text-red-400">{accountError}</p>
-              )}
-              <TurnstileWidget onToken={setCaptchaToken} resetSignal={captchaReset} />
-
-              <Button type="submit" className="w-full" loading={accountStatus === "submitting"} disabled={accountStatus === "submitting"}>
-                {accountStatus === "submitting" ? "A criar conta..." : "Criar conta"}
-              </Button>
-            </form>
-
-            <p className="text-center text-sm text-neutral-600 dark:text-cream-text">
-              Já tem conta?{" "}
-              <a href="/login" className="font-medium text-orange-700 dark:text-orange-400 hover:underline">Entrar</a>
-            </p>
-          </div>
-        </div>
-      </MainLayout>
-    )
-  }
-
   // Já existe empresa para esta conta: não mostra formulário (evita duplicados)
   if (existingCompany) {
     return (
@@ -495,7 +296,7 @@ export default function CadastrarEmpresaPage() {
 
           <MultiStepForm<DadosEmpresa>
             steps={etapas}
-            initialData={{ ...dadosVazios, email: user.email ?? "" }}
+            initialData={{ ...dadosVazios, email: user?.email ?? "" }}
             draftKey="cadastro-empresa"
             onSubmit={handleSubmit}
             submitLabel="Enviar para aprovação"
