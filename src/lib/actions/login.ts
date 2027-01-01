@@ -2,7 +2,6 @@
 
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { redirect } from 'next/navigation'
-import { isAdminPapel } from '@/lib/auth'
 import { redirectSeguro } from '@/lib/redirect-seguro'
 import { mensagemErroSupabase } from '@/lib/erros-supabase'
 
@@ -25,6 +24,16 @@ export async function loginAction(formData: FormData) {
   if (error) return { error: mensagemErroSupabase(error, 'Não foi possível entrar. Tente novamente.') }
   if (!data.session || !data.user) return { error: 'Sessão não criada. Tente novamente.' }
 
+  // Verificar o papel usando o mesmo cliente que acabou de autenticar.
+  // Um segundo cliente pode ainda não receber os cookies da sessão criada
+  // nesta Server Action e classificar incorrectamente o administrador.
+  const { data: adminCheck, error: adminCheckError } = await supabase.rpc('is_admin_papel')
+  if (adminCheckError) {
+    await supabase.auth.signOut({ scope: 'local' })
+    return { error: 'Não foi possível confirmar as permissões da conta. Tente novamente.' }
+  }
+  if (adminCheck === true) redirect('/admin')
+
   const { data: profile, error: profileError } = await supabase
     .from('profiles')
     .select('account_status,account_type')
@@ -35,9 +44,6 @@ export async function loginAction(formData: FormData) {
     await supabase.auth.signOut({ scope: 'local' })
     return { error: 'Não foi possível confirmar o estado da conta. Tente novamente.' }
   }
-
-  const adminCheck = await isAdminPapel()
-  if (adminCheck) redirect('/admin')
 
   if (!profile) {
     await supabase.auth.signOut({ scope: 'local' })
