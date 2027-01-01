@@ -13,8 +13,8 @@ export const metadata: Metadata = {
   description: 'Gerencie os serviços e produtos da sua empresa.',
 }
 
-export default async function ConteudosEmpresaPage({ searchParams }: { searchParams: Promise<{ empresa?: string }> }) {
-  const { empresa } = await searchParams
+export default async function ConteudosEmpresaPage({ searchParams }: { searchParams: Promise<{ empresa?: string; enviado?: string }> }) {
+  const { empresa, enviado } = await searchParams
   const company = await getUserCompany(empresa)
 
   if (!company) {
@@ -44,6 +44,7 @@ export default async function ConteudosEmpresaPage({ searchParams }: { searchPar
         <div className="mx-auto max-w-4xl space-y-6">
           <div>
             <h1 className="text-2xl font-semibold text-ink dark:text-cream">Serviços e produtos</h1>
+            {enviado === 'servico' && <p role="status" className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">Serviço criado e publicado com sucesso.</p>}
             <div className="mt-3 flex flex-wrap gap-2"><Link href="/empresa/painel/pedidos"><Button variant="outline">Ver pedidos recebidos</Button></Link></div>
             <p className="mt-1 text-sm text-neutral-600 dark:text-cream-text">Empresa: {company.name}</p>
           </div>
