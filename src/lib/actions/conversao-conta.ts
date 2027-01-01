@@ -70,7 +70,7 @@ export async function verificarPodeCriarEmpresa() {
   const { data: { user }, error } = await supabase.auth.getUser()
   if (error || !user) return { success: false, error: 'Inicie sessão para continuar.', isAdmin: false }
   if (await isAdmin()) return { success: false, error: 'Contas administrativas não podem utilizar o cadastro empresarial.', isAdmin: true }
-  const validacao = await validarClienteSemPerfil(supabase, user.id)
+  const validacao = await validarIdentidadeSemTipo(supabase, user.id)
   return validacao.ok ? { success: true, isAdmin: false } : { success: false, error: validacao.message, isAdmin: false }
 }
 
@@ -80,7 +80,7 @@ export async function criarEmpresaPendente(dados: DadosEmpresaPendente) {
   if (authError || !user) return { success: false, error: 'A sessão expirou. Inicie sessão novamente.' }
   if (!dados || typeof dados !== 'object') return { success: false, error: 'Os dados enviados são inválidos.' }
 
-  const validacao = await validarClienteSemPerfil(supabase, user.id)
+  const validacao = await validarIdentidadeSemTipo(supabase, user.id)
   if (!validacao.ok) return { success: false, error: validacao.message }
 
   const nome = typeof dados.nome === 'string' ? dados.nome.trim() : ''
