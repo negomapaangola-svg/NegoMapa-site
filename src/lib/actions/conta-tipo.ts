@@ -84,7 +84,7 @@ export async function avaliarPedidoMudancaTipoConta(
   }
 
   const supabase = await createSupabaseServerClient()
-  let ficheiros: Array<{ bucket: string; path: string }> = []
+  const ficheiros: Array<{ bucket: string; path: string }> = []
   if (decisao === 'reject') {
     const { data: pedidos } = await supabase.rpc('admin_list_account_type_change_requests')
     const pedido = ((pedidos ?? []) as PedidoMudancaTipoConta[]).find(item => item.id === requestId)
