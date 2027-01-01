@@ -24,7 +24,7 @@ test('profissional e empresa submetem candidatura sem se tornarem clientes', asy
   const callback = await read('../src/app/auth/callback/route.ts')
   const professional = await read('../src/lib/actions/profissional-painel.ts')
   const company = await read('../src/lib/actions/conversao-conta.ts')
-  const migration = await read('../supabase/migrations/20270101100000_separar_candidaturas_de_contas_cliente.sql')
+  const migration = await read('../supabase/migrations/20270101103403_separar_candidaturas_de_contas_cliente.sql')
 
   assert.ok(form.includes("tipo === 'profissional' ? '/cadastrar-profissional' : '/cadastrar-empresa'"))
   assert.ok(callback.includes("tipoRegisto === 'profissional'"))
@@ -38,7 +38,7 @@ test('profissional e empresa submetem candidatura sem se tornarem clientes', asy
 test('login encaminha pendentes e rejeitados para a página de estado', async () => {
   const login = await read('../src/lib/actions/login.ts')
   const status = await read('../src/app/estado-candidatura/page.tsx')
-  const migration = await read('../supabase/migrations/20270101100000_separar_candidaturas_de_contas_cliente.sql')
+  const migration = await read('../supabase/migrations/20270101103403_separar_candidaturas_de_contas_cliente.sql')
 
   assert.ok(login.includes("rpc('my_account_application_status')"))
   assert.ok(login.includes("redirect('/estado-candidatura')"))
@@ -50,7 +50,7 @@ test('login encaminha pendentes e rejeitados para a página de estado', async ()
 })
 
 test('rejeição elimina dados profissionais e empresariais e mantém motivo no pedido', async () => {
-  const migration = await read('../supabase/migrations/20270101100000_separar_candidaturas_de_contas_cliente.sql')
+  const migration = await read('../supabase/migrations/20270101103403_separar_candidaturas_de_contas_cliente.sql')
   const companyAction = await read('../src/lib/actions/empresas.ts')
   const professionalAction = await read('../src/lib/actions/profissionais-admin.ts')
   const storage = await read('../src/lib/storage-admin.ts')
