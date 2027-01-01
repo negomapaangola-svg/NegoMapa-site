@@ -46,6 +46,7 @@ test('login encaminha pendentes e rejeitados para a página de estado', async ()
   assert.ok(status.includes('Motivo da rejeição'))
   assert.ok(status.includes('Editar e enviar novamente'))
   assert.ok(status.includes('Entrar na minha conta'))
+  assert.ok(status.includes('action={logoutAction}'))
   assert.ok(migration.includes('my_account_application_status'))
 })
 
