@@ -4,6 +4,7 @@ import { isAdmin } from '@/lib/auth'
 import { obterContextoUtilizador } from '@/lib/permissoes'
 import { redirect } from 'next/navigation'
 import { getActiveCategories } from "@/lib/actions/servicos"
+import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { CadastroProfissionalForm } from "./_components/CadastroProfissionalForm"
 
 export const metadata: Metadata = {
@@ -19,6 +20,10 @@ export default async function CadastrarProfissionalPage() {
   if (contexto.empresa) redirect('/empresa/painel')
   if (contexto.profissional) redirect(contexto.accountType === 'profissional' ? '/profissional/painel' : '/estado-candidatura')
   if (contexto.accountType && contexto.accountType !== 'profissional') redirect('/')
+  const supabase = await createSupabaseServerClient()
+  const { data: candidatura } = await supabase.rpc('my_account_application_status')
+  if (candidatura?.status === 'pending') redirect('/estado-candidatura')
+  if (candidatura?.status === 'approved') redirect('/profissional/painel')
   // Carrega categorias activas; a gravação é feita pela Server Action no envio.
   const categorias = await getActiveCategories()
 
