@@ -4,6 +4,7 @@ import { useState, type KeyboardEvent } from 'react'
 import { cn } from '@/lib/utils'
 import { FieldShell } from './FormFields'
 
+import { MosaicoSelect } from '@/components/ui/MosaicoSelect'
 export interface OpcaoSelect {
   value: string
   label: string
@@ -96,6 +97,12 @@ export function SelectSearchField({
   const selectedLabel = lista.find((option) => option.value === value)?.label ?? value
   const [query, setQuery] = useState(selectedLabel)
 
+  if (!allowCustomValue) {
+    return (
+      <MosaicoSelect id={id} name={id} label={label} value={value} onChange={onChange} options={options} required={required} disabled={disabled} error={error} hint={hint} />
+    )
+  }
+
   return (
     <FieldShell id={id} label={label} required={required} error={error} hint={hint}>
       <input
@@ -143,46 +150,7 @@ interface RadioGroupFieldProps {
 
 /** Escolha única apresentada como botões de rádio (ex.: Sim / Não). */
 export function RadioGroupField({ id, label, value, onChange, options, required = false, error }: RadioGroupFieldProps) {
-  return (
-    <fieldset className="flex flex-col gap-3" aria-invalid={Boolean(error)}>
-      <legend className="text-base font-semibold text-neutral-900 dark:text-neutral-50">
-        {label}
-        {required && (
-          <span className="ml-1 text-red-600" aria-hidden="true">
-            *
-          </span>
-        )}
-        {required && <span className="sr-only"> (obrigatório)</span>}
-      </legend>
-      <div className="flex flex-col gap-2 sm:flex-row sm:gap-4">
-        {options.map((o) => (
-          <label
-            key={o.value}
-            className={cn(
-              'flex cursor-pointer items-center gap-3 rounded-lg border px-4 py-3 text-base',
-              value === o.value ? 'border-orange-500 bg-neutral-50 dark:bg-neutral-800' : 'border-card-border dark:border-neutral-700'
-            )}
-          >
-            <input
-              type="radio"
-              name={id}
-              value={o.value}
-              checked={value === o.value}
-              onChange={() => onChange(o.value)}
-              required={required}
-              className="h-5 w-5 accent-orange-500"
-            />
-            {o.label}
-          </label>
-        ))}
-      </div>
-      {error && (
-        <p id={`${id}-erro`} role="alert" className="text-sm font-semibold text-red-600">
-          {error}
-        </p>
-      )}
-    </fieldset>
-  )
+  return <MosaicoSelect id={id} name={id} label={label} value={value} onChange={onChange} options={options} required={required} error={error} />
 }
 
 interface FileFieldProps {

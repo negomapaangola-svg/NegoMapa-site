@@ -1,6 +1,7 @@
 'use client'
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { MosaicoSelect } from '@/components/ui/MosaicoSelect'
 
 type Option = { value: string; label: string }
 
@@ -26,22 +27,8 @@ export function FiltroSelect({ id, label, param, value, options }: Props) {
   }
 
   return (
-    <div className="flex items-center gap-2">
-      <label htmlFor={id} className="text-sm font-medium text-neutral-700 dark:text-neutral-300">
-        {label}
-      </label>
-      <select
-        id={id}
-        value={value}
-        onChange={(e) => handleChange(e.target.value)}
-        className="min-h-[44px] px-3 py-2 text-sm border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-800 focus:outline-none focus:ring-2 focus:ring-orange-500"
-      >
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
+    <div className="w-full min-w-0 md:w-[420px]">
+      <MosaicoSelect id={id} label={label.replace(/:$/, '')} value={value} onChange={handleChange} options={options} />
     </div>
   )
 }

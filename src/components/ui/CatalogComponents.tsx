@@ -12,6 +12,7 @@ import { Badge } from './Badge';
 import { Rating } from '@/components/avaliacoes/Rating';
 import { cn, formatCurrency } from '@/lib/utils';
 
+import { MosaicoSelect } from '@/components/ui/MosaicoSelect'
 export function PageHeader({ title, description, eyebrow, action, className }: {
   title: string; description?: string; eyebrow?: string; action?: ReactNode; className?: string;
 }) {
@@ -43,14 +44,12 @@ export function SearchBar({ action = '/descobrir', defaultValue = '', placeholde
 export function FilterChips({ items, value, onChange, className }: {
   items: Array<{ label: string; value: string; href?: string }>; value?: string; onChange?: (value: string) => void; className?: string;
 }) {
-  return <div className={cn('flex flex-nowrap gap-2 overflow-x-auto pb-1', className)} aria-label="Filtros rápidos">
-    {items.map((item) => item.href ? <Link key={item.value} href={item.href} aria-current={value === item.value ? 'page' : undefined}
-      className={cn('inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500',
-        value === item.value ? 'border-orange-500 bg-orange-700 text-white' : 'border-card-border bg-white text-ink hover:border-orange-400 dark:bg-neutral-900 dark:text-cream')}>
+  const tile = (ativo: boolean) => cn('flex min-h-[52px] items-center justify-center break-words rounded-xl border px-2 py-2 text-center text-sm font-medium leading-snug transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500',
+    ativo ? 'border-orange-600 bg-orange-600 text-white' : 'border-card-border bg-white text-ink hover:border-orange-400 dark:border-neutral-700 dark:bg-neutral-900 dark:text-cream');
+  return <div className={cn('grid grid-cols-3 gap-2', className)} aria-label="Filtros rápidos">
+    {items.map((item) => item.href ? <Link key={item.value} href={item.href} aria-current={value === item.value ? 'page' : undefined} className={tile(value === item.value)}>
       {item.label}
-    </Link> : <button key={item.value} type="button" aria-pressed={value === item.value} onClick={() => onChange?.(item.value)}
-      className={cn('inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500',
-        value === item.value ? 'border-orange-500 bg-orange-700 text-white' : 'border-card-border bg-white text-ink hover:border-orange-400 dark:bg-neutral-900 dark:text-cream')}>
+    </Link> : <button key={item.value} type="button" aria-pressed={value === item.value} onClick={() => onChange?.(item.value)} className={tile(value === item.value)}>
       {item.label}
     </button>)}
   </div>;

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button'
 import { Card, CardContent } from '@/components/ui/Card'
 import { cn } from '@/lib/utils'
 
+import { MosaicoSelect } from '@/components/ui/MosaicoSelect'
 type ReportFormProps = {
   alvo: AlvoDenuncia
   userId?: string
@@ -137,22 +138,7 @@ export function ReportForm({ alvo, userId, className, triggerLabel = 'Denunciar'
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <label htmlFor="motivo" className="block text-sm font-medium text-neutral-700 dark:text-neutral-300">
-                  Motivo <span className="text-red-500">*</span>
-                </label>
-                <select
-                  id="motivo"
-                  value={motivo}
-                  onChange={(e) => setMotivo(e.target.value as typeof motivo)}
-                  className="w-full px-3 py-2 text-sm border border-neutral-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-800 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
-                  disabled={estado === 'enviando'}
-                >
-                  {MOTIVOS.map(m => (
-                    <option key={m.value} value={m.value}>{m.label}</option>
-                  ))}
-                </select>
-              </div>
+              <div className="space-y-2"><MosaicoSelect id="motivo" label="Motivo" required value={motivo} onChange={(v) => setMotivo(v as typeof motivo)} disabled={estado === 'enviando'} options={MOTIVOS} /></div>
 
               <div className="space-y-2">
                 <label htmlFor="detalhes" className="block text-sm font-medium text-neutral-700 dark:text-neutral-300">

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button'
 import { Card, CardContent } from '@/components/ui/Card'
 import { cn } from '@/lib/utils'
 
+import { MosaicoSelect } from '@/components/ui/MosaicoSelect'
 type ReviewFormProps = {
   alvo: AlvoAvaliacao
   userId?: string
@@ -137,6 +138,17 @@ export function ReviewForm({ alvo, userId, className }: ReviewFormProps) {
   }
 
   const renderStars = (isInteractive: boolean) => {
+    if (isInteractive) {
+      return (
+        <MosaicoSelect
+          id="avaliacao-nota"
+          label="Avaliação"
+          value={nota ? String(nota) : ''}
+          onChange={(v) => setNota(Number(v))}
+          options={[1, 2, 3, 4, 5].map((n) => ({ value: String(n), label: `${n} estrela${n > 1 ? 's' : ''}` }))}
+        />
+      )
+    }
     return (
       <div className="flex items-center gap-1" role="radiogroup" aria-label="Avaliação de 1 a 5 estrelas">
         {[1, 2, 3, 4, 5].map((star) => (
