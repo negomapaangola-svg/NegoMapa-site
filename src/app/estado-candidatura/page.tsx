@@ -6,6 +6,8 @@ import { MainLayout } from '@/components/layout/MainLayout'
 import { getUser, isAdmin } from '@/lib/auth'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { logoutAction } from '@/lib/actions/logout'
+import { FormConfirmado } from '@/components/ui/ConfirmarAcao'
+import { CONFIRMAR_TERMINAR_SESSAO } from '@/lib/confirmacoes'
 
 export const metadata: Metadata = {
   title: 'Estado da candidatura | NegóMapa',
@@ -83,11 +85,11 @@ export default async function EstadoCandidaturaPage() {
               </Link>
             )}
             {candidatura.status === 'pending' && (
-              <form action={logoutAction}>
+              <FormConfirmado action={logoutAction} confirmacao={CONFIRMAR_TERMINAR_SESSAO}>
                 <button type="submit" className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-card-border px-4 py-2 text-sm font-semibold text-ink dark:text-cream">
                   Terminar sessão
                 </button>
-              </form>
+              </FormConfirmado>
             )}
             <Link href="/" className="text-center text-sm font-medium text-orange-700 hover:underline dark:text-orange-400">Voltar ao início</Link>
           </div>

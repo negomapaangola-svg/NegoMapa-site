@@ -3,6 +3,7 @@
 import * as React from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/Button'
+import { useConfirmarAcao } from '@/components/ui/ConfirmarAcao'
 import {
   PedidoProfissional,
   atualizarEstadoPedidoProfissional,
@@ -44,9 +45,16 @@ export function PedidosProfissional({ pedidos }: Props) {
   const [pending, startTransition] = React.useTransition()
   const [feedback, setFeedback] = React.useState<{ tipo: 'sucesso' | 'erro'; texto: string } | null>(null)
 
-  function alterar(pedido: PedidoProfissional, novoEstado: string) {
+  const { confirmar, modalConfirmacao } = useConfirmarAcao()
+
+  async function alterar(pedido: PedidoProfissional, novoEstado: string) {
     const rotulo = ACAO_ROTULO[novoEstado] ?? novoEstado
-    if (!window.confirm(`${rotulo} o pedido "${pedido.titulo}"?`)) return
+    if (!(await confirmar({
+      titulo: `${rotulo} o pedido?`,
+      descricao: `"${pedido.titulo}"`,
+      textoConfirmar: rotulo,
+      destrutiva: novoEstado === 'recusado' || novoEstado === 'cancelado',
+    }))) return
     setFeedback(null)
     startTransition(async () => {
       const resultado = await atualizarEstadoPedidoProfissional(pedido.id, novoEstado)
@@ -65,6 +73,7 @@ export function PedidosProfissional({ pedidos }: Props) {
 
   return (
     <div className="space-y-4">
+      {modalConfirmacao}
       {feedback && (
         <div role="status" aria-live="polite" className={feedback.tipo === 'sucesso'
           ? 'px-4 py-3 rounded-lg border border-green-300 bg-green-50 text-green-800 dark:bg-green-900/20 dark:text-green-300 dark:border-green-800'

@@ -4,6 +4,7 @@ import * as React from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/Button'
+import { useConfirmarAcao } from '@/components/ui/ConfirmarAcao'
 import {
   CandidaturaEmpresa,
   EstadoCandidatura,
@@ -43,9 +44,16 @@ export function CandidaturasEmpresa({ candidaturas, empresaId }: Props) {
   const [pending, startTransition] = React.useTransition()
   const [feedback, setFeedback] = React.useState<{ tipo: 'sucesso' | 'erro'; texto: string } | null>(null)
 
-  function alterar(candidatura: CandidaturaEmpresa, estado: EstadoCandidatura) {
+  const { confirmar, modalConfirmacao } = useConfirmarAcao()
+
+  async function alterar(candidatura: CandidaturaEmpresa, estado: EstadoCandidatura) {
     const rotulo = ESTADO_ROTULO[estado] ?? estado
-    if (!window.confirm(`Alterar o estado desta candidatura para "${rotulo}"?`)) return
+    if (!(await confirmar({
+      titulo: 'Alterar o estado da candidatura?',
+      descricao: `Vai alterar o estado desta candidatura para "${rotulo}".`,
+      textoConfirmar: 'Confirmar alteração',
+      destrutiva: estado === 'rejeitada' || estado === 'arquivada',
+    }))) return
     setFeedback(null)
     startTransition(async () => {
       const resultado = await atualizarEstadoCandidatura(candidatura.id, estado, empresaId)
@@ -64,6 +72,7 @@ export function CandidaturasEmpresa({ candidaturas, empresaId }: Props) {
 
   return (
     <div className="space-y-4">
+      {modalConfirmacao}
       {feedback && (
         <div role="status" aria-live="polite" className={feedback.tipo === 'sucesso'
           ? 'px-4 py-3 rounded-lg border border-green-300 bg-green-50 text-green-800 dark:bg-green-900/20 dark:text-green-300 dark:border-green-800'

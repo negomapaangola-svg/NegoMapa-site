@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { eliminarConteudoAdmin } from '@/lib/actions/admin-eliminacao'
+import { useConfirmarAcao } from '@/components/ui/ConfirmarAcao'
 
 export function AdminProdutoDeleteButton({
   produtoId,
@@ -14,8 +15,15 @@ export function AdminProdutoDeleteButton({
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  const { confirmar, modalConfirmacao } = useConfirmarAcao()
+
   async function eliminar() {
-    if (!window.confirm('Tem certeza? Esta ação não pode ser revertida.')) return
+    if (!(await confirmar({
+      titulo: 'Eliminar o produto?',
+      descricao: 'Esta ação não pode ser revertida.',
+      textoConfirmar: 'Eliminar',
+      destrutiva: true,
+    }))) return
     setPending(true)
     setError(null)
     const result = await eliminarConteudoAdmin('produto', produtoId)
@@ -30,6 +38,7 @@ export function AdminProdutoDeleteButton({
 
   return (
     <div className="mt-3 flex flex-col items-start gap-1">
+      {modalConfirmacao}
       <Button variant="destructive" size="sm" disabled={pending} onClick={eliminar}>
         {pending ? 'A eliminar…' : 'Eliminar'}
       </Button>

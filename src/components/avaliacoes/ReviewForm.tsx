@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { criarAvaliacao, atualizarAvaliacao, removerAvaliacao, getAvaliacaoDoUsuario, AvaliacaoInput, AlvoAvaliacao, AvaliacaoWithUser } from '@/lib/actions/avaliacoes'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent } from '@/components/ui/Card'
+import { useConfirmarAcao } from '@/components/ui/ConfirmarAcao'
 import { cn } from '@/lib/utils'
 
 import { MosaicoSelect } from '@/components/ui/MosaicoSelect'
@@ -99,10 +100,17 @@ export function ReviewForm({ alvo, userId, className }: ReviewFormProps) {
     }
   }
 
+  const { confirmar, modalConfirmacao } = useConfirmarAcao()
+
   const handleRemover = async () => {
     if (!avaliacaoExistente) return
 
-    if (!confirm('Tem a certeza que deseja remover esta avaliação?')) return
+    if (!(await confirmar({
+      titulo: 'Remover a avaliação?',
+      descricao: 'Esta ação não pode ser desfeita.',
+      textoConfirmar: 'Remover',
+      destrutiva: true,
+    }))) return
 
     setEstado('enviando')
     setErro('')
@@ -237,6 +245,7 @@ export function ReviewForm({ alvo, userId, className }: ReviewFormProps) {
 
   return (
     <Card variant="outlined" padding="md" className={cn('space-y-4', className)}>
+      {modalConfirmacao}
       <form onSubmit={handleSubmit} className="space-y-4">
         <h3 className="text-lg font-semibold text-neutral-900 dark:text-neutral-50">
           {avaliacaoExistente ? 'Editar avaliação' : 'Deixar a sua avaliação'}

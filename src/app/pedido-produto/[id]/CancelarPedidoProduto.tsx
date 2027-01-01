@@ -3,14 +3,22 @@
 import * as React from 'react'
 import { useRouter } from 'next/navigation'
 import { cancelarPedidoProdutoCliente } from '@/lib/actions/pedidos-produtos'
+import { useConfirmarAcao } from '@/components/ui/ConfirmarAcao'
 
 export function CancelarPedidoProduto({ pedidoId }: { pedidoId: string }) {
   const router = useRouter()
   const [pending, startTransition] = React.useTransition()
   const [erro, setErro] = React.useState<string | null>(null)
+  const { confirmar, modalConfirmacao } = useConfirmarAcao()
 
-  function cancelar() {
-    if (!window.confirm('Cancelar este pedido? A loja será informada e o stock volta a ficar disponível.')) return
+  async function cancelar() {
+    if (!(await confirmar({
+      titulo: 'Cancelar este pedido?',
+      descricao: 'A loja será informada e o stock volta a ficar disponível.',
+      textoConfirmar: 'Cancelar pedido',
+      textoCancelar: 'Voltar',
+      destrutiva: true,
+    }))) return
     setErro(null)
     startTransition(async () => {
       const resultado = await cancelarPedidoProdutoCliente(pedidoId)
@@ -24,6 +32,7 @@ export function CancelarPedidoProduto({ pedidoId }: { pedidoId: string }) {
 
   return (
     <div className="mt-6 space-y-2 rounded-lg bg-white p-5 text-left dark:bg-neutral-800">
+      {modalConfirmacao}
       <p className="text-sm text-neutral-600 dark:text-cream-text">
         Se já não precisar do produto, pode cancelar o pedido enquanto estiver aceite.
       </p>
