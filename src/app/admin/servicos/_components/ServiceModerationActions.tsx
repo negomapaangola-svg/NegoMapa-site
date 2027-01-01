@@ -66,7 +66,8 @@ export function ServiceModerationActions({ serviceId, serviceTitulo, currentEsta
     setIsPending(false);
 
     if (result.success) {
-      setEliminado(true);
+      setEliminado(true)
+      if (result.warning) setError(result.warning);
       router.refresh();
     } else {
       setError(result.error || 'Erro ao eliminar serviço.');
