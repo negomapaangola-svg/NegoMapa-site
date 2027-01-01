@@ -137,7 +137,7 @@ export default function CadastrarEmpresaPage() {
         setSubmitError(elegibilidade.error ?? "Esta conta não pode criar uma empresa.")
         return
       }
-      const slug = await gerarSlugUnico(d.nome, supabase)
+      const slug = d.nome.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 180) || 'empresa'
 
       if (d.logotipo) {
         const path = `${user.id}/logotipo-${Date.now()}.${extensaoDe(d.logotipo)}`
