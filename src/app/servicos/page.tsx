@@ -114,6 +114,11 @@ async function getServices(params: {
   // Texto de pesquisa sem caracteres que quebram a sintaxe do filtro .or().
   const termo = (params.q || '').replace(/[,()*"\\%_]/g, ' ').trim().slice(0, 100);
 
+  const filtroProprietarios = [
+    ...(idsProfissionais.length ? [`profissional_id.in.(${idsProfissionais.join(',')})`] : []),
+    ...(idsEmpresas.length ? [`company_id.in.(${idsEmpresas.join(',')})`] : []),
+  ].join(',');
+
   let query = supabase
     .from('servicos')
     .select(`
@@ -132,22 +137,22 @@ async function getServices(params: {
       categoria:categoria_id (id, nome, slug)
     `, { count: 'exact' })
     .eq('estado', 'aprovado')
-    .or([...(idsProfissionais.length ? [`profissional_id.in.(${idsProfissionais.join(',')})`] : []), ...(idsEmpresas.length ? [`company_id.in.(${idsEmpresas.join(',')})`] : [])].join(','))
     .in('categoria_id', idsCategoriasAtivas)
     .order('created_at', { ascending: false })
     .limit(1000);
 
   if (termo) {
-    // Título do serviço OU nome do profissional aprovado.
     const [idsPorNome, empresasPorNomeResult] = await Promise.all([
       obterIdsProfissionaisPublicosPorNome(termo),
       supabase.from('empresas_publicas').select('id').ilike('name', `%${termo}%`),
     ]);
     const idsEmpresasPorNome = (empresasPorNomeResult.data ?? []).map((empresa) => empresa.id as string);
-    const condicoes = [`titulo.ilike.*${termo}*`];
-    if (idsPorNome.length > 0) condicoes.push(`profissional_id.in.(${idsPorNome.join(',')})`);
-    if (idsEmpresasPorNome.length > 0) condicoes.push(`company_id.in.(${idsEmpresasPorNome.join(',')})`);
-    query = query.or(condicoes.join(','));
+    const filtrosPesquisa = [`titulo.ilike.*${termo}*`];
+    if (idsPorNome.length > 0) filtrosPesquisa.push(`profissional_id.in.(${idsPorNome.join(',')})`);
+    if (idsEmpresasPorNome.length > 0) filtrosPesquisa.push(`company_id.in.(${idsEmpresasPorNome.join(',')})`);
+    query = query.or(`and(or(${filtroProprietarios}),or(${filtrosPesquisa.join(',')}))`);
+  } else {
+    query = query.or(filtroProprietarios);
   }
 
   if (params.categoria) {
