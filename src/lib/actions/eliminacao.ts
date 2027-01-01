@@ -100,6 +100,7 @@ export async function eliminarServico(servicoId: string, companyId: string): Pro
 
   revalidatePath('/empresa/painel/conteudos')
   revalidatePath('/servicos')
+  revalidatePath('/empresa/painel/conteudos')
   revalidatePath('/empresa/painel/pedidos')
   return { success: true }
 }
@@ -129,6 +130,8 @@ export async function eliminarProduto(produtoId: string, companyId: string): Pro
   const warning = await limparStorage(objects)
   revalidatePath('/empresa/painel/conteudos')
   revalidatePath('/produto')
+  revalidatePath('/descobrir')
+  revalidatePath('/empresa/painel/conteudos')
   revalidatePath('/empresa/painel/pedidos')
   return { success: true, warning }
 }
