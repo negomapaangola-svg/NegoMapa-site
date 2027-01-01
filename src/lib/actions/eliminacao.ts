@@ -45,6 +45,16 @@ async function limparImagensProduto(supabase: Awaited<ReturnType<typeof createSu
   if (error) registarErro('Não foi possível remover ficheiros de imagens do produto:', error)
 }
 
+async function obterPathsImagensEmpresa(supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>, companyId: string) {
+  const { data: produtos, error: produtosError } = await supabase.from('produtos').select('id').eq('company_id', companyId)
+  if (produtosError) throw produtosError
+  const ids = (produtos ?? []).map((produto) => produto.id)
+  if (!ids.length) return []
+  const { data: imagens, error: imagensError } = await supabase.from('produto_imagens').select('url').in('produto_id', ids)
+  if (imagensError) throw imagensError
+  return (imagens ?? []).map((item) => storagePath(item.url)).filter((path): path is string => Boolean(path))
+}
+
 export async function eliminarVaga(vagaId: string, companyId: string): Promise<ActionResult> {
   if (!idValido(vagaId)) return { success: false, error: 'Vaga inválida.' }
   const company = await obterEmpresaAutorizada(companyId)
@@ -113,6 +123,13 @@ export async function eliminarEmpresa(companyId: string): Promise<ActionResult> 
   if (!company) return { success: false, error: 'Empresa não encontrada ou sem permissão.' }
 
   const supabase = await createSupabaseServerClient()
+  let imagePaths: string[]
+  try {
+    imagePaths = await obterPathsImagensEmpresa(supabase, company.id)
+  } catch (error) {
+    registarErro('Erro ao consultar imagens da empresa:', error)
+    return { success: false, error: 'Não foi possível verificar as imagens da empresa. A operação foi cancelada.' }
+  }
   // Vagas abertas e encerradas podem ser removidas com a empresa; candidaturas e denúncias
   // permanecem no histórico com a referência à vaga/empresa desligada pela migração.
   const { error } = await supabase.rpc('eliminar_empresa_propria', { p_company_id: company.id })
@@ -121,6 +138,7 @@ export async function eliminarEmpresa(companyId: string): Promise<ActionResult> 
     return { success: false, error: 'Não foi possível eliminar a empresa. Os dados históricos foram preservados e a operação foi cancelada.' }
   }
 
+  await limparImagensProduto(supabase, imagePaths)
   revalidatePath('/empresa/painel')
   revalidatePath('/empresas')
   revalidatePath('/vagas')
