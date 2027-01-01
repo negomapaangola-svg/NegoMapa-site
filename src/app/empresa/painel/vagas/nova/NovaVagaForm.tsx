@@ -5,6 +5,7 @@ import { telefoneAngolanoValido } from "@/lib/telefone"
 import type { User } from "@supabase/supabase-js"
 import { createBrowserSupabaseClient } from "@/lib/supabase-browser"
 import { createVaga } from "@/lib/actions/vagas"
+import { MosaicoSelect } from "@/components/ui/MosaicoSelect"
 import { Button } from "@/components/ui/Button"
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/Card"
 import { MainLayout } from "@/components/layout/MainLayout"
@@ -336,43 +337,13 @@ export function NovaVagaForm({ companyId }: { companyId: string }) {
                 </div>
 
                 <div>
-                  <label htmlFor="categoria" className="block text-sm font-medium text-ink dark:text-cream mb-2">
-                    Categoria *
-                  </label>
-                  <select
-                    id="categoria"
-                    name="categoria"
-                    value={formData.categoria}
-                    onChange={handleChange}
-                    className={`w-full mt-1 px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${errors.categoria ? "border-red-500" : "border-card-border"}`}
-                    required
-                  >
-                    <option value="">Selecione uma categoria</option>
-                    {categorias.map(cat => (
-                      <option key={cat} value={cat}>{cat}</option>
-                    ))}
-                  </select>
+                  <MosaicoSelect id="categoria" name="categoria" label="Categoria" required value={formData.categoria} onChange={(v) => handleChange({ target: { name: 'categoria', value: v } } as React.ChangeEvent<HTMLSelectElement>)} options={categorias} />
                   {errors.categoria && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.categoria}</p>}
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label htmlFor="provincia" className="block text-sm font-medium text-ink dark:text-cream mb-2">
-                      Província *
-                    </label>
-                    <select
-                      id="provincia"
-                      name="provincia"
-                      value={formData.provincia}
-                      onChange={handleChange}
-                      className={`w-full mt-1 px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${errors.provincia ? "border-red-500" : "border-card-border"}`}
-                      required
-                    >
-                      <option value="">Selecione a província</option>
-                      {provincias.map(prov => (
-                        <option key={prov} value={prov}>{prov}</option>
-                      ))}
-                    </select>
+                  <div className="md:col-span-2">
+                    <MosaicoSelect id="provincia" name="provincia" label="Província" required value={formData.provincia} onChange={(v) => handleChange({ target: { name: 'provincia', value: v } } as React.ChangeEvent<HTMLSelectElement>)} options={provincias} />
                     {errors.provincia && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.provincia}</p>}
                   </div>
 
@@ -394,21 +365,7 @@ export function NovaVagaForm({ companyId }: { companyId: string }) {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label htmlFor="tipo_contrato" className="block text-sm font-medium text-ink dark:text-cream mb-2">
-                      Tipo de Contrato
-                    </label>
-                    <select
-                      id="tipo_contrato"
-                      name="tipo_contrato"
-                      value={formData.tipo_contrato}
-                      onChange={handleChange}
-                      className="w-full mt-1 px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
-                    >
-                      <option value="">Selecione o tipo</option>
-                      {tiposContrato.map(tipo => (
-                        <option key={tipo} value={tipo}>{tipo}</option>
-                      ))}
-                    </select>
+                    <MosaicoSelect id="tipo_contrato" name="tipo_contrato" label="Tipo de Contrato" placeholder="Selecione o tipo" value={formData.tipo_contrato} onChange={(v) => handleChange({ target: { name: 'tipo_contrato', value: v } } as React.ChangeEvent<HTMLSelectElement>)} options={tiposContrato} />
                   </div>
 
                   <div>

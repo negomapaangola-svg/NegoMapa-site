@@ -7,6 +7,7 @@ import { PedidoServico, ServicoParaPedido, cancelarPedido, criarPedido } from '@
 import { formatDate } from '@/lib/utils'
 import { useToast } from '@/components/ui/ToastProvider'
 
+import { MosaicoSelect } from '@/components/ui/MosaicoSelect'
 type Props = {
   pedidos: PedidoServico[]
   /** Serviço e profissional validados a partir da página de serviço, quando existem. */
@@ -52,6 +53,10 @@ export function PedidosCliente({ pedidos, prefill = null }: Props) {
   function submeter(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const formData = new FormData(event.currentTarget)
+    if (!formData.get('provincia')) {
+      setFeedback({ tipo: 'erro', texto: 'Seleccione a província.' })
+      return
+    }
     setFeedback(null)
     startTransition(async () => {
       const resultado = await criarPedido(formData)
@@ -106,13 +111,7 @@ export function PedidosCliente({ pedidos, prefill = null }: Props) {
         </div>
 
         <div>
-          <label htmlFor="pedido-provincia" className="block text-sm font-medium text-ink dark:text-cream mb-1">Província <span aria-hidden="true">*</span></label>
-          <select id="pedido-provincia" name="provincia" required defaultValue="" className={campo}>
-            <option value="" disabled>Selecione</option>
-            {PROVINCIAS_ANGOLA.map((provincia) => (
-              <option key={provincia} value={provincia}>{provincia}</option>
-            ))}
-          </select>
+          <MosaicoSelect id="pedido-provincia" name="provincia" label="Província" required defaultValue="" options={PROVINCIAS_ANGOLA} />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">

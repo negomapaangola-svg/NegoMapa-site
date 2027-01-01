@@ -10,6 +10,7 @@ import { createBrowserSupabaseClient } from "@/lib/supabase-browser"
 import { TurnstileWidget, TURNSTILE_ATIVO } from "@/components/auth/TurnstileWidget"
 import { finalizarCadastroClienteInicial } from "@/lib/actions/perfil-pessoal"
 
+import { MosaicoSelect } from '@/components/ui/MosaicoSelect'
 type Props = {
   /** Destino interno já validado no servidor (redirectSeguro). */
   destino: string
@@ -227,12 +228,7 @@ export function RegistarForm({ destino, tipoInicial }: Props) {
 
       <form onSubmit={submeter} className="space-y-4">
         <div>
-          <label htmlFor="registar-tipo" className="block text-sm font-medium text-ink dark:text-cream mb-2">Quero criar uma conta como</label>
-          <select id="registar-tipo" value={tipo} onChange={(e) => setTipo(e.target.value as Props['tipoInicial'])} disabled={a_submeter} className={campo}>
-            <option value="cliente">Cliente — acesso imediato</option>
-            <option value="profissional">Profissional — sujeito a aprovação</option>
-            <option value="empresa">Empresa — sujeita a aprovação</option>
-          </select>
+          <MosaicoSelect id="registar-tipo" label="Quero criar uma conta como" value={tipo} onChange={(v) => setTipo(v as Props['tipoInicial'])} disabled={a_submeter} options={[{ value: 'cliente', label: 'Cliente — acesso imediato' }, { value: 'profissional', label: 'Profissional — sujeito a aprovação' }, { value: 'empresa', label: 'Empresa — sujeita a aprovação' }]} />
         </div>
         {tipo === "cliente" && (
           <>

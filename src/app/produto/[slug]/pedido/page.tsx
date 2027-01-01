@@ -8,6 +8,7 @@ import { criarPedidoProduto } from '@/lib/actions/pedidos-produtos'
 import { PedidoFormFields } from './PedidoFormFields'
 import { MainLayout } from '@/components/layout/MainLayout'
 
+import { MosaicoSelect } from '@/components/ui/MosaicoSelect'
 export default async function FazerPedidoProdutoPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ erro?: string }> }) {
   const { slug } = await params
   const { erro } = await searchParams
@@ -49,7 +50,7 @@ export default async function FazerPedidoProdutoPage({ params, searchParams }: {
       <input type="hidden" name="produto_id" value={produto.id}/>
       <PedidoFormFields allowPickup={produto.permite_levantamento} allowDelivery={produto.faz_entrega} price={preco} deliveryFee={Number(produto.custo_entrega ?? 0)} />
       <div><label className="mb-1 block text-sm font-semibold" htmlFor="telefone">Telefone de contacto</label><input id="telefone" name="telefone" defaultValue={profile.telefone ?? ''} placeholder="Telefone" required className="w-full rounded-lg border border-card-border bg-white p-3 dark:bg-neutral-800"/></div>
-      <fieldset><legend className="mb-2 text-sm font-semibold">Pagamento</legend><div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{[{value:"multicaixa_express",label:"Multicaixa Express"},{value:"tpa",label:"TPA"},{value:"cash",label:"Cash"},{value:"transferencia",label:"Transferência"}].map((p,i)=><label key={p.value} className="rounded-lg border border-card-border bg-white p-3 text-sm dark:bg-neutral-800"><input type="radio" name="preferencia_pagamento" value={p.value} defaultChecked={i===0}/><span className="ml-2 font-semibold">{p.label}</span></label>)}</div></fieldset>
+      <MosaicoSelect id="preferencia-pagamento" name="preferencia_pagamento" label="Pagamento" defaultValue="multicaixa_express" options={[{ value: "multicaixa_express", label: "Multicaixa Express" }, { value: "tpa", label: "TPA" }, { value: "cash", label: "Cash" }, { value: "transferencia", label: "Transferência" }]} />
       <div><label className="mb-1 block text-sm font-semibold" htmlFor="obs">Observações</label><textarea id="obs" name="observacoes" rows={3} maxLength={1000} className="w-full rounded-lg border border-card-border bg-white p-3 dark:bg-neutral-800"/></div>
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-card-border bg-white/95 p-4 backdrop-blur dark:bg-neutral-900/95"><FormSubmitButton pendingText="A confirmar pedido…" className="mx-auto block w-full max-w-xl rounded-lg bg-orange-500 p-4 font-semibold text-ink disabled:cursor-wait disabled:opacity-60">Confirmar pedido</FormSubmitButton></div>
     </form>

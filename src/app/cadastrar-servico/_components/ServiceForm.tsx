@@ -7,6 +7,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { useRouter } from 'next/navigation'
 import { useRascunhoSessao, limparRascunhoSessao } from '@/lib/rascunho-sessao'
 
+import { MosaicoSelect } from '@/components/ui/MosaicoSelect'
 const CHAVE_RASCUNHO = 'servico'
 const SERVICO_INICIAL = {
   titulo: '',
@@ -24,6 +25,7 @@ interface ServiceFormProps {
   successRedirect?: string
 }
 
+const PROVINCIAS_FORM = ['Luanda', 'Bengo', 'Benguela', 'Bié', 'Cabinda', 'Cuando Cubango', 'Cuanza Norte', 'Cuanza Sul', 'Cunene', 'Huambo', 'Huíla', 'Lunda Norte', 'Lunda Sul', 'Malanje', 'Moxico', 'Namibe', 'Uíge', 'Zaire']
 const PRECO_TIPOS = [
   { value: 'fixo', label: 'Preço Fixo' },
   { value: 'a_partir_de', label: 'A Partir De' },
@@ -133,23 +135,7 @@ export function ServiceForm({ categorias, successRedirect = '/conta/conteudo?env
           </div>
 
           <div>
-            <label htmlFor="categoria_id" className="block text-sm font-medium text-ink dark:text-cream mb-2">
-              Categoria <span className="text-red-500">*</span>
-            </label>
-            <select
-              id="categoria_id"
-              name="categoria_id"
-              value={formData.categoria_id}
-              onChange={handleChange}
-              className={`w-full px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.categoria_id ? 'border-red-500' : ''}`}
-              disabled={status === 'submitting'}
-              required
-            >
-              <option value="">Selecione a categoria</option>
-              {categorias.map(cat => (
-                <option key={cat.id} value={cat.id}>{cat.nome}</option>
-              ))}
-            </select>
+            <MosaicoSelect id="categoria_id" name="categoria_id" label="Categoria" required value={formData.categoria_id} onChange={(v) => handleChange({ target: { name: 'categoria_id', value: v } } as React.ChangeEvent<HTMLSelectElement>)} options={categorias.map((cat) => ({ value: cat.id, label: cat.nome }))} />
             {fieldErrors.categoria_id && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{fieldErrors.categoria_id}</p>}
           </div>
 
@@ -194,23 +180,7 @@ export function ServiceForm({ categorias, successRedirect = '/conta/conteudo?env
             </div>
 
             <div>
-              <label htmlFor="preco_tipo" className="block text-sm font-medium text-ink dark:text-cream mb-2">
-                Tipo de Preço <span className="text-red-500">*</span>
-              </label>
-              <select
-                id="preco_tipo"
-                name="preco_tipo"
-                value={formData.preco_tipo}
-                onChange={handleChange}
-                className={`w-full px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.preco_tipo ? 'border-red-500' : ''}`}
-                disabled={status === 'submitting'}
-                required
-              >
-                <option value="">Selecione o tipo</option>
-                {PRECO_TIPOS.map(tipo => (
-                  <option key={tipo.value} value={tipo.value}>{tipo.label}</option>
-                ))}
-              </select>
+              <MosaicoSelect id="preco_tipo" name="preco_tipo" label="Tipo de Preço" required value={formData.preco_tipo} onChange={(v) => handleChange({ target: { name: 'preco_tipo', value: v } } as React.ChangeEvent<HTMLSelectElement>)} options={PRECO_TIPOS} />
               {fieldErrors.preco_tipo && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{fieldErrors.preco_tipo}</p>}
             </div>
           </div>
@@ -234,39 +204,8 @@ export function ServiceForm({ categorias, successRedirect = '/conta/conteudo?env
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label htmlFor="provincia" className="block text-sm font-medium text-ink dark:text-cream mb-2">
-                Província <span className="text-red-500">*</span>
-              </label>
-              <select
-                id="provincia"
-                name="provincia"
-                value={formData.provincia}
-                onChange={handleChange}
-                className={`w-full px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.provincia ? 'border-red-500' : ''}`}
-                disabled={status === 'submitting'}
-                required
-              >
-                <option value="">Selecione a província</option>
-                <option value="Luanda">Luanda</option>
-                <option value="Bengo">Bengo</option>
-                <option value="Benguela">Benguela</option>
-                <option value="Bié">Bié</option>
-                <option value="Cabinda">Cabinda</option>
-                <option value="Cuando Cubango">Cuando Cubango</option>
-                <option value="Cuanza Norte">Cuanza Norte</option>
-                <option value="Cuanza Sul">Cuanza Sul</option>
-                <option value="Cunene">Cunene</option>
-                <option value="Huambo">Huambo</option>
-                <option value="Huíla">Huíla</option>
-                <option value="Lunda Norte">Lunda Norte</option>
-                <option value="Lunda Sul">Lunda Sul</option>
-                <option value="Malanje">Malanje</option>
-                <option value="Moxico">Moxico</option>
-                <option value="Namibe">Namibe</option>
-                <option value="Uíge">Uíge</option>
-                <option value="Zaire">Zaire</option>
-              </select>
+            <div className="md:col-span-2">
+              <MosaicoSelect id="provincia" name="provincia" label="Província" required value={formData.provincia} onChange={(v) => handleChange({ target: { name: 'provincia', value: v } } as React.ChangeEvent<HTMLSelectElement>)} options={PROVINCIAS_FORM} />
               {fieldErrors.provincia && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{fieldErrors.provincia}</p>}
             </div>
 

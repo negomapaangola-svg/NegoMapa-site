@@ -15,6 +15,7 @@ import { DashboardMetric } from '@/components/ui/DashboardMetric'
 import { EliminarEmpresaButton } from './_components/EliminarEmpresaButton'
 import { FolhaInferior } from '@/components/ui/FolhaInferior'
 import { Icone } from '@/components/ui/Icone'
+import { MosaicoSelect } from '@/components/ui/MosaicoSelect'
 const CTA_BASE = 'inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-lg px-5 text-base font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 '
 
 export const metadata: Metadata = { title: 'Painel da Empresa | NegóMapa', description: 'Resumo da empresa, vagas, candidaturas e mensagens.' }
@@ -66,7 +67,7 @@ export default async function EmpresaPainelPage({ searchParams }: { searchParams
             </div>
             <span className={'shrink-0 rounded-full px-3 py-1 text-xs font-semibold ' + (company.is_approved ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300' : 'bg-amber-100 text-amber-900 dark:bg-amber-950/40 dark:text-amber-300')}>{company.is_approved ? 'Aprovada' : 'Em aprovação'}</span>
           </div>
-          {empresas.length > 1 && <form method="get" className="mt-3 flex flex-col gap-2 border-t border-neutral-200 pt-3 dark:border-neutral-800 sm:flex-row sm:items-end"><div className="min-w-0 flex-1"><label htmlFor="empresa-activa" className="mb-1 block text-xs font-medium text-neutral-700 dark:text-neutral-300">Empresa activa</label><select id="empresa-activa" name="empresa" defaultValue={company.id} className="min-h-11 w-full rounded-lg border border-neutral-300 bg-white px-3 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-cream">{empresas.map((empresa) => <option key={empresa.id} value={empresa.id}>{empresa.name}{empresa.is_approved ? ' — aprovada' : ' — não aprovada'}</option>)}</select></div><Button type="submit" size="sm" variant="secondary">Seleccionar</Button></form>}
+          {empresas.length > 1 && <form method="get" className="mt-3 flex flex-col gap-3 border-t border-neutral-200 pt-3 dark:border-neutral-800"><MosaicoSelect id="empresa-activa" name="empresa" label="Empresa activa" defaultValue={company.id} options={empresas.map((empresa) => ({ value: empresa.id, label: `${empresa.name}${empresa.is_approved ? ' — aprovada' : ' — não aprovada'}` }))} /><Button type="submit" size="sm" variant="secondary" className="self-end">Seleccionar</Button></form>}
           {!company.is_approved && <p role="status" className="mt-3 rounded-lg bg-amber-50 px-3 py-2.5 text-sm text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">A aprovação é necessária para publicar vagas.</p>}
         </section>
 

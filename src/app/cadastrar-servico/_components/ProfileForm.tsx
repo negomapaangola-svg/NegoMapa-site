@@ -7,6 +7,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { FileUpload } from '@/components/ui/FileUpload'
 import { useRouter } from 'next/navigation'
 
+import { MosaicoSelect } from '@/components/ui/MosaicoSelect'
 interface ProfileData {
   nome: string
   telefone: string
@@ -35,6 +36,8 @@ interface ProfileFormProps {
   categorias: { id: string; nome: string; slug: string }[]
   defaultData?: ProfileData | null
 }
+
+const PROVINCIAS_FORM = ['Luanda', 'Bengo', 'Benguela', 'Bié', 'Cabinda', 'Cuando Cubango', 'Cuanza Norte', 'Cuanza Sul', 'Cunene', 'Huambo', 'Huíla', 'Lunda Norte', 'Lunda Sul', 'Malanje', 'Moxico', 'Namibe', 'Uíge', 'Zaire']
 
 export function ProfileForm({ initialData, categorias, defaultData }: ProfileFormProps) {
   const router = useRouter()
@@ -269,39 +272,8 @@ export function ProfileForm({ initialData, categorias, defaultData }: ProfileFor
             {fieldErrors.whatsapp && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{fieldErrors.whatsapp}</p>}
           </div>
 
-          <div>
-            <label htmlFor="provincia" className="block text-sm font-medium text-ink dark:text-cream mb-2">
-              Província <span className="text-red-500">*</span>
-            </label>
-            <select
-              id="provincia"
-              name="provincia"
-              value={formData.provincia}
-              onChange={handleChange}
-              className={`w-full mt-1 px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.provincia ? 'border-red-500' : ''}`}
-              disabled={status === 'submitting'}
-              required
-            >
-              <option value="">Selecione a província</option>
-              <option value="Luanda">Luanda</option>
-              <option value="Bengo">Bengo</option>
-              <option value="Benguela">Benguela</option>
-              <option value="Bié">Bié</option>
-              <option value="Cabinda">Cabinda</option>
-              <option value="Cuando Cubango">Cuando Cubango</option>
-              <option value="Cuanza Norte">Cuanza Norte</option>
-              <option value="Cuanza Sul">Cuanza Sul</option>
-              <option value="Cunene">Cunene</option>
-              <option value="Huambo">Huambo</option>
-              <option value="Huíla">Huíla</option>
-              <option value="Lunda Norte">Lunda Norte</option>
-              <option value="Lunda Sul">Lunda Sul</option>
-              <option value="Malanje">Malanje</option>
-              <option value="Moxico">Moxico</option>
-              <option value="Namibe">Namibe</option>
-              <option value="Uíge">Uíge</option>
-              <option value="Zaire">Zaire</option>
-            </select>
+          <div className="md:col-span-2">
+            <MosaicoSelect id="provincia" name="provincia" label="Província" required value={formData.provincia} onChange={(v) => handleChange({ target: { name: 'provincia', value: v } } as React.ChangeEvent<HTMLSelectElement>)} options={PROVINCIAS_FORM} />
             {fieldErrors.provincia && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{fieldErrors.provincia}</p>}
           </div>
 

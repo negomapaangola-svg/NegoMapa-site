@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { SettingsSheet } from '@/components/ui/CatalogComponents';
 
+import { MosaicoSelect } from '@/components/ui/MosaicoSelect'
 interface ServiceFiltersProps {
   initialSearchParams: {
     q?: string;
@@ -51,21 +52,7 @@ export function ServiceFilters({ initialSearchParams, estados }: ServiceFiltersP
         />
       </div>
 
-      <div className="md:w-[180px]">
-        <label htmlFor="estado" className="block text-sm font-medium text-ink dark:text-cream-text mb-1">
-          Estado
-        </label>
-        <select
-          id="estado"
-          name="estado"
-          defaultValue={initialSearchParams.estado || ''}
-          className="w-full px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream"
-        >
-          {estados.map((est) => (
-            <option key={est.value} value={est.value}>{est.label}</option>
-          ))}
-        </select>
-      </div>
+      <div className="md:w-[360px]"><MosaicoSelect id="estado" name="estado" label="Estado" defaultValue={initialSearchParams.estado || ''} options={estados} /></div>
 
       <div className="flex items-center gap-2">
         <Button type="submit" variant="primary" size="sm">

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
+import { MosaicoSelect } from '@/components/ui/MosaicoSelect';
 
 interface FiltersFormProps {
   initialSearchParams: {
@@ -26,8 +27,8 @@ export function FiltersForm({ initialSearchParams, categorias, provincias, munic
   );
 
   return (
-    <form method="get" action="/servicos" role="search" aria-label="Filtros de serviços" className="grid grid-cols-1 gap-4 md:grid-cols-4">
-      <div className="md:col-span-2">
+    <form method="get" action="/servicos" role="search" aria-label="Filtros de serviços" className="grid grid-cols-1 gap-5 md:grid-cols-4">
+      <div className="md:col-span-4">
         <label htmlFor="q" className="block text-sm font-medium text-ink dark:text-cream-text mb-1">
           Pesquisar
         </label>
@@ -41,47 +42,35 @@ export function FiltersForm({ initialSearchParams, categorias, provincias, munic
         />
       </div>
 
-      <div>
-        <label htmlFor="categoria" className="block text-sm font-medium text-ink dark:text-cream-text mb-1">
-          Categoria
-        </label>
-        <select id="categoria" name="categoria" defaultValue={initialSearchParams.categoria || ''} className={campo}>
-          <option value="">Todas as categorias</option>
-          {categorias.map((cat) => (
-            <option key={cat.id} value={cat.slug}>
-              {cat.nome}
-            </option>
-          ))}
-        </select>
-      </div>
+      <MosaicoSelect
+        id="categoria"
+        name="categoria"
+        label="Categoria"
+        placeholder="Todas as categorias"
+        defaultValue={initialSearchParams.categoria || ''}
+        options={categorias.map((cat) => ({ value: cat.slug, label: cat.nome }))}
+        className="md:col-span-4"
+      />
 
-      <div>
-        <label htmlFor="provincia" className="block text-sm font-medium text-ink dark:text-cream-text mb-1">
-          Província
-        </label>
-        <select id="provincia" name="provincia" defaultValue={initialSearchParams.provincia || ''} className={campo}>
-          <option value="">Todas as províncias</option>
-          {provincias.map((prov) => (
-            <option key={prov} value={prov}>
-              {prov}
-            </option>
-          ))}
-        </select>
-      </div>
+      <MosaicoSelect
+        id="provincia"
+        name="provincia"
+        label="Província"
+        placeholder="Todas as províncias"
+        defaultValue={initialSearchParams.provincia || ''}
+        options={provincias}
+        className="md:col-span-2"
+      />
 
-      <div>
-        <label htmlFor="municipio" className="block text-sm font-medium text-ink dark:text-cream-text mb-1">
-          Município
-        </label>
-        <select id="municipio" name="municipio" defaultValue={initialSearchParams.municipio || ''} className={campo}>
-          <option value="">Todos os municípios</option>
-          {municipios.map((mun) => (
-            <option key={mun} value={mun}>
-              {mun}
-            </option>
-          ))}
-        </select>
-      </div>
+      <MosaicoSelect
+        id="municipio"
+        name="municipio"
+        label="Município"
+        placeholder="Todos os municípios"
+        defaultValue={initialSearchParams.municipio || ''}
+        options={municipios}
+        className="md:col-span-2"
+      />
 
       <div className="md:col-span-4 flex flex-wrap items-center gap-3">
         <Button type="submit" variant="primary" size="sm">

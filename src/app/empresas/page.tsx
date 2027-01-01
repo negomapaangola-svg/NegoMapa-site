@@ -11,6 +11,7 @@ import { obterDistanciasAproximadas } from "@/lib/actions/proximidade"
 import { PageHeader, SearchBar, FilterChips, SettingsSheet, ResultsHeader, CompanyCard, LoadingSkeleton, ErrorState } from "@/components/ui/CatalogComponents"
 import { EmptyState } from "@/components/ui/EmptyState"
 
+import { MosaicoSelect } from '@/components/ui/MosaicoSelect'
 type Empresa = {
   id: string; name: string; sector: string | null; province: string | null;
   city: string | null; bairro: string | null; slug: string; description: string | null;
@@ -84,11 +85,7 @@ function EmpresasContent() {
         <FilterChips value={setor} onChange={setSetor} items={[{label:"Todas",value:""}, ...setores.map((s)=>({label:s,value:s}))]} />
         <SettingsSheet activeCount={[nome, setor, provincia].filter(Boolean).length}>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <label className="block text-sm font-medium text-ink dark:text-cream">Província
-              <select value={provincia} onChange={(e)=>setProvincia(e.target.value)} className="mt-1.5 min-h-11 w-full rounded-lg border border-card-border bg-white px-3 text-sm dark:bg-neutral-900">
-                <option value="">Todas as províncias</option>{provincias.map((item)=><option key={item} value={item}>{item}</option>)}
-              </select>
-            </label>
+            <MosaicoSelect id="empresas-provincia" label="Província" placeholder="Todas as províncias" value={provincia} onChange={setProvincia} options={provincias} className="sm:col-span-2" />
             <div className="flex items-end"><button type="button" onClick={limpar} className="min-h-11 rounded-lg border border-card-border px-4 text-sm font-semibold">Limpar filtros</button></div>
           </div>
         </SettingsSheet>

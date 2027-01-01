@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { PROVINCIAS_ANGOLA, municipiosDeProvincia } from '@/lib/listas-selecao'
 
+import { MosaicoSelect } from '@/components/ui/MosaicoSelect'
 type Props = {
   latitude: number | null
   longitude: number | null
@@ -57,25 +58,10 @@ export function LocalizacaoPicker({
     <section className="rounded-lg border border-card-border p-4">
       {modo === 'cliente' ? (
         <>
-          <h3 className="font-semibold text-ink dark:text-cream">Como pretende indicar a localização?</h3>
-          <div className="mt-3 flex flex-wrap gap-4 text-sm">
-            <label className="flex items-center gap-2">
-              <input type="radio" name="localizacao-opcao" checked={opcao === 'automatica'} onChange={() => { setOpcao('automatica'); onOptionChange?.('automatica') }} />
-              Automática (aproximada)
-            </label>
-            <label className="flex items-center gap-2">
-              <input type="radio" name="localizacao-opcao" checked={opcao === 'manual'} onChange={() => { setOpcao('manual'); onOptionChange?.('manual') }} />
-              Manual
-            </label>
-          </div>
+          <div className="mt-3"><MosaicoSelect id="localizacao-opcao" label="Como pretende indicar a localização?" value={opcao} onChange={(v) => { const o = v as 'automatica' | 'manual'; setOpcao(o); onOptionChange?.(o) }} options={[{ value: 'automatica', label: 'Automática (aproximada)' }, { value: 'manual', label: 'Manual' }]} /></div>
           {opcao === 'manual' && (
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <label className="text-sm font-medium">Província
-                <select value={provincia} required onChange={(event) => onProvinciaChange?.(event.target.value)} className="mt-1 w-full rounded-lg border border-card-border bg-white px-3 py-3 dark:bg-neutral-900">
-                  <option value="">Seleccionar província</option>
-                  {PROVINCIAS_ANGOLA.map((item) => <option key={item} value={item}>{item}</option>)}
-                </select>
-              </label>
+              <div className="sm:col-span-2"><MosaicoSelect id="localizacao-provincia" label="Província" required value={provincia} onChange={(v) => onProvinciaChange?.(v)} options={PROVINCIAS_ANGOLA} /></div>
               <label className="text-sm font-medium">Município
                 <input
                   value={municipio}

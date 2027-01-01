@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useTransition, type ReactNode } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { PROVINCIAS } from '@/components/home/constants';
 import {
@@ -14,6 +14,7 @@ import {
   type ParamsDescobrir,
 } from '@/lib/descobrir/params';
 import type { CategoriaDescobrir } from '@/lib/descobrir/buscar-servicos';
+import { MosaicoSelect } from '@/components/ui/MosaicoSelect';
 
 interface FiltrosDescobrirProps {
   params: ParamsDescobrir;
@@ -26,32 +27,7 @@ type FiltroAtivo = { chave: string; rotulo: string; valor: string; remover: Part
 const campoClasse =
   'min-h-[44px] w-full rounded-lg border border-card-border bg-white px-3 py-2 text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 disabled:opacity-60 dark:bg-neutral-700 dark:text-cream';
 
-function CampoSelect({
-  id,
-  rotulo,
-  value,
-  onChange,
-  disabled,
-  children,
-}: {
-  id: string;
-  rotulo: string;
-  value: string;
-  onChange: (valor: string) => void;
-  disabled?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <div className="min-w-0">
-      <label htmlFor={id} className="mb-1 block text-sm font-medium text-ink dark:text-cream-text">
-        {rotulo}
-      </label>
-      <select id={id} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} className={campoClasse}>
-        {children}
-      </select>
-    </div>
-  );
-}
+const opcoes = (lista: ReadonlyArray<{ valor: string; rotulo: string }>) => lista.map((o) => ({ value: o.valor, label: o.rotulo }));
 
 
 export function FiltrosDescobrir({ params, categorias, municipios }: FiltrosDescobrirProps) {
@@ -114,39 +90,17 @@ export function FiltrosDescobrir({ params, categorias, municipios }: FiltrosDesc
 
   return (
     <div className="space-y-4">
-      <div id="painel-filtros-descobrir" className="grid gap-3 sm:grid-cols-2 md:grid-cols-4">
-        <CampoSelect id="filtro-categoria" rotulo="Categoria" value={params.categoria} onChange={(v) => aplicar({ categoria: v })}>
-          <option value="">Todas as categorias</option>
-          {categorias.map((c) => (
-            <option key={c.id} value={c.slug}>{c.nome}</option>
-          ))}
-        </CampoSelect>
+      <div id="painel-filtros-descobrir" className="grid gap-5 md:grid-cols-2">
+        <MosaicoSelect id="filtro-categoria" label="Categoria" placeholder="Todas as categorias" value={params.categoria} onChange={(v) => aplicar({ categoria: v })} options={categorias.map((c) => ({ value: c.slug, label: c.nome }))} />
 
-        <CampoSelect id="filtro-provincia" rotulo="Província" value={params.provincia} onChange={(v) => aplicar({ provincia: v, municipio: '' })}>
-          <option value="">Todas as províncias</option>
-          {PROVINCIAS.map((p) => (
-            <option key={p} value={p}>{p}</option>
-          ))}
-        </CampoSelect>
+        <MosaicoSelect id="filtro-provincia" label="Província" placeholder="Todas as províncias" value={params.provincia} onChange={(v) => aplicar({ provincia: v, municipio: '' })} options={PROVINCIAS} />
 
-        <CampoSelect id="filtro-preco" rotulo="Preço" value={params.preco} onChange={(v) => aplicar({ preco: v })}>
-          {OPCOES_PRECO.map((o) => (
-            <option key={o.valor || 'todos'} value={o.valor}>{o.rotulo}</option>
-          ))}
-        </CampoSelect>
+        <MosaicoSelect id="filtro-preco" label="Preço" value={params.preco} onChange={(v) => aplicar({ preco: v })} options={opcoes(OPCOES_PRECO)} />
 
         {ehProdutos ? (
-          <CampoSelect id="filtro-estado" rotulo="Estado" value={params.estado_produto} onChange={(v) => aplicar({ estado_produto: v })}>
-            {OPCOES_ESTADO_PRODUTO.map((o) => (
-              <option key={o.valor || 'todos'} value={o.valor}>{o.rotulo}</option>
-            ))}
-          </CampoSelect>
+          <MosaicoSelect id="filtro-estado" label="Estado" value={params.estado_produto} onChange={(v) => aplicar({ estado_produto: v })} options={opcoes(OPCOES_ESTADO_PRODUTO)} />
         ) : (
-          <CampoSelect id="filtro-avaliacao" rotulo="Avaliação" value={params.avaliacao} onChange={(v) => aplicar({ avaliacao: v })}>
-            {OPCOES_AVALIACAO.map((o) => (
-              <option key={o.valor || 'todas'} value={o.valor}>{o.rotulo}</option>
-            ))}
-          </CampoSelect>
+          <MosaicoSelect id="filtro-avaliacao" label="Avaliação" value={params.avaliacao} onChange={(v) => aplicar({ avaliacao: v })} options={opcoes(OPCOES_AVALIACAO)} />
         )}
       </div>
 
@@ -161,33 +115,20 @@ export function FiltrosDescobrir({ params, categorias, municipios }: FiltrosDesc
           Mais filtros <span aria-hidden="true">{maisAberto ? '−' : '+'}</span>
         </button>
 
-        <div id="mais-filtros-descobrir" className={`${maisAberto ? 'grid' : 'hidden'} mt-3 gap-3 md:grid-cols-4`}>
-          <CampoSelect id="filtro-municipio" rotulo="Município" value={params.municipio} disabled={municipios.length === 0} onChange={(v) => aplicar({ municipio: v })}>
-            <option value="">Todos os municípios</option>
-            {municipios.map((m) => (
-              <option key={m} value={m}>{m}</option>
-            ))}
-          </CampoSelect>
+        <div id="mais-filtros-descobrir" className={`${maisAberto ? 'grid' : 'hidden'} mt-3 gap-5 md:grid-cols-2`}>
+          <MosaicoSelect id="filtro-municipio" label="Município" placeholder="Todos os municípios" value={params.municipio} disabled={municipios.length === 0} onChange={(v) => aplicar({ municipio: v })} options={municipios} />
 
           {ehProdutos && (
-            <CampoSelect id="filtro-entrega" rotulo="Entrega" value={params.entrega} onChange={(v) => aplicar({ entrega: v })}>
-              {OPCOES_ENTREGA.map((o) => (
-                <option key={o.valor || 'todas'} value={o.valor}>{o.rotulo}</option>
-              ))}
-            </CampoSelect>
+            <MosaicoSelect id="filtro-entrega" label="Entrega" value={params.entrega} onChange={(v) => aplicar({ entrega: v })} options={opcoes(OPCOES_ENTREGA)} />
           )}
           {ehProdutos && (
-            <CampoSelect id="filtro-disponibilidade" rotulo="Disponibilidade" value={params.disponibilidade} onChange={(v) => aplicar({ disponibilidade: v })}>
-              {OPCOES_DISPONIBILIDADE.map((o) => <option key={o.valor || 'todas'} value={o.valor}>{o.rotulo}</option>)}
-            </CampoSelect>
+            <MosaicoSelect id="filtro-disponibilidade" label="Disponibilidade" value={params.disponibilidade} onChange={(v) => aplicar({ disponibilidade: v })} options={opcoes(OPCOES_DISPONIBILIDADE)} />
           )}
           {ehProdutos && (
-            <CampoSelect id="filtro-faz-entrega" rotulo="Com entrega" value={params.faz_entrega} onChange={(v) => aplicar({ faz_entrega: v })}>
-              {OPCOES_FAZ_ENTREGA.map((o) => <option key={o.valor || 'todas'} value={o.valor}>{o.rotulo}</option>)}
-            </CampoSelect>
+            <MosaicoSelect id="filtro-faz-entrega" label="Com entrega" value={params.faz_entrega} onChange={(v) => aplicar({ faz_entrega: v })} options={opcoes(OPCOES_FAZ_ENTREGA)} />
           )}
           {ehProdutos && (
-            <div className="min-w-0">
+            <div className="min-w-0 md:col-span-2">
               <label htmlFor="filtro-bairro" className="mb-1 block text-sm font-medium text-ink dark:text-cream-text">Bairro</label>
               <input id="filtro-bairro" defaultValue={params.bairro} placeholder="Ex.: Maianga (Enter para aplicar)" onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); aplicar({ bairro: e.currentTarget.value }) } }} className={campoClasse}/>
             </div>
