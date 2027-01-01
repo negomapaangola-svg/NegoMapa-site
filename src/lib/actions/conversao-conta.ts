@@ -29,7 +29,7 @@ export type DadosEmpresaPendente = {
   estadoLegalizacao?: 'sim' | 'nao' | 'ainda_nao' | null
 }
 
-async function validarClienteSemPerfil(supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>, userId: string) {
+async function validarIdentidadeSemTipo(supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>, userId: string) {
   if (await isAdmin()) return { ok: false as const, message: 'Contas administrativas não podem criar empresas.' }
   const { data: perfil, error: perfilError } = await supabase
     .from('profiles').select('account_type,account_status,is_active').eq('id', userId).maybeSingle()
