@@ -7,7 +7,7 @@ const read = (path) => readFile(new URL(path, import.meta.url), 'utf8')
 test('cadastro cliente exige nome, morada e telefone antes de atribuir o papel', async () => {
   const form = await read('../src/app/registar/_components/RegistarForm.tsx')
   const callback = await read('../src/app/auth/callback/route.ts')
-  const migration = await read('../supabase/migrations/20270101100000_separar_candidaturas_de_contas_cliente.sql')
+  const migration = await read('../supabase/migrations/20270101103403_separar_candidaturas_de_contas_cliente.sql')
   const profile = await read('../src/app/conta/perfil/page.tsx')
 
   for (const field of ['nomeCliente', 'moradaCliente', 'telefoneCliente']) assert.ok(form.includes(field))
@@ -64,15 +64,15 @@ test('rejeição elimina dados profissionais e empresariais e mantém motivo no 
 })
 
 test('aprovação só atribui o tipo solicitado e activa o perfil correspondente', async () => {
-  const migration = await read('../supabase/migrations/20270101110000_sincronizar_aprovacao_candidaturas.sql')
+  const migration = await read('../supabase/migrations/20270101103524_sincronizar_aprovacao_candidaturas.sql')
   assert.ok(migration.includes("account_type = v_request.requested_account_type"))
   assert.ok(migration.includes("set estado = 'aprovado'"))
   assert.ok(migration.includes("set is_approved = true"))
 })
 
 test('candidaturas ficam desactivadas até aprovação e podem ser reenviadas após rejeição', async () => {
-  const lifecycle = await read('../supabase/migrations/20270101160000_desativar_identidades_ate_aprovacao.sql')
-  const baseType = await read('../supabase/migrations/20270101170000_candidaturas_sem_tipo_cliente_base.sql')
+  const lifecycle = await read('../supabase/migrations/20270101104340_desativar_identidades_ate_aprovacao.sql')
+  const baseType = await read('../supabase/migrations/20270101104453_candidaturas_sem_tipo_cliente_base.sql')
   const company = await read('../src/lib/actions/conversao-conta.ts')
   const professional = await read('../src/lib/actions/profissional-painel.ts')
 
