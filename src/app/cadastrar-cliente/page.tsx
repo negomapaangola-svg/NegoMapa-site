@@ -7,13 +7,13 @@ import { createSupabaseServerClient } from '@/lib/supabase-server'
 
 export const metadata: Metadata = {
   title: 'Completar perfil de cliente | NegóMapa',
-  description: 'Indique a sua localização e preferências de serviços.',
+  description: 'Conclua o cadastro de cliente com nome, morada e telefone.',
   robots: { index: false, follow: false },
 }
 
 /**
- * Conclusão do perfil de cliente. Não substitui /registar: a conta de cliente já existe e está activa.
- * Não altera profiles.account_type nem exige aprovação.
+ * Formulário inicial para identidades autenticadas sem tipo de conta.
+ * O papel cliente só é atribuído após validar nome, morada e telefone.
  */
 export default async function CadastrarClientePage({ searchParams }: { searchParams: Promise<{ erro?: string }> }) {
   const params = await searchParams
