@@ -144,3 +144,4 @@
 20270101104003|exigir_identidade_ativa_em_candidaturas|-|equivalente|20270101104003_exigir_identidade_ativa_em_candidaturas.sql|Aplicada directamente em produção; valida identidade activa antes de submeter ou aprovar
 20270101104340|desativar_identidades_ate_aprovacao|-|equivalente|20270101104340_desativar_identidades_ate_aprovacao.sql|Aplicada directamente em produção; identidades de candidatura ficam inactivas até aprovação e podem reenviar após rejeição
 20270101104453|candidaturas_sem_tipo_cliente_base|-|equivalente|20270101104453_candidaturas_sem_tipo_cliente_base.sql|Aplicada directamente em produção; novas candidaturas usam current_account_type sem_conta
+20270101105704|proteger_atribuicao_tipo_conta_por_fluxo|-|equivalente|20270101105704_proteger_atribuicao_tipo_conta_por_fluxo.sql|Aplicada directamente em produção; o trigger só permite atribuir cliente pela RPC de cadastro completo e profissional/empresa por aprovação administrativa
