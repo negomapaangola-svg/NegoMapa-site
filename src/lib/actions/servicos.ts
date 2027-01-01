@@ -4,7 +4,6 @@ import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { obterContextoUtilizador, podePublicarServico } from '@/lib/permissoes'
 import { isAdmin } from '@/lib/auth'
 import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
 import { registarErro } from '@/lib/log-seguro'
 
 export type PortfolioItem = {
@@ -104,14 +103,31 @@ function validateProfile(data: ProfileFormData): Record<string, string> {
 
 function validateService(data: ServiceFormData): Record<string, string> {
   const errors: Record<string, string> = {}
-  if (!data.titulo.trim()) errors.titulo = 'Título é obrigatório'
-  if (!data.categoria_id) errors.categoria_id = 'Categoria é obrigatória'
-  if (!data.descricao.trim()) errors.descricao = 'Descrição é obrigatória'
-  if (!data.preco_tipo) errors.preco_tipo = 'Tipo de preço é obrigatório'
-  if (!data.whatsapp.trim()) errors.whatsapp = 'WhatsApp é obrigatório'
-  if (!data.provincia.trim()) errors.provincia = 'Província é obrigatória'
-  if (!data.municipio.trim()) errors.municipio = 'Município é obrigatória'
-  if (data.preco && isNaN(Number(data.preco))) errors.preco = 'Preço deve ser um número válido'
+  const titulo = typeof data.titulo === 'string' ? data.titulo.trim() : ''
+  const descricao = typeof data.descricao === 'string' ? data.descricao.trim() : ''
+  const whatsapp = typeof data.whatsapp === 'string' ? data.whatsapp.trim() : ''
+  const provincia = typeof data.provincia === 'string' ? data.provincia.trim() : ''
+  const municipio = typeof data.municipio === 'string' ? data.municipio.trim() : ''
+  const tipos = ['fixo', 'a_partir_de', 'por_hora', 'sob_consulta']
+
+  if (titulo.length < 3 || titulo.length > 100) errors.titulo = 'O título deve ter entre 3 e 100 caracteres'
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(data.categoria_id || '')) errors.categoria_id = 'Seleccione uma categoria válida'
+  if (descricao.length < 10 || descricao.length > 5000) errors.descricao = 'A descrição deve ter entre 10 e 5.000 caracteres'
+  if (!tipos.includes(data.preco_tipo)) errors.preco_tipo = 'Seleccione um tipo de preço válido'
+  if (!whatsapp) errors.whatsapp = 'WhatsApp é obrigatório'
+  else {
+    const numero = whatsapp.replace(/[\s()+.-]/g, '').replace(/^00244/, '').replace(/^244/, '')
+    if (!/^9\d{8}$/.test(numero)) errors.whatsapp = 'Indique um número angolano válido com 9 dígitos (pode incluir +244)'
+  }
+  if (!provincia || provincia.length > 80) errors.provincia = 'Indique uma província válida'
+  if (!municipio || municipio.length > 100) errors.municipio = 'Indique um município válido'
+  if (data.preco !== '' && data.preco !== undefined) {
+    const preco = Number(data.preco)
+    if (!Number.isFinite(preco) || preco < 0 || preco > 1000000000000 || !/^\d+(\.\d{1,2})?$/.test(String(data.preco).trim())) {
+      errors.preco = 'O preço deve ser um valor positivo válido, com até 2 casas decimais'
+    }
+  }
+  if (data.preco_tipo === 'sob_consulta' && data.preco) errors.preco = 'Para preço sob consulta, deixe o preço em branco'
   return errors
 }
 
@@ -275,55 +291,54 @@ export async function createService(formData: ServiceFormData): Promise<ActionRe
     return { success: false, error: 'Este tipo de conta não pode publicar serviços.' }
   }
 
-  const baseSlug = generateSlug(formData.titulo)
-  let slug = baseSlug
-  let counter = 1
-
-  while (true) {
-    const { data: existing } = await supabase
-      .from('servicos')
-      .select('id')
-      .eq('slug', slug)
-      .single()
-
-    if (!existing) break
-    slug = `${baseSlug}-${counter}`
-    counter++
+  const { data: categoria, error: categoriaError } = await supabase
+    .from('categorias')
+    .select('id')
+    .eq('id', formData.categoria_id)
+    .eq('ativo', true)
+    .maybeSingle()
+  if (categoriaError || !categoria) {
+    return { success: false, error: 'A categoria seleccionada já não está disponível. Actualize a página e escolha outra.' }
   }
 
-  const preco = formData.preco ? Number(formData.preco) : null
+  const baseSlug = generateSlug(formData.titulo) || 'servico'
+  const preco = formData.preco_tipo === 'sob_consulta' || !formData.preco ? null : Number(formData.preco)
+  const dadosServico = {
+    profissional_id: profissionalId,
+    company_id: companyId,
+    categoria_id: formData.categoria_id,
+    titulo: formData.titulo.trim(),
+    descricao: formData.descricao.trim(),
+    preco,
+    preco_tipo: formData.preco_tipo,
+    whatsapp: formData.whatsapp.trim(),
+    provincia: formData.provincia.trim(),
+    municipio: formData.municipio.trim(),
+  }
 
-  const { error } = await supabase
-    .from('servicos')
-    .insert({
-      profissional_id: profissionalId,
-      company_id: companyId,
-      categoria_id: formData.categoria_id,
-      titulo: formData.titulo.trim(),
-      slug,
-      descricao: formData.descricao.trim(),
-      preco,
-      preco_tipo: formData.preco_tipo,
-      whatsapp: formData.whatsapp.trim(),
-      provincia: formData.provincia.trim(),
-      municipio: formData.municipio.trim(),
-    })
-
-  if (error) {
-    if (error.code === '23505') {
-      return { success: false, error: 'Já existe um serviço com este título. Tente outro.' }
+  // A restrição UNIQUE da base de dados é a garantia final contra corridas.
+  // Em caso de colisão concorrente, tenta um slug alternativo antes de devolver erro.
+  let criado = false
+  for (let tentativa = 0; tentativa < 5; tentativa++) {
+    const slug = tentativa === 0 ? baseSlug : `${baseSlug}-${user.id.slice(0, 6)}-${Date.now().toString(36)}-${tentativa}`
+    const { error } = await supabase.from('servicos').insert({ ...dadosServico, slug })
+    if (!error) {
+      criado = true
+      break
     }
-    if (error.code === '42501') {
-      return { success: false, error: 'Sem permissão para criar serviço. Verifique o seu perfil.' }
-    }
+    if (error.code === '23505' && tentativa < 4) continue
+    if (error.code === '23505') return { success: false, error: 'Não foi possível gerar um endereço único para o serviço. Altere ligeiramente o título e tente novamente.' }
+    if (error.code === '42501') return { success: false, error: 'Sem permissão para criar serviço. Confirme se a conta e o perfil estão aprovados e activos.' }
     registarErro('Erro ao criar serviço:', error)
-    return { success: false, error: 'Erro ao criar serviço. Tente novamente.' }
+    return { success: false, error: 'Não foi possível guardar o serviço. Os dados continuam no formulário; tente novamente.' }
   }
+  if (!criado) return { success: false, error: 'Não foi possível guardar o serviço. Tente novamente.' }
 
   revalidatePath('/servicos')
   revalidatePath('/cadastrar-servico')
-  // O serviço é publicado na inserção (sem aprovação por item), para contas aprovadas.
-  redirect('/conta/conteudo?enviado=servico')
+  revalidatePath('/empresa/painel/conteudos')
+  // A publicação é imediata pelo trigger da base de dados para contas elegíveis.
+  return { success: true }
 }
 
 export async function getUserProfile() {

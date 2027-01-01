@@ -1,7 +1,6 @@
 'use client'
 
 import * as React from 'react'
-import { useActionState } from 'react'
 import { createService } from '@/lib/actions/servicos'
 import { Button } from '@/components/ui/Button'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/Card'
@@ -23,6 +22,7 @@ const SERVICO_INICIAL = {
 
 interface ServiceFormProps {
   categorias: { id: string; nome: string; slug: string }[]
+  successRedirect?: string
 }
 
 const PROVINCIAS_FORM = ['Luanda', 'Bengo', 'Benguela', 'Bié', 'Cabinda', 'Cuando Cubango', 'Cuanza Norte', 'Cuanza Sul', 'Cunene', 'Huambo', 'Huíla', 'Lunda Norte', 'Lunda Sul', 'Malanje', 'Moxico', 'Namibe', 'Uíge', 'Zaire']
@@ -33,7 +33,7 @@ const PRECO_TIPOS = [
   { value: 'sob_consulta', label: 'Sob Consulta' },
 ]
 
-export function ServiceForm({ categorias }: ServiceFormProps) {
+export function ServiceForm({ categorias, successRedirect = '/conta/conteudo?enviado=servico' }: ServiceFormProps) {
   const router = useRouter()
 
   const [formData, setFormData] = React.useState(SERVICO_INICIAL)
@@ -57,14 +57,17 @@ export function ServiceForm({ categorias }: ServiceFormProps) {
     setGeneralError(null)
 
     const errors: Record<string, string> = {}
-    if (!formData.titulo.trim()) errors.titulo = 'Título é obrigatório'
+    if (formData.titulo.trim().length < 3 || formData.titulo.trim().length > 100) errors.titulo = 'O título deve ter entre 3 e 100 caracteres'
     if (!formData.categoria_id) errors.categoria_id = 'Categoria é obrigatória'
-    if (!formData.descricao.trim()) errors.descricao = 'Descrição é obrigatória'
+    if (formData.descricao.trim().length < 10 || formData.descricao.trim().length > 5000) errors.descricao = 'A descrição deve ter entre 10 e 5.000 caracteres'
     if (!formData.preco_tipo) errors.preco_tipo = 'Tipo de preço é obrigatório'
     if (!formData.whatsapp.trim()) errors.whatsapp = 'WhatsApp é obrigatório'
     if (!formData.provincia.trim()) errors.provincia = 'Província é obrigatória'
     if (!formData.municipio.trim()) errors.municipio = 'Município é obrigatória'
-    if (formData.preco && isNaN(Number(formData.preco))) errors.preco = 'Preço deve ser um número válido'
+    if (formData.preco && (!Number.isFinite(Number(formData.preco)) || Number(formData.preco) < 0 || Number(formData.preco) > 1000000000000 || !/^\d+(\.\d{1,2})?$/.test(formData.preco.trim()))) errors.preco = 'Indique um preço válido, com até 2 casas decimais'
+    if (formData.preco_tipo === 'sob_consulta' && formData.preco) errors.preco = 'Para preço sob consulta, deixe o preço em branco'
+    const numeroWhatsApp = formData.whatsapp.replace(/[\s()+.-]/g, '').replace(/^00244/, '').replace(/^244/, '')
+    if (formData.whatsapp.trim() && !/^9\d{8}$/.test(numeroWhatsApp)) errors.whatsapp = 'Indique um número angolano válido com 9 dígitos (pode incluir +244)'
 
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors)
@@ -81,7 +84,7 @@ export function ServiceForm({ categorias }: ServiceFormProps) {
         limparRascunhoSessao(CHAVE_RASCUNHO)
         setStatus('success')
         setTimeout(() => {
-          router.push('/conta/conteudo?enviado=servico')
+          router.push(successRedirect)
         }, 1500)
       } else {
         setStatus('idle')
@@ -101,7 +104,7 @@ export function ServiceForm({ categorias }: ServiceFormProps) {
       <CardHeader>
         <CardTitle className="text-2xl">Detalhes do Serviço</CardTitle>
         <CardDescription>
-          Preencha as informações do serviço. Ele ficará pendente de aprovação antes de ficar visível publicamente.
+          Preencha as informações do serviço. Após a submissão, ficará disponível publicamente de imediato, desde que a conta e o perfil continuem aprovados e activos.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -126,7 +129,7 @@ export function ServiceForm({ categorias }: ServiceFormProps) {
               className={`w-full px-3 py-2 border border-card-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.titulo ? 'border-red-500' : ''}`}
               disabled={status === 'submitting'}
               required
-              maxLength={100}
+              minLength={3} maxLength={100}
             />
             {fieldErrors.titulo && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{fieldErrors.titulo}</p>}
           </div>
@@ -150,6 +153,8 @@ export function ServiceForm({ categorias }: ServiceFormProps) {
               className={`w-full px-3 py-2 border border-card-border rounded-lg resize-y focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.descricao ? 'border-red-500' : ''}`}
               disabled={status === 'submitting'}
               required
+              minLength={10}
+              maxLength={5000}
             />
             {fieldErrors.descricao && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{fieldErrors.descricao}</p>}
           </div>

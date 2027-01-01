@@ -29,11 +29,19 @@ export default async function CadastrarServicoPage() {
   // Empresas aprovadas e contas activas podem publicar serviços.
   // empresaAprovada já valida is_approved e estado; contaAtiva valida profiles.is_active.
   if (contexto.empresaAprovada && contexto.contaAtiva) {
+    const supabase = await createSupabaseServerClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    const { data: empresa } = user
+      ? await supabase.from('companies').select('id').eq('user_id', user.id).maybeSingle()
+      : { data: null }
     const categorias = await getCategories()
+    const successRedirect = empresa?.id
+      ? `/empresa/painel/conteudos?empresa=${encodeURIComponent(empresa.id)}&enviado=servico`
+      : '/empresa/painel/conteudos'
 
     return (
       <MainLayout>
-        <ServiceFormPage categorias={categorias} profileEstado="aprovado" />
+        <ServiceFormPage categorias={categorias} profileEstado="aprovado" successRedirect={successRedirect} />
       </MainLayout>
     )
   }
@@ -170,7 +178,7 @@ function ProfileSuspendedPage({ profile }: { profile: { estado: string; nome: st
   )
 }
 
-function ServiceFormPage({ categorias, profileEstado }: { categorias: { id: string; nome: string; slug: string }[]; profileEstado: string }) {
+function ServiceFormPage({ categorias, profileEstado, successRedirect = '/conta/conteudo?enviado=servico' }: { categorias: { id: string; nome: string; slug: string }[]; profileEstado: string; successRedirect?: string }) {
   return (
     <div className="min-h-screen py-12 lg:py-16 bg-white dark:bg-navy-dark">
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
@@ -179,15 +187,15 @@ function ServiceFormPage({ categorias, profileEstado }: { categorias: { id: stri
             Cadastrar Novo Serviço
           </h1>
           <p className="mt-4 text-lg text-neutral-600 dark:text-cream-text">
-            Preencha os detalhes do seu serviço. Ele ficará pendente de aprovação.
+            Preencha os detalhes do seu serviço. Para contas aprovadas e activas, a publicação é imediata.
           </p>
           {profileEstado === 'pendente' && (
             <p className="mt-2 text-sm text-orange-600 dark:text-orange-400">
-              O seu perfil está pendente de aprovação. O serviço será criado com estado pendente.
+              O seu perfil está pendente de aprovação. Não poderá publicar serviços até à aprovação.
             </p>
           )}
         </div>
-        <ServiceForm categorias={categorias} />
+        <ServiceForm categorias={categorias} successRedirect={successRedirect} />
       </div>
     </div>
   )

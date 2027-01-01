@@ -1,65 +1,90 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { destinoSeguro } from '@/lib/redirect-seguro'
-import { escolherTipoConta } from '@/lib/actions/perfil-pessoal'
 
-// Recebe o link do email de confirmação, troca o código por sessão
-// e redirecciona para a escolha do tipo de conta quando o perfil ainda
-// não tem um tipo definido.
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
   const nextParam = searchParams.get('next')
-  const safeNext = nextParam === null ? '/escolher-tipo' : (destinoSeguro(nextParam) ?? '/escolher-tipo')
+  const safeNext = nextParam === null ? '/login' : (destinoSeguro(nextParam) ?? '/login')
 
-  if (code) {
-    const supabase = await createSupabaseServerClient()
-    const { data, error } = await supabase.auth.exchangeCodeForSession(code)
+  if (!code) return NextResponse.redirect(new URL('/login?erro=confirmacao', origin))
 
-    // O código de verificação (PKCE) fica no navegador onde o registo foi feito.
-    // Se o link for aberto noutro navegador ou dispositivo, a troca falha com este código.
-    if (error?.code === 'bad_code_verifier') {
-      return NextResponse.redirect(new URL('/login?erro=confirmacao-navegador', origin))
+  const supabase = await createSupabaseServerClient()
+  const { data, error } = await supabase.auth.exchangeCodeForSession(code)
+
+  if (error?.code === 'bad_code_verifier') {
+    return NextResponse.redirect(new URL('/login?erro=confirmacao-navegador', origin))
+  }
+  if (error || !data.user) {
+    return NextResponse.redirect(new URL('/login?erro=confirmacao', origin))
+  }
+
+  // Administradores não têm tipo de conta de cliente/profissional/empresa.
+  // Verificar o papel antes do fluxo genérico que encaminha contas sem tipo.
+  const { data: adminRole, error: adminRoleError } = await supabase.rpc('is_admin_papel')
+  if (!adminRoleError && adminRole === true) {
+    return NextResponse.redirect(new URL('/admin', origin))
+  }
+
+  // O botão Google da página de entrada é exclusivamente para contas existentes.
+  // Identidades OAuth recém-criadas pelo Supabase não equivalem a uma conta NegóMapa:
+  // exigimos um tipo de conta já concluído ou uma candidatura registada.
+  if (searchParams.get('flow') === 'login' && data.user.app_metadata?.provider === 'google') {
+    const { data: perfilGoogle, error: perfilGoogleError } = await supabase
+      .from('profiles')
+      .select('account_type')
+      .eq('id', data.user.id)
+      .maybeSingle()
+
+    if (perfilGoogleError || !perfilGoogle) {
+      await supabase.auth.signOut({ scope: 'local' })
+      return NextResponse.redirect(new URL('/login?erro=google-verificacao', origin))
     }
 
-    if (!error && data.user) {
-      const { data: perfil } = await supabase
-        .from('profiles')
-        .select('account_type,account_status')
-        .eq('id', data.user.id)
-        .maybeSingle()
-
-      const destinoSolicitado = new URL(safeNext, origin)
-      const tipoSolicitado = destinoSolicitado.pathname === '/escolher-tipo'
-        ? destinoSolicitado.searchParams.get('tipo')
-        : safeNext === '/cadastrar-empresa' ? 'empresa' : null
-
-      if (tipoSolicitado === 'cliente' || tipoSolicitado === 'profissional' || tipoSolicitado === 'empresa') {
-        // A conta base é criada como cliente; a candidatura escolhida segue
-        // imediatamente para o formulário correspondente e aguarda aprovação.
-        const escolha = await escolherTipoConta('cliente')
-        if (!escolha.ok) return NextResponse.redirect(new URL('/escolher-tipo', origin))
-        const { data: perfilActualizado } = await supabase
-          .from('profiles')
-          .select('account_type,account_status')
-          .eq('id', data.user.id)
-          .maybeSingle()
-        const elegivel = perfilActualizado?.account_type === 'cliente' &&
-          perfilActualizado.account_status === 'active'
-        if (!elegivel) return NextResponse.redirect(new URL('/escolher-tipo', origin))
-        // Cliente não tem aprovação: se o registo partiu de uma página protegida,
-        // volta a essa página. Profissional e empresa seguem para a candidatura.
-        const redirectPedido = destinoSeguro(destinoSolicitado.searchParams.get('redirectTo'))
-        const destinoPorTipo = tipoSolicitado === 'cliente'
-          ? (redirectPedido ?? '/cadastrar-cliente')
-          : tipoSolicitado === 'profissional' ? '/cadastrar-profissional' : '/cadastrar-empresa'
-        return NextResponse.redirect(new URL(destinoPorTipo, origin))
+    if (!perfilGoogle.account_type) {
+      const { data: candidatura, error: candidaturaError } = await supabase.rpc('my_account_application_status')
+      if (candidaturaError) {
+        await supabase.auth.signOut({ scope: 'local' })
+        return NextResponse.redirect(new URL('/login?erro=google-verificacao', origin))
       }
-
-      const destino = perfil?.account_type ? safeNext : '/escolher-tipo'
-      return NextResponse.redirect(new URL(destino, origin))
+      if (!candidatura) {
+        await supabase.auth.signOut({ scope: 'local' })
+        return NextResponse.redirect(new URL('/login?erro=google-sem-conta', origin))
+      }
     }
   }
 
-  return NextResponse.redirect(new URL('/login?erro=confirmacao', origin))
+  const metadata = data.user.user_metadata ?? {}
+  const tipoRegisto = metadata.registration_type
+
+  // O papel cliente só é atribuído quando o formulário de cliente foi preenchido
+  // antes do signup. Profissionais e empresas permanecem sem tipo até aprovação.
+  if (tipoRegisto === 'cliente') {
+    const { error: cadastroError } = await supabase.rpc('complete_customer_signup', {
+      p_nome: String(metadata.customer_name ?? ''),
+      p_morada: String(metadata.customer_address ?? ''),
+      p_telefone: String(metadata.customer_phone ?? ''),
+    })
+    if (cadastroError) {
+      await supabase.auth.signOut({ scope: 'local' })
+      return NextResponse.redirect(new URL('/login?erro=cadastro-cliente', origin))
+    }
+    return NextResponse.redirect(new URL('/conta', origin))
+  }
+
+  if (tipoRegisto === 'profissional' || safeNext === '/cadastrar-profissional') {
+    return NextResponse.redirect(new URL('/cadastrar-profissional', origin))
+  }
+  if (tipoRegisto === 'empresa' || safeNext === '/cadastrar-empresa') {
+    return NextResponse.redirect(new URL('/cadastrar-empresa', origin))
+  }
+
+  const { data: perfil } = await supabase
+    .from('profiles')
+    .select('account_type')
+    .eq('id', data.user.id)
+    .maybeSingle()
+
+  return NextResponse.redirect(new URL(perfil?.account_type ? safeNext : '/escolher-tipo', origin))
 }

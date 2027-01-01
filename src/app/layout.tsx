@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Inter, Space_Grotesk } from 'next/font/google';
 import './globals.css';
 import { AdminBottomBar } from '@/components/layout/AdminBottomBar';
+import { BotaoFalarConnosco } from '@/components/layout/BotaoFalarConnosco';
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics';
 import { ConsentimentoCookies } from '@/components/analytics/ConsentimentoCookies';
 import { OG_IMAGE_PATH, OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT } from '@/lib/og';
@@ -151,6 +152,7 @@ export default function RootLayout({
           <GoogleAnalytics />
           <ConsentimentoCookies />
           <AdminBottomBar />
+          <BotaoFalarConnosco />
         </ToastProvider>
       </body>
     </html>

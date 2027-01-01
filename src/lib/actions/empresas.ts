@@ -3,6 +3,7 @@
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { revalidatePath } from 'next/cache'
 import { isAdmin } from '@/lib/auth'
+import { removerObjectosStorageAdmin } from '@/lib/storage-admin'
 
 export type EmpresaAdmin = {
   id: string
@@ -144,33 +145,29 @@ export async function rejeitarEmpresa(empresaId: string, motivo: string): Promis
   if (!UUID_RE.test(empresaId) || typeof motivo !== 'string' || motivo.trim().length < 10 || motivo.trim().length > 1000) {
     return { success: false, error: 'Indique um motivo de rejeição com pelo menos 10 caracteres.' }
   }
-
-  if (!(await isAdmin())) {
-    return { success: false, error: 'Acesso negado. Privilégios de administrador necessários.' }
-  }
+  if (!(await isAdmin())) return { success: false, error: 'Acesso negado. Privilégios de administrador necessários.' }
 
   const supabase = await createSupabaseServerClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return { success: false, error: 'Sessão expirada.' }
+  const { data: empresaRaw, error: leituraError } = await supabase.rpc('admin_obter_empresa', { p_id: empresaId })
+  const empresa = (Array.isArray(empresaRaw) ? empresaRaw[0] : empresaRaw) as { user_id?: string; logo_url?: string | null; documento_legalizacao_path?: string | null } | null
+  if (leituraError || !empresa) return { success: false, error: 'Empresa não encontrada.' }
 
-  const { data, error } = await supabase
-    .from('companies')
-    .update({
-      is_approved: false,
-      estado: 'rejeitado',
-      motivo_decisao: motivo.trim(),
-      decidido_em: new Date().toISOString(),
-      decidido_por: user.id,
-    })
-    .eq('id', empresaId)
-    .select('id')
-
-  if (error || !data?.length) {
-    console.error('Erro ao rejeitar empresa. Código:', error?.code)
-    return { success: false, error: 'Não foi possível rejeitar a empresa.' }
+  const { error } = await supabase.rpc('admin_rejeitar_empresa', {
+    p_company_id: empresaId,
+    p_reason: motivo.trim(),
+  })
+  if (error) {
+    console.error('Erro ao rejeitar candidatura empresarial. Código:', error.code)
+    return { success: false, error: 'Não foi possível rejeitar a candidatura. Actualize a página e tente novamente.' }
   }
 
+  const ficheiros: Array<{ bucket: string; path: string }> = []
+  if (empresa.user_id && empresa.logo_url?.startsWith(empresa.user_id + '/')) ficheiros.push({ bucket: 'empresas-logos', path: empresa.logo_url })
+  if (empresa.user_id && empresa.documento_legalizacao_path?.startsWith(empresa.user_id + '/')) ficheiros.push({ bucket: 'documentos-privados', path: empresa.documento_legalizacao_path })
+  await removerObjectosStorageAdmin(ficheiros)
+
   revalidatePath('/admin/empresas')
+  revalidatePath('/admin/pedidos-tipo-conta')
   return { success: true }
 }
 

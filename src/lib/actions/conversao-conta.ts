@@ -25,11 +25,12 @@ export type DadosEmpresaPendente = {
   legalizada: boolean
   documentoPath?: string | null
   categorias?: string[]
+  faixaPreco?: number | null
   tipoDocumento?: string | null
   estadoLegalizacao?: 'sim' | 'nao' | 'ainda_nao' | null
 }
 
-async function validarClienteSemPerfil(supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>, userId: string) {
+async function validarIdentidadeSemTipo(supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>, userId: string) {
   if (await isAdmin()) return { ok: false as const, message: 'Contas administrativas não podem criar empresas.' }
   const { data: perfil, error: perfilError } = await supabase
     .from('profiles').select('account_type,account_status,is_active').eq('id', userId).maybeSingle()
@@ -37,8 +38,14 @@ async function validarClienteSemPerfil(supabase: Awaited<ReturnType<typeof creat
     console.error('Falha ao validar tipo de conta. Código:', perfilError.code)
     return { ok: false as const, message: 'Não foi possível validar a sua conta. Tente novamente.' }
   }
-  if (perfil?.account_type !== 'cliente' || perfil.account_status !== 'active' || perfil.is_active !== true) {
-    return { ok: false as const, message: 'Apenas contas de cliente sem perfil associado podem criar uma empresa.' }
+  if (!perfil || perfil.account_type !== null) {
+    return { ok: false as const, message: 'A candidatura empresarial exige uma identidade sem tipo de conta.' }
+  }
+  const { data: estadoAnterior } = await supabase.rpc('my_account_application_status')
+  const reenvioRejeitado = estadoAnterior?.status === 'rejected' && perfil.account_status === 'deactivated' && perfil.is_active === false
+  const identidadeInicialActiva = perfil.account_status === 'active' && perfil.is_active === true
+  if (!identidadeInicialActiva && !reenvioRejeitado) {
+    return { ok: false as const, message: 'Esta identidade não pode iniciar uma candidatura neste estado.' }
   }
   const [profissional, empresa] = await Promise.all([
     supabase.from('profissionais').select('id').eq('user_id', userId).limit(1).maybeSingle(),
@@ -64,7 +71,7 @@ export async function verificarPodeCriarEmpresa() {
   const { data: { user }, error } = await supabase.auth.getUser()
   if (error || !user) return { success: false, error: 'Inicie sessão para continuar.', isAdmin: false }
   if (await isAdmin()) return { success: false, error: 'Contas administrativas não podem utilizar o cadastro empresarial.', isAdmin: true }
-  const validacao = await validarClienteSemPerfil(supabase, user.id)
+  const validacao = await validarIdentidadeSemTipo(supabase, user.id)
   return validacao.ok ? { success: true, isAdmin: false } : { success: false, error: validacao.message, isAdmin: false }
 }
 
@@ -74,7 +81,7 @@ export async function criarEmpresaPendente(dados: DadosEmpresaPendente) {
   if (authError || !user) return { success: false, error: 'A sessão expirou. Inicie sessão novamente.' }
   if (!dados || typeof dados !== 'object') return { success: false, error: 'Os dados enviados são inválidos.' }
 
-  const validacao = await validarClienteSemPerfil(supabase, user.id)
+  const validacao = await validarIdentidadeSemTipo(supabase, user.id)
   if (!validacao.ok) return { success: false, error: validacao.message }
 
   const nome = typeof dados.nome === 'string' ? dados.nome.trim() : ''
@@ -100,10 +107,43 @@ export async function criarEmpresaPendente(dados: DadosEmpresaPendente) {
       email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
     return { success: false, error: 'Verifique os campos obrigatórios do registo.' }
   }
-  if ((dados.bairro ?? '').length > 120 || (dados.descricao ?? '').length > 2000 || (dados.website ?? '').length > 500 ||
-      (dados.nif ?? '').length > 40) return { success: false, error: 'Um ou mais campos excedem o limite permitido.' }
+  const bairro = typeof dados.bairro === 'string' ? dados.bairro.trim() : ''
+  const descricao = typeof dados.descricao === 'string' ? dados.descricao.trim() : ''
+  const website = typeof dados.website === 'string' ? dados.website.trim() : ''
+  const nif = typeof dados.nif === 'string' ? dados.nif.trim() : ''
+  const logoPath = typeof dados.logoPath === 'string' ? dados.logoPath.trim() : ''
+  const documentoPath = typeof dados.documentoPath === 'string' ? dados.documentoPath.trim() : ''
+  const tipoDocumento = typeof dados.tipoDocumento === 'string' ? dados.tipoDocumento.trim() : ''
+  const categorias = Array.isArray(dados.categorias) ? dados.categorias : []
+  const faixaPreco = dados.faixaPreco == null ? null : Number(dados.faixaPreco)
+  const estadoLegalizacao = dados.estadoLegalizacao ?? (dados.legalizada ? 'sim' : 'nao')
+  const uuidCategoria = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-  const onboardingV2 = process.env.COMPANY_ONBOARDING_V2 === 'true'
+  if (bairro.length > 120 || descricao.length > 2000 || website.length > 500 || nif.length > 40 ||
+      tipoDocumento.length > 80 || categorias.length > 20 ||
+      categorias.some((id) => typeof id !== 'string' || !uuidCategoria.test(id)) ||
+      new Set(categorias).size !== categorias.length ||
+      (faixaPreco !== null && ![-1, 0, 10000, 50000, 100000, 500000, 1000000].includes(faixaPreco))) {
+    return { success: false, error: 'Um ou mais campos excedem os limites ou têm valores inválidos.' }
+  }
+  if (website) {
+    try {
+      const url = new URL(website)
+      if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Protocolo inválido')
+    } catch {
+      return { success: false, error: 'Indique um website válido, começando por https:// ou http://.' }
+    }
+  }
+  if (!['sim', 'nao', 'ainda_nao', 'legalizada'].includes(estadoLegalizacao)) {
+    return { success: false, error: 'Seleccione uma situação de legalização válida.' }
+  }
+  if (dados.legalizada && (!nif || !documentoPath || !tipoDocumento)) {
+    return { success: false, error: 'Para uma empresa legalizada, indique o NIF, o tipo e o comprovativo.' }
+  }
+  if ((logoPath && !logoPath.startsWith(`${user.id}/`)) ||
+      (documentoPath && !documentoPath.startsWith(`${user.id}/`))) {
+    return { success: false, error: 'O caminho de um dos ficheiros enviados não é válido para esta conta.' }
+  }
 
   const payload: Record<string, unknown> = {
     name: nome,
@@ -111,25 +151,24 @@ export async function criarEmpresaPendente(dados: DadosEmpresaPendente) {
     sector: setor,
     province: provincia,
     city: municipio,
-    bairro: dados.bairro?.trim() || null,
+    bairro: bairro || null,
     latitude_aproximada: latitude === null ? null : Math.round(latitude * 100) / 100,
     longitude_aproximada: longitude === null ? null : Math.round(longitude * 100) / 100,
-    description: dados.descricao?.trim() || null,
+    description: descricao || null,
     phone: telefone || null,
     whatsapp: whatsapp || null,
     email,
-    website: dados.website?.trim() || null,
-    logo_url: dados.logoPath || null,
-    nif: dados.legalizada ? (dados.nif?.trim() || null) : null,
-    estado_legalizacao: dados.legalizada ? 'legalizada' : null,
-    documento_legalizacao_path: dados.legalizada ? (dados.documentoPath || null) : null,
+    website: website || null,
+    logo_url: logoPath || null,
+    nif: dados.legalizada ? (nif || null) : null,
+    estado_legalizacao: estadoLegalizacao,
+    documento_legalizacao_path: dados.legalizada ? (documentoPath || null) : null,
   }
 
-  if (onboardingV2) {
-    payload.categorias = Array.isArray(dados.categorias) ? dados.categorias : []
-    payload.tipo_documento_legalizacao = dados.legalizada ? (dados.tipoDocumento?.trim() || null) : null
-    payload.estado_legalizacao = dados.estadoLegalizacao ?? (dados.legalizada ? 'sim' : 'nao')
-  }
+  // A RPC actual aceita estes campos independentemente da flag de apresentação.
+  payload.categorias = categorias
+  payload.preco_desde_kz = faixaPreco
+  payload.tipo_documento_legalizacao = dados.legalizada ? (tipoDocumento || null) : null
 
   const { error } = await supabase.rpc('create_company_profile_and_request', {
     p_profile_data: payload,

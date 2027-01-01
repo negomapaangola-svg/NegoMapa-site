@@ -9,7 +9,7 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   hover?: boolean;
 }
 
-const baseStyles = 'rounded-lg transition-all duration-200 ease-out';
+const baseStyles = 'nm-card rounded-2xl transition-all duration-200 ease-out';
 
 const variants = {
   default: `
@@ -63,7 +63,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
           baseStyles,
           variants[variant],
           paddings[padding],
-          hover && ' cursor-pointer',
+          hover && 'nm-card-interactive cursor-pointer',
           className
         )}
         {...props}

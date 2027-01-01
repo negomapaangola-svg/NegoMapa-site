@@ -1,6 +1,7 @@
 'use client';
 
-import type { FormEvent, ReactNode } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { FolhaInferior } from './FolhaInferior';
 import { linkWhatsApp } from '@/lib/telefone';
 import Link from 'next/link';
 import { AppImage } from './AppImage';
@@ -58,7 +59,30 @@ export function FilterChips({ items, value, onChange, className }: {
 export function SettingsSheet({ title = 'Filtros', activeCount = 0, children, className }: {
   title?: string; activeCount?: number; children: ReactNode; className?: string;
 }) {
-  return <details className={cn('group rounded-lg border border-card-border bg-white dark:bg-neutral-900', className)}>
+  const [mobile, setMobile] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 639px)');
+    const actualizar = () => setMobile(media.matches);
+    actualizar();
+    media.addEventListener('change', actualizar);
+    return () => media.removeEventListener('change', actualizar);
+  }, []);
+
+  if (mobile) {
+    return (
+      <div className={cn('sm:hidden', className)}>
+        <FolhaInferior
+          rotulo={activeCount > 0 ? `${title} (${activeCount})` : title}
+          titulo={title}
+        >
+          {children}
+        </FolhaInferior>
+      </div>
+    );
+  }
+
+  return <details className={cn('group hidden rounded-lg border border-card-border bg-white dark:bg-neutral-900 sm:block', className)}>
     <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-4 py-3 text-sm font-semibold text-ink marker:hidden hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:text-cream dark:hover:bg-neutral-800">
       <span>{title}{activeCount > 0 && <span className="ml-2 rounded-full bg-neutral-100 px-2 py-0.5 text-xs font-semibold text-orange-800 dark:bg-neutral-800 dark:text-orange-200">({activeCount})</span>}</span>
       <span aria-hidden="true" className="text-orange-700 dark:text-orange-300 transition-transform group-open:rotate-180">⌄</span>

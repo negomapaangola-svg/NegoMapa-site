@@ -13,8 +13,8 @@ export const metadata: Metadata = {
   description: 'Gerencie os serviços e produtos da sua empresa.',
 }
 
-export default async function ConteudosEmpresaPage({ searchParams }: { searchParams: Promise<{ empresa?: string }> }) {
-  const { empresa } = await searchParams
+export default async function ConteudosEmpresaPage({ searchParams }: { searchParams: Promise<{ empresa?: string; enviado?: string }> }) {
+  const { empresa, enviado } = await searchParams
   const company = await getUserCompany(empresa)
 
   if (!company) {
@@ -30,7 +30,7 @@ export default async function ConteudosEmpresaPage({ searchParams }: { searchPar
       .order('created_at', { ascending: false }),
     supabase
       .from('produtos')
-      .select('id, titulo, estado_aprovacao, criado_em')
+      .select('id, titulo, estado_aprovacao, motivo_rejeicao, criado_em')
       .eq('company_id', company.id)
       .order('criado_em', { ascending: false }),
   ])
@@ -44,13 +44,17 @@ export default async function ConteudosEmpresaPage({ searchParams }: { searchPar
         <div className="mx-auto max-w-4xl space-y-6">
           <div>
             <h1 className="text-2xl font-semibold text-ink dark:text-cream">Serviços e produtos</h1>
+            {enviado === 'servico' && <p role="status" className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">Serviço criado e publicado com sucesso.</p>}
             <div className="mt-3 flex flex-wrap gap-2"><Link href="/empresa/painel/pedidos"><Button variant="outline">Ver pedidos recebidos</Button></Link></div>
             <p className="mt-1 text-sm text-neutral-600 dark:text-cream-text">Empresa: {company.name}</p>
           </div>
 
           <Card variant="liquid" padding="lg">
             <CardHeader>
+              <div className="flex w-full flex-wrap items-center justify-between gap-3">
               <CardTitle as="h2">Serviços</CardTitle>
+              {company.is_approved && company.estado === 'aprovado' && <Link href={'/cadastrar-servico?empresa=' + encodeURIComponent(company.id)}><Button>Adicionar serviço</Button></Link>}
+            </div>
             </CardHeader>
             <CardContent>
               {servicos.length === 0 ? (
@@ -61,7 +65,7 @@ export default async function ConteudosEmpresaPage({ searchParams }: { searchPar
                     <li key={servico.id} className="flex items-center justify-between gap-3 py-3">
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium text-ink dark:text-cream">{servico.titulo}</p>
-                        <p className="text-xs text-neutral-500 dark:text-neutral-400">Estado: {servico.estado}</p>
+                        <p className="text-xs text-neutral-500 dark:text-neutral-400">Estado: {servico.estado === 'aprovado' ? 'Publicado' : servico.estado === 'pendente' ? 'Em análise' : servico.estado === 'rejeitado' ? 'Rejeitado' : servico.estado === 'suspenso' ? 'Suspenso' : servico.estado}</p>
                       </div>
                       <EliminarConteudoButton tipo="servico" id={servico.id} empresaId={company.id} />
                     </li>
@@ -85,7 +89,7 @@ export default async function ConteudosEmpresaPage({ searchParams }: { searchPar
                     <li key={produto.id} className="flex items-center justify-between gap-3 py-3">
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium text-ink dark:text-cream">{produto.titulo}</p>
-                        <p className="text-xs text-neutral-500 dark:text-neutral-400">Estado: {produto.estado_aprovacao}</p>
+                        <p className="text-xs text-neutral-500 dark:text-neutral-400">Estado: {produto.estado_aprovacao === "aprovado" ? "Publicado" : produto.estado_aprovacao === "pendente" ? "Em análise" : produto.estado_aprovacao === "rejeitado" ? "Rejeitado" : produto.estado_aprovacao}</p>{produto.estado_aprovacao === "rejeitado" && produto.motivo_rejeicao && <p className="mt-1 text-xs text-red-700 dark:text-red-300">Motivo: {produto.motivo_rejeicao}</p>}
                       </div>
                       <EliminarConteudoButton tipo="produto" id={produto.id} empresaId={company.id} />
                     </li>

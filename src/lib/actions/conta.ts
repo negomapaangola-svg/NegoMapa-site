@@ -9,6 +9,7 @@ import { SENHA_MAXIMA, SENHA_MINIMA } from '@/lib/senha'
 type ContaProfile = {
   id: string
   nome: string | null
+  morada: string | null
   telefone: string | null
   whatsapp: string | null
   avatar_url: string | null
@@ -90,7 +91,7 @@ async function authenticated(allowAdmin = false) {
 export async function getContaSnapshot(): Promise<ContaSnapshot | null> {
   const { supabase, user } = await authenticated()
   const [profileResult, detailsResult] = await Promise.all([
-    supabase.from('profiles').select('id,nome,telefone,whatsapp,avatar_url,account_type,localizacao_provincia,localizacao_municipio,localizacao_bairro,is_active').eq('id', user.id).maybeSingle(),
+    supabase.from('profiles').select('id,nome,morada,telefone,whatsapp,avatar_url,account_type,localizacao_provincia,localizacao_municipio,localizacao_bairro,is_active').eq('id', user.id).maybeSingle(),
     supabase.from('conta_detalhes').select('formacao,preferencias,disponibilidade,tipo_empresa,tamanho_empresa').eq('user_id', user.id).maybeSingle(),
   ])
 
@@ -639,4 +640,23 @@ export async function solicitarEliminacaoConta(form: FormData): Promise<void> {
   if (error) redirect('/conta/configuracoes?erro=pedido')
   revalidatePath('/conta/configuracoes')
   redirect('/conta/configuracoes?pedido=1')
+}
+
+/** Actualiza exclusivamente os três dados permitidos no perfil de cliente. */
+export async function guardarDadosClienteBasicos(formData: FormData) {
+  const { supabase } = await authenticated()
+  const nome = field(formData, 'nome')
+  const morada = field(formData, 'morada')
+  const telefone = field(formData, 'telefone')
+  if (nome.length < 2 || nome.length > 80 || morada.length < 5 || morada.length > 240 ||
+      telefone.length < 7 || telefone.length > 20 || !/^\\+?[0-9 ()-]{7,20}$/.test(telefone) ||
+      telefone.replace(/\\D/g, '').length < 7 || telefone.replace(/\\D/g, '').length > 15) {
+    redirect('/conta/perfil?erro=cliente-dados')
+  }
+  const { error } = await supabase.rpc('update_customer_basic_profile', {
+    p_nome: nome, p_morada: morada, p_telefone: telefone,
+  })
+  if (error) redirect('/conta/perfil?erro=cliente-dados')
+  revalidatePath('/conta/perfil')
+  redirect('/conta/perfil?salvo=1')
 }

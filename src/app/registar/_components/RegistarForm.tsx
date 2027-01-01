@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/Button"
 import { createBrowserSupabaseClient } from "@/lib/supabase-browser"
 import { TurnstileWidget, TURNSTILE_ATIVO } from "@/components/auth/TurnstileWidget"
-import { escolherTipoConta } from "@/lib/actions/perfil-pessoal"
+import { finalizarCadastroClienteInicial } from "@/lib/actions/perfil-pessoal"
 
 import { MosaicoSelect } from '@/components/ui/MosaicoSelect'
 type Props = {
@@ -106,6 +106,9 @@ export function RegistarForm({ destino, tipoInicial }: Props) {
   const [email, setEmail] = React.useState("")
   const [palavraPasse, setPalavraPasse] = React.useState("")
   const [confirmacao, setConfirmacao] = React.useState("")
+  const [nomeCliente, setNomeCliente] = React.useState("")
+  const [moradaCliente, setMoradaCliente] = React.useState("")
+  const [telefoneCliente, setTelefoneCliente] = React.useState("")
   const [mostrarPalavraPasse, setMostrarPalavraPasse] = React.useState(false)
   const [mostrarConfirmacao, setMostrarConfirmacao] = React.useState(false)
   const [erro, setErro] = React.useState<string | null>(null)
@@ -121,6 +124,10 @@ export function RegistarForm({ destino, tipoInicial }: Props) {
     setErro(null)
 
     const emailLimpo = email.trim().toLowerCase()
+    if (tipo === "cliente" && (nomeCliente.trim().length < 2 || moradaCliente.trim().length < 5 || telefoneCliente.trim().length < 7)) {
+      setErro("Para criar uma conta de cliente, preencha o nome, a morada e o telefone.")
+      return
+    }
     if (palavraPasse.length < PALAVRA_PASSE_MINIMA) {
       setErro(`A palavra-passe deve ter pelo menos ${PALAVRA_PASSE_MINIMA} caracteres.`)
       return
@@ -136,8 +143,7 @@ export function RegistarForm({ destino, tipoInicial }: Props) {
     }
 
     setASubmeter(true)
-    const proximoAposConfirmacao = '/escolher-tipo?tipo=' + tipo +
-      (destino !== '/' ? '&redirectTo=' + encodeURIComponent(destino) : '')
+    const proximoAposConfirmacao = tipo === 'cliente' ? '/conta' : tipo === 'profissional' ? '/cadastrar-profissional' : '/cadastrar-empresa'
     const supabase = createBrowserSupabaseClient()
     const { data, error } = await supabase.auth.signUp({
       email: emailLimpo,
@@ -145,6 +151,7 @@ export function RegistarForm({ destino, tipoInicial }: Props) {
       options: {
         emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(proximoAposConfirmacao)}`,
         captchaToken: captchaToken ?? undefined,
+        data: tipo === "cliente" ? { registration_type: "cliente", customer_name: nomeCliente.trim(), customer_address: moradaCliente.trim(), customer_phone: telefoneCliente.trim() } : { registration_type: tipo },
       },
     })
     setASubmeter(false)
@@ -161,16 +168,18 @@ export function RegistarForm({ destino, tipoInicial }: Props) {
     }
     // Confirmação de email desativada: a sessão já existe.
     if (data.session) {
-      // Sessão já activa: a escrita do papel de cliente acontece aqui, no cliente,
-      // e não durante o render da página.
-      const escolha = await escolherTipoConta('cliente')
-      if (!escolha.ok) {
-        router.replace('/escolher-tipo?erro=tipo')
-        return
+      let destinoFinal: string
+      if (tipo === 'cliente') {
+        const resultado = await finalizarCadastroClienteInicial({ nome: nomeCliente, morada: moradaCliente, telefone: telefoneCliente })
+        if (!resultado.ok) {
+          router.replace('/cadastrar-cliente?erro=cadastro')
+          router.refresh()
+          return
+        }
+        destinoFinal = '/conta'
+      } else {
+        destinoFinal = tipo === 'profissional' ? '/cadastrar-profissional' : '/cadastrar-empresa'
       }
-      const destinoFinal = tipo === 'cliente'
-        ? (destino !== '/' ? destino : '/cadastrar-cliente')
-        : tipo === 'profissional' ? '/cadastrar-profissional' : '/cadastrar-empresa'
       router.replace(destinoFinal)
       router.refresh()
       return
@@ -198,6 +207,14 @@ export function RegistarForm({ destino, tipoInicial }: Props) {
   return (
     <div className="w-full">
       <div className="mb-6 flex justify-center"><img src="/identidade/logo-negomapa-fundo-claro.svg" alt="NegóMapa" width="280" height="60" className="h-auto w-56 dark:hidden" /><img src="/identidade/logo-negomapa-fundo-escuro.svg" alt="NegóMapa" width="280" height="60" className="hidden h-auto w-56 dark:block" /></div>
+      <nav aria-label="Acesso à conta" className="mb-7 grid grid-cols-2 gap-2 rounded-xl bg-neutral-100 p-1.5 dark:bg-neutral-800">
+        <Link href={loginHref} className="inline-flex min-h-12 items-center justify-center rounded-lg border-2 border-transparent bg-white px-4 text-base font-bold text-neutral-800 shadow-sm transition-colors hover:border-orange-500 hover:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:bg-neutral-700 dark:text-cream dark:hover:bg-neutral-600">
+          Entrar
+        </Link>
+        <span aria-current="page" className="inline-flex min-h-12 items-center justify-center rounded-lg bg-orange-600 px-4 text-base font-bold text-white shadow-md">
+          Criar conta
+        </span>
+      </nav>
       <h1 className="text-2xl sm:text-2xl font-semibold text-center mb-2 text-ink dark:text-cream">Criar conta</h1>
       <p className="text-center text-neutral-600 dark:text-cream-text mb-6">
         A escolha do tipo é feita agora. Profissionais e empresas ficam sujeitos a aprovação administrativa.
@@ -210,7 +227,25 @@ export function RegistarForm({ destino, tipoInicial }: Props) {
       )}
 
       <form onSubmit={submeter} className="space-y-4">
-        <div><MosaicoSelect id="registar-tipo" label="Quero criar uma conta como" value={tipo} onChange={(v) => setTipo(v as Props['tipoInicial'])} disabled={a_submeter} options={[{ value: 'cliente', label: 'Cliente — acesso imediato' }, { value: 'profissional', label: 'Profissional — sujeito a aprovação' }, { value: 'empresa', label: 'Empresa — sujeita a aprovação' }]} /></div>
+        <div>
+          <MosaicoSelect id="registar-tipo" label="Quero criar uma conta como" value={tipo} onChange={(v) => setTipo(v as Props['tipoInicial'])} disabled={a_submeter} options={[{ value: 'cliente', label: 'Cliente — acesso imediato' }, { value: 'profissional', label: 'Profissional — sujeito a aprovação' }, { value: 'empresa', label: 'Empresa — sujeita a aprovação' }]} />
+        </div>
+        {tipo === "cliente" && (
+          <>
+            <div>
+              <label htmlFor="registar-nome" className="block text-sm font-medium text-ink dark:text-cream mb-2">Nome completo</label>
+              <input id="registar-nome" value={nomeCliente} onChange={(e) => setNomeCliente(e.target.value)} className={campo} autoComplete="name" minLength={2} maxLength={80} required disabled={a_submeter} />
+            </div>
+            <div>
+              <label htmlFor="registar-morada" className="block text-sm font-medium text-ink dark:text-cream mb-2">Morada</label>
+              <input id="registar-morada" value={moradaCliente} onChange={(e) => setMoradaCliente(e.target.value)} className={campo} autoComplete="street-address" minLength={5} maxLength={240} required disabled={a_submeter} />
+            </div>
+            <div>
+              <label htmlFor="registar-telefone" className="block text-sm font-medium text-ink dark:text-cream mb-2">Telefone</label>
+              <input id="registar-telefone" type="tel" value={telefoneCliente} onChange={(e) => setTelefoneCliente(e.target.value)} className={campo} autoComplete="tel" minLength={7} maxLength={20} required disabled={a_submeter} />
+            </div>
+          </>
+        )}
         <div>
           <label htmlFor="registar-email" className="block text-sm font-medium text-ink dark:text-cream mb-2">Email</label>
           <input

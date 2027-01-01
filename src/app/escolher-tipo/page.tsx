@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { getUser, isAdmin } from '@/lib/auth'
+import { getUser, isAdminPapel } from '@/lib/auth'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { MainLayout } from '@/components/layout/MainLayout'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card'
@@ -54,19 +54,24 @@ const opcoes = [
 
 export default async function EscolherTipoPage({ searchParams }: { searchParams: Promise<{ tipo?: string }> }) {
   const { tipo } = await searchParams
-  if (await isAdmin()) redirect('/admin')
+  // O papel administrativo deve ser reconhecido antes do MFA; isAdmin() exige aal2 e
+  // faria o administrador cair indevidamente no fluxo de escolha de conta.
+  if (await isAdminPapel()) redirect('/admin')
   const user = await getUser()
   if (!user) redirect('/login?redirectTo=' + encodeURIComponent('/escolher-tipo?tipo=' + (tipo ?? '')))
 
-  // Esta página só lê. A escrita (criar o papel de cliente) é feita pelo
-  // botão do componente cliente ou pelo callback de autenticação, nunca no render.
+  // Esta página só lê. O tipo de conta é definido apenas após o formulário completo ou aprovação.
   const supabase = await createSupabaseServerClient()
   const { data: perfil, error } = await supabase
     .from('profiles')
-    .select('account_type,nome,telefone,localizacao_provincia,localizacao_municipio')
+    .select('account_type,nome,morada,telefone')
     .eq('id', user.id)
     .maybeSingle()
   if (error) throw new Error('Não foi possível verificar o tipo de conta.')
+  if (!perfil?.account_type) {
+    const { data: candidatura } = await supabase.rpc('my_account_application_status')
+    if (candidatura) redirect('/estado-candidatura')
+  }
 
   // Profissional e empresa já escolhidos: a página não se aplica.
   if (perfil?.account_type && perfil.account_type !== 'cliente') redirect('/perfil')
@@ -90,8 +95,8 @@ export default async function EscolherTipoPage({ searchParams }: { searchParams:
             </h1>
             <p className="mt-3 text-neutral-600 dark:text-cream-text">
               {eCliente
-                ? 'A conta de cliente está activa. Pode candidatar-se como profissional ou empresa sem perder o acesso actual enquanto aguarda aprovação.'
-                : 'Escolha directamente o tipo de conta. Cliente fica activo de imediato; profissional e empresa seguem para candidatura e aprovação administrativa.'}
+                ? 'A conta de cliente está activa. Pode consultar e actualizar apenas nome, morada e telefone.'
+                : 'Escolha o tipo de registo. Cliente exige nome, morada e telefone; profissional e empresa seguem para candidatura e aprovação administrativa.'}
             </p>
           </header>
 

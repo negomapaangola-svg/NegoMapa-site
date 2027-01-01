@@ -7,8 +7,6 @@ import { Button } from '@/components/ui/Button'
 import { LocalizacaoPicker } from '@/components/localizacao/LocalizacaoPicker'
 import { SETORES_EMPRESA, PROVINCIAS_ANGOLA, municipiosDa, FAIXAS_PRECO_DESDE } from '@/lib/listas-selecao'
 
-const ONBOARDING_V2 = process.env.NEXT_PUBLIC_COMPANY_ONBOARDING_V2 === 'true'
-
 export type DadosEmpresa = {
   tipoConta: string
   nome: string
@@ -185,14 +183,9 @@ export function buildEtapas(categorias: ReadonlyArray<CategoriaOpcao>): Readonly
             hint="Opcional."
           />
 
-          <div
-            role="note"
-            className="rounded-lg border border-orange-500 bg-neutral-50 p-3 text-sm text-orange-800 dark:bg-neutral-800 dark:text-orange-200"
-          >
-            {ONBOARDING_V2
-              ? 'As categorias são guardadas com o registo da empresa. A faixa de preço ainda não é guardada.'
-              : 'As categorias e a faixa de preço ainda não são guardadas: a base de dados não tem colunas para estes campos.'}
-          </div>
+          <p role="note" className="rounded-lg border border-orange-500 bg-neutral-50 p-3 text-sm text-orange-800 dark:bg-neutral-800 dark:text-orange-200">
+            As categorias e a faixa de preço são guardadas com o registo da empresa.
+          </p>
 
           <FileField
             id="logotipo"
@@ -246,7 +239,7 @@ export function buildEtapas(categorias: ReadonlyArray<CategoriaOpcao>): Readonly
       id: 'legalizacao',
       title: 'Legalização',
       description: 'Uma empresa legalizada tem mais confiança. Pode continuar mesmo sem documento.',
-      requiredFields: (d) => ['legalizada', ...(d.legalizada === 'sim' ? (ONBOARDING_V2 ? ['nif', 'tipoDocumento', 'comprovativo'] : ['nif', 'comprovativo']) : [])],
+      requiredFields: (d) => ['legalizada', ...(d.legalizada === 'sim' ? ['nif', 'tipoDocumento', 'comprovativo'] : [])],
       render: ({ data, errors, setField }) => (
         <>
           <RadioGroupField
@@ -254,35 +247,26 @@ export function buildEtapas(categorias: ReadonlyArray<CategoriaOpcao>): Readonly
             label="A empresa é legalizada?"
             value={data.legalizada}
             onChange={(v) => setField('legalizada', v as DadosEmpresa['legalizada'])}
-            options={
-              ONBOARDING_V2
-                ? [
-                    { value: 'sim', label: 'Sim' },
-                    { value: 'nao', label: 'Não' },
-                    { value: 'ainda_nao', label: 'Ainda não' },
-                  ]
-                : [
-                    { value: 'sim', label: 'Sim' },
-                    { value: 'nao', label: 'Não' },
-                  ]
-            }
+            options={[
+              { value: 'sim', label: 'Sim' },
+              { value: 'nao', label: 'Não' },
+              { value: 'ainda_nao', label: 'Ainda não' },
+            ]}
             required
             error={errors.legalizada}
           />
           {data.legalizada === 'sim' && (
             <>
               <TextField id="nif" label="NIF" value={data.nif} onChange={(v) => setField('nif', v)} required error={errors.nif} />
-              {ONBOARDING_V2 && (
-                <MosaicoField
-                  id="tipoDocumento"
-                  label="Tipo de documento"
-                  value={data.tipoDocumento}
-                  onChange={(v) => setField('tipoDocumento', v)}
-                  options={OPCOES_TIPO_DOCUMENTO}
-                  required
-                  error={errors.tipoDocumento}
-                />
-              )}
+              <MosaicoField
+                id="tipoDocumento"
+                label="Tipo de documento"
+                value={data.tipoDocumento}
+                onChange={(v) => setField('tipoDocumento', v)}
+                options={OPCOES_TIPO_DOCUMENTO}
+                required
+                error={errors.tipoDocumento}
+              />
               <FileField
                 id="comprovativo"
                 label="Comprovativo de legalização"
@@ -331,7 +315,7 @@ export function buildEtapas(categorias: ReadonlyArray<CategoriaOpcao>): Readonly
           ['Email', data.email, 3],
           ['Website', data.website, 3],
           ['Legalizada', rotuloLegalizacao, 4],
-          ...(ONBOARDING_V2 ? ([['Tipo de documento', rotuloTipoDocumento, 4]] as Array<[string, string, number]>) : []),
+          ['Tipo de documento', rotuloTipoDocumento, 4],
           ['NIF', data.nif, 4],
           ['Comprovativo', data.comprovativo?.name ?? '', 4],
         ]
