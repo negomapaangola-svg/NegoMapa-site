@@ -68,6 +68,14 @@ export function FolhaInferior({ rotulo, icone, resumo, titulo, children, id, des
     if (ref.current?.open) ref.current.close()
   }, [])
 
+  // Não depender exclusivamente de animationend: em alguns browsers/dispositivos
+  // (ou com movimento reduzido) o evento pode não chegar e deixar a folha aberta.
+  useEffect(() => {
+    if (!aFechar) return
+    const temporizador = window.setTimeout(concluirFecho, 220)
+    return () => window.clearTimeout(temporizador)
+  }, [aFechar, concluirFecho])
+
   const aoFechar = useCallback(() => {
     setAFechar(false)
     if (scrollBloqueado.current) {
