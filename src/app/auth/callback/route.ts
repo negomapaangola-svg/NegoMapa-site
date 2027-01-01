@@ -20,6 +20,13 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL('/login?erro=confirmacao', origin))
   }
 
+  // Administradores não têm tipo de conta de cliente/profissional/empresa.
+  // Verificar o papel antes do fluxo genérico que encaminha contas sem tipo.
+  const { data: adminRole, error: adminRoleError } = await supabase.rpc('is_admin_papel')
+  if (!adminRoleError && adminRole === true) {
+    return NextResponse.redirect(new URL('/admin', origin))
+  }
+
   const metadata = data.user.user_metadata ?? {}
   const tipoRegisto = metadata.registration_type
 
