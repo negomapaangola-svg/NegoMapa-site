@@ -58,12 +58,11 @@ export default async function EscolherTipoPage({ searchParams }: { searchParams:
   const user = await getUser()
   if (!user) redirect('/login?redirectTo=' + encodeURIComponent('/escolher-tipo?tipo=' + (tipo ?? '')))
 
-  // Esta página só lê. A escrita (criar o papel de cliente) é feita pelo
-  // botão do componente cliente ou pelo callback de autenticação, nunca no render.
+  // Esta página só lê. O tipo de conta é definido apenas após o formulário completo ou aprovação.
   const supabase = await createSupabaseServerClient()
   const { data: perfil, error } = await supabase
     .from('profiles')
-    .select('account_type,nome,telefone,localizacao_provincia,localizacao_municipio')
+    .select('account_type,nome,morada,telefone')
     .eq('id', user.id)
     .maybeSingle()
   if (error) throw new Error('Não foi possível verificar o tipo de conta.')
@@ -90,8 +89,8 @@ export default async function EscolherTipoPage({ searchParams }: { searchParams:
             </h1>
             <p className="mt-3 text-neutral-600 dark:text-cream-text">
               {eCliente
-                ? 'A conta de cliente está activa. Pode candidatar-se como profissional ou empresa sem perder o acesso actual enquanto aguarda aprovação.'
-                : 'Escolha directamente o tipo de conta. Cliente fica activo de imediato; profissional e empresa seguem para candidatura e aprovação administrativa.'}
+                ? 'A conta de cliente está activa. Pode consultar e actualizar apenas nome, morada e telefone.'
+                : 'Escolha o tipo de registo. Cliente exige nome, morada e telefone; profissional e empresa seguem para candidatura e aprovação administrativa.'}
             </p>
           </header>
 
