@@ -8,7 +8,6 @@ import { MainLayout } from "@/components/layout/MainLayout"
 import { MultiStepForm, limparRascunho } from "@/components/forms/multi-step/MultiStepForm"
 import { buildEtapas, dadosVazios, type CategoriaOpcao, type DadosEmpresa } from "./_components/etapas"
 import { criarEmpresaPendente, verificarPodeCriarEmpresa } from "@/lib/actions/conversao-conta"
-import { useToast } from "@/components/ui/ToastProvider"
 import { mensagemErroSupabase } from "@/lib/erros-supabase"
 
 // Limites e tipos dos ficheiros (alinhados com src/lib/actions/upload.ts)
@@ -47,8 +46,6 @@ export default function CadastrarEmpresaPage() {
   const [submitting, setSubmitting] = React.useState(false)
   const [submitError, setSubmitError] = React.useState<string | null>(null)
   const [submitted, setSubmitted] = React.useState(false)
-
-  const { toast } = useToast()
 
   // Uma candidatura empresarial usa uma identidade sem tipo de conta.
   const prepararContaCandidatura = async (currentUser: User): Promise<boolean> => {
