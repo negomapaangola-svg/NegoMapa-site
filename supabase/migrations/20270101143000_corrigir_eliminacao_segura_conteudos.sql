@@ -38,6 +38,12 @@ BEGIN
   IF v_user IS NULL THEN
     RAISE EXCEPTION 'SESSAO_INVALIDA' USING ERRCODE = '42501';
   END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM public.profiles p
+    WHERE p.id = v_user AND p.is_active IS TRUE
+  ) THEN
+    RAISE EXCEPTION 'CONTA_INACTIVA' USING ERRCODE = '42501';
+  END IF;
 
   SELECT c.user_id INTO v_owner
   FROM public.companies c
