@@ -184,7 +184,7 @@ export function buildEtapas(categorias: ReadonlyArray<CategoriaOpcao>): Readonly
           />
 
           <p role="note" className="rounded-lg border border-orange-500 bg-neutral-50 p-3 text-sm text-orange-800 dark:bg-neutral-800 dark:text-orange-200">
-            As categorias são guardadas com o registo da empresa. A faixa de preço ainda não é guardada.
+            As categorias e a faixa de preço são guardadas com o registo da empresa.
           </p>
 
           <FileField
