@@ -6,7 +6,6 @@ import { HomeComoFunciona } from '@/components/home/HomeComoFunciona';
 import { HomeConfianca } from '@/components/home/HomeConfianca';
 import { HomeCtaFinal } from '@/components/home/HomeCtaFinal';
 import { HomeStyles } from '@/components/home/HomeStyles';
-import { HomeAtalhos } from '@/components/home/HomeAtalhos';
 import { HomeIntro } from '@/components/home/HomeIntro';
 import { obterContextoUtilizador, eProfissionalAprovado, eEmpresaAprovada, type ContextoUtilizador } from '@/lib/permissoes';
 import { getActiveCategories } from '@/lib/actions/servicos';
@@ -27,9 +26,8 @@ function ctaPublicarPara(contexto: ContextoUtilizador | null): CtaPublicar {
 }
 
 export default async function Home() {
-  const [contexto, categorias, contadores] = await Promise.all([
+  const [contexto, , contadores] = await Promise.all([
     obterContextoUtilizador().catch(() => null),
-    getActiveCategories().catch(() => []),
     obterContadoresHome().catch(() => undefined),
   ]);
 
@@ -41,7 +39,6 @@ export default async function Home() {
         <div className="nm-wrap">
           <HomeHero ctaPublicar={ctaPublicarPara(contexto)}>
             <HomeSearch />
-            <HomeAtalhos categorias={categorias} />
           </HomeHero>
           <HomeCaminhos contadores={contadores} />
           <HomeComoFunciona />
