@@ -25,6 +25,7 @@ export type DadosEmpresaPendente = {
   legalizada: boolean
   documentoPath?: string | null
   categorias?: string[]
+  faixaPreco?: number | null
   tipoDocumento?: string | null
   estadoLegalizacao?: 'sim' | 'nao' | 'ainda_nao' | null
 }
@@ -114,13 +115,15 @@ export async function criarEmpresaPendente(dados: DadosEmpresaPendente) {
   const documentoPath = typeof dados.documentoPath === 'string' ? dados.documentoPath.trim() : ''
   const tipoDocumento = typeof dados.tipoDocumento === 'string' ? dados.tipoDocumento.trim() : ''
   const categorias = Array.isArray(dados.categorias) ? dados.categorias : []
+  const faixaPreco = dados.faixaPreco == null ? null : Number(dados.faixaPreco)
   const estadoLegalizacao = dados.estadoLegalizacao ?? (dados.legalizada ? 'sim' : 'nao')
   const uuidCategoria = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
   if (bairro.length > 120 || descricao.length > 2000 || website.length > 500 || nif.length > 40 ||
       tipoDocumento.length > 80 || categorias.length > 20 ||
       categorias.some((id) => typeof id !== 'string' || !uuidCategoria.test(id)) ||
-      new Set(categorias).size !== categorias.length) {
+      new Set(categorias).size !== categorias.length ||
+      (faixaPreco !== null && ![-1, 0, 10000, 50000, 100000, 500000, 1000000].includes(faixaPreco))) {
     return { success: false, error: 'Um ou mais campos excedem os limites ou têm valores inválidos.' }
   }
   if (website) {
@@ -164,6 +167,7 @@ export async function criarEmpresaPendente(dados: DadosEmpresaPendente) {
 
   // A RPC actual aceita estes campos independentemente da flag de apresentação.
   payload.categorias = categorias
+  payload.preco_desde_kz = faixaPreco
   payload.tipo_documento_legalizacao = dados.legalizada ? (tipoDocumento || null) : null
 
   const { error } = await supabase.rpc('create_company_profile_and_request', {
