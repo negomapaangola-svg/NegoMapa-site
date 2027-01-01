@@ -69,6 +69,7 @@ function EyeIcon({ aberto }: { aberto: boolean }) {
 function LoginForm() {
   const [email, setEmail] = React.useState("")
   const [password, setPassword] = React.useState("")
+  const [aceitouDocumentos, setAceitouDocumentos] = React.useState(false)
   const [mostrarSenha, setMostrarSenha] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
   const [isLoading, setIsLoading] = React.useState(false)
@@ -108,6 +109,12 @@ function LoginForm() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setError(null)
+
+    if (!aceitouDocumentos) {
+      setError("Para continuar, confirme que leu e aceita a Política de Privacidade e os Termos de Utilização.")
+      return
+    }
+
     setIsLoading(true)
 
     const cleanEmail = email.trim().toLowerCase()
@@ -136,6 +143,12 @@ function LoginForm() {
 
   const handleGoogleLogin = async () => {
     setError(null)
+
+    if (!aceitouDocumentos) {
+      setError("Para continuar, confirme que leu e aceita a Política de Privacidade e os Termos de Utilização.")
+      return
+    }
+
     setIsGoogleLoading(true)
 
     try {
@@ -165,8 +178,16 @@ function LoginForm() {
   }
 
   return (
-    <div className="w-full max-w-2xl bg-white rounded-lg p-6 sm:p-10 dark:bg-neutral-800 border border-card-border">
+    <div className="w-full max-w-md">
       <div className="mb-6 flex justify-center"><img src="/identidade/logo-negomapa-fundo-claro.svg" alt="NegóMapa" width="280" height="60" className="h-auto w-56 dark:hidden" /><img src="/identidade/logo-negomapa-fundo-escuro.svg" alt="NegóMapa" width="280" height="60" className="hidden h-auto w-56 dark:block" /></div>
+      <nav aria-label="Acesso à conta" className="mb-7 grid grid-cols-2 gap-2 rounded-xl bg-neutral-100 p-1.5 dark:bg-neutral-800">
+        <span aria-current="page" className="inline-flex min-h-12 items-center justify-center rounded-lg bg-orange-600 px-4 text-base font-bold text-white shadow-md">
+          Entrar
+        </span>
+        <Link href={criarContaHref} className="inline-flex min-h-12 items-center justify-center rounded-lg border-2 border-transparent bg-white px-4 text-base font-bold text-neutral-800 shadow-sm transition-colors hover:border-orange-500 hover:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:bg-neutral-700 dark:text-cream dark:hover:bg-neutral-600">
+          Criar conta
+        </Link>
+      </nav>
       <h2 className="text-2xl sm:text-2xl font-semibold text-center mb-2 text-ink dark:text-cream">
         Entrar
       </h2>
@@ -220,6 +241,26 @@ function LoginForm() {
               <EyeIcon aberto={mostrarSenha} />
             </button>
           </div>
+        </div>
+
+        <div className="flex items-start gap-3 rounded-lg border border-card-border p-3">
+          <input
+            id="login-aceitar-documentos"
+            type="checkbox"
+            checked={aceitouDocumentos}
+            onChange={(event) => setAceitouDocumentos(event.target.checked)}
+            className="mt-1 h-4 w-4 shrink-0 accent-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
+            disabled={isLoading || isGoogleLoading}
+          />
+          <label htmlFor="login-aceitar-documentos" className="text-sm leading-6 text-neutral-700 dark:text-cream-text">
+            Li e concordo com a{" "}
+            <Link href="/privacidade" target="_blank" rel="noopener noreferrer" className="font-medium text-orange-700 underline underline-offset-2 hover:text-orange-600 dark:text-orange-400">
+              Política de Privacidade
+            </Link>{" "}e os{" "}
+            <Link href="/termos" target="_blank" rel="noopener noreferrer" className="font-medium text-orange-700 underline underline-offset-2 hover:text-orange-600 dark:text-orange-400">
+              Termos de Utilização
+            </Link>.
+          </label>
         </div>
 
         <TurnstileWidget onToken={setCaptchaToken} resetSignal={captchaReset} />
@@ -280,7 +321,7 @@ function LoginForm() {
 export default function LoginPage() {
   return (
     <div className="min-h-screen p-4 sm:p-8 bg-white dark:bg-navy-dark flex items-center justify-center">
-      <React.Suspense fallback={<div className="w-full max-w-2xl bg-white rounded-lg p-6 sm:p-10 dark:bg-neutral-800 border border-card-border animate-pulse"><div className="h-8 bg-neutral-200 dark:bg-neutral-700 rounded-lg w-3/4 mx-auto mb-6"></div><div className="space-y-4"><div className="h-10 bg-neutral-200 dark:bg-neutral-700 rounded-lg"></div><div className="h-10 bg-neutral-200 dark:bg-neutral-700 rounded-lg"></div><div className="h-12 bg-neutral-200 dark:bg-neutral-700 rounded-lg"></div></div></div>}>
+      <React.Suspense fallback={<div className="w-full max-w-md animate-pulse"><div className="h-8 bg-neutral-200 dark:bg-neutral-700 rounded-lg w-3/4 mx-auto mb-6"></div><div className="space-y-4"><div className="h-10 bg-neutral-200 dark:bg-neutral-700 rounded-lg"></div><div className="h-10 bg-neutral-200 dark:bg-neutral-700 rounded-lg"></div><div className="h-12 bg-neutral-200 dark:bg-neutral-700 rounded-lg"></div></div></div>}>
         <LoginForm />
       </React.Suspense>
     </div>
