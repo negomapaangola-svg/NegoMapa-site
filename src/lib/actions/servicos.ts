@@ -337,7 +337,9 @@ export async function createService(formData: ServiceFormData): Promise<ActionRe
 
   revalidatePath('/servicos')
   revalidatePath('/cadastrar-servico')
-  // O serviço é publicado na inserção (sem aprovação por item), para contas aprovadas.
+  revalidatePath('/empresa/painel/conteudos')
+  // A publicação é imediata pelo trigger da base de dados para contas elegíveis.
+  if (companyId) redirect(`/empresa/painel/conteudos?empresa=${encodeURIComponent(companyId)}&enviado=servico`)
   redirect('/conta/conteudo?enviado=servico')
 }
 
