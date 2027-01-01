@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { MainLayout } from '@/components/layout/MainLayout'
 import { CadastroClienteInicialForm } from '@/components/perfil/CadastroClienteInicialForm'
-import { cadastroClienteCompleto } from '@/lib/cadastro-cliente'
 import { getUser, isAdmin } from '@/lib/auth'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 
@@ -43,6 +42,7 @@ export default async function CadastrarClientePage() {
             <h1 className="text-2xl font-semibold text-ink dark:text-cream">Cadastro de cliente</h1>
             <p className="mt-2 text-sm text-neutral-600 dark:text-cream-text">A conta só será criada depois de preencher os três dados obrigatórios.</p>
           </header>
+          {searchParams?.erro === 'cadastro' && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/30 dark:text-red-200">Não foi possível concluir automaticamente. Confirme os dados e tente novamente.</p>}
           <CadastroClienteInicialForm nomeInicial={perfil.nome ?? ''} moradaInicial={perfil.morada ?? ''} telefoneInicial={perfil.telefone ?? ''}/>
         </div>
       </section>
