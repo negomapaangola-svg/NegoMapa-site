@@ -4,7 +4,6 @@ import { EstadoPendente } from '@/components/conta/EstadoPendente'
 import type { Metadata } from 'next'
 import { getContaSnapshot, guardarPerfilConta, guardarDadosClienteBasicos } from '@/lib/actions/conta'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
-import { cadastroClienteCompleto } from '@/lib/cadastro-cliente'
 import { redirect } from 'next/navigation'
 export const metadata: Metadata = { title: 'Perfil | NegóMapa' }
 function Field({label,name,value,type='text',required=false,readOnly=false}:{label:string;name:string;value?:string|null;type?:string;required?:boolean;readOnly?:boolean}) {
@@ -31,7 +30,6 @@ export default async function ContaPerfilPage({searchParams}:{searchParams:Promi
   </section>
  }
  // Conta de cliente sem cadastro concluído: encaminha para completar os dados em vez de mostrar um formulário vazio.
- if(data.accountType==='cliente'&&!cadastroClienteCompleto(data.profile)) redirect('/cadastrar-cliente')
  const supabase=await createSupabaseServerClient()
  const {data:categorias}=await supabase.from('categorias').select('id,nome').eq('ativo',true).order('nome')
  // Registos de profissional/empresa pendentes existem enquanto account_type é cliente; o snapshot só os carrega após aprovação.
