@@ -284,3 +284,30 @@ export async function guardarLocalizacaoGpsCliente(input: { latitude: unknown; l
     return { ok: false, message: e instanceof Error ? e.message : 'Não foi possível guardar a localização.' };
   }
 }
+
+
+/** Conclui o registo inicial de cliente apenas depois dos três dados obrigatórios. */
+export async function finalizarCadastroClienteInicial(input: { nome: string; morada: string; telefone: string }) {
+  try {
+    const { supabase } = await sessao()
+    const nome = typeof input?.nome === 'string' ? input.nome.trim() : ''
+    const morada = typeof input?.morada === 'string' ? input.morada.trim() : ''
+    const telefone = typeof input?.telefone === 'string' ? input.telefone.trim() : ''
+    if (nome.length < 2 || nome.length > 80 || morada.length < 5 || morada.length > 240 ||
+        !contactoValido(telefone) || telefone.length < 7) {
+      return { ok: false, message: 'Preencha nome, morada e telefone válidos.' }
+    }
+    const { error } = await supabase.rpc('complete_customer_signup', {
+      p_nome: nome, p_morada: morada, p_telefone: telefone,
+    })
+    if (error) {
+      console.error('Erro ao concluir cadastro inicial de cliente. Código:', error.code)
+      return { ok: false, message: 'Não foi possível concluir o cadastro. Verifique os dados e tente novamente.' }
+    }
+    revalidatePath('/', 'layout')
+    revalidatePath('/conta')
+    return { ok: true, message: 'Cadastro de cliente concluído.' }
+  } catch (e) {
+    return { ok: false, message: e instanceof Error ? e.message : 'Não foi possível concluir o cadastro.' }
+  }
+}
