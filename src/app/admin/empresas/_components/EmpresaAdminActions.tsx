@@ -59,7 +59,7 @@ export function EmpresaAdminActions({ empresaId, isApproved }: Props) {
         const result = await eliminarConteudoAdmin('empresa', empresaId)
         if (result.success) {
           setEliminado(true)
-          toast({ type: 'success', title: 'Empresa eliminada' })
+          toast({ type: result.warning ? 'error' : 'success', title: 'Empresa eliminada', description: result.warning })
           router.refresh()
           return
         }

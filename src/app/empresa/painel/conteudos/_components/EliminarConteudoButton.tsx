@@ -15,11 +15,16 @@ export function EliminarConteudoButton({ tipo, id, empresaId }: Props) {
   const router = useRouter()
   const [pending, startTransition] = React.useTransition()
   const [error, setError] = React.useState<string | null>(null)
+  const [warning, setWarning] = React.useState<string | null>(null)
 
   function eliminar() {
-    if (!window.confirm('Tem certeza? Esta ação não pode ser revertida.')) return
+    const mensagem = tipo === 'servico'
+      ? 'O serviço deixará de estar disponível. Pedidos, avaliações e denúncias anteriores serão preservados sem ligação ao serviço. Esta acção não pode ser revertida.'
+      : 'O produto deixará de estar disponível. Pedidos anteriores serão preservados sem ligação ao produto. As imagens serão removidas. Esta acção não pode ser revertida.'
+    if (!window.confirm(mensagem)) return
 
     setError(null)
+    setWarning(null)
     startTransition(async () => {
       const result = tipo === 'servico'
         ? await eliminarServico(id, empresaId)
@@ -29,6 +34,7 @@ export function EliminarConteudoButton({ tipo, id, empresaId }: Props) {
         setError(result.error ?? 'Não foi possível eliminar o registo.')
         return
       }
+      setWarning(result.warning ?? null)
       router.refresh()
     })
   }
@@ -39,6 +45,7 @@ export function EliminarConteudoButton({ tipo, id, empresaId }: Props) {
         {pending ? 'A eliminar…' : 'Eliminar'}
       </Button>
       {error && <p role="alert" className="text-xs text-red-700 dark:text-red-300">{error}</p>}
+      {warning && <p role="status" className="max-w-xs text-xs text-amber-700 dark:text-amber-300">{warning}</p>}
     </div>
   )
 }

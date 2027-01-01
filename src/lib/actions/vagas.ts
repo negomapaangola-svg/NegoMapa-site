@@ -23,6 +23,7 @@ export type VagaFormData = {
 export type ActionResult = {
   success: boolean
   error?: string
+  warning?: string
   fieldErrors?: Record<string, string>
 }
 
