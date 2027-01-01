@@ -4,7 +4,6 @@ import { EstadoPendente } from '@/components/conta/EstadoPendente'
 import type { Metadata } from 'next'
 import { getContaSnapshot, guardarPerfilConta, guardarDadosClienteBasicos } from '@/lib/actions/conta'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
-import { redirect } from 'next/navigation'
 export const metadata: Metadata = { title: 'Perfil | NegóMapa' }
 function Field({label,name,value,type='text',required=false,readOnly=false}:{label:string;name:string;value?:string|null;type?:string;required?:boolean;readOnly?:boolean}) {
  return <label className="block space-y-1.5 text-sm font-medium text-slate-700 dark:text-slate-200"><span>{label}</span><input name={name} type={type} defaultValue={value??''} required={required} readOnly={readOnly} aria-readonly={readOnly} className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base text-slate-900 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100 dark:border-slate-700 dark:bg-slate-950 dark:text-white"/></label>
