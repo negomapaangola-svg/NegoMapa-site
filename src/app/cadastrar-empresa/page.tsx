@@ -447,8 +447,10 @@ export default function CadastrarEmpresaPage() {
                 <a href={`/empresa/${existingCompany.slug}`} className="text-orange-700 dark:text-orange-400 hover:underline">Ver página da empresa</a>
               </p>
             ) : (
-              <p className="text-neutral-600 dark:text-cream-text">Aguarda aprovação pela equipa NegóMapa.</p>
-              <Link href="/estado-candidatura" className="text-sm font-medium text-orange-700 hover:underline dark:text-orange-400">Consultar estado da candidatura</Link>
+              <>
+                <p className="text-neutral-600 dark:text-cream-text">Aguarda aprovação pela equipa NegóMapa.</p>
+                <Link href="/estado-candidatura" className="text-sm font-medium text-orange-700 hover:underline dark:text-orange-400">Consultar estado da candidatura</Link>
+              </>
             )}
           </div>
         </div>
