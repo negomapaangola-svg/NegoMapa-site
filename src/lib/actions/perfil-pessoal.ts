@@ -1,6 +1,5 @@
 'use server'
 import 'server-only'
-import { createClient } from '@supabase/supabase-js'
 import { revalidatePath } from 'next/cache'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { PROVINCIAS_ANGOLA } from '@/lib/listas-selecao'
@@ -173,70 +172,24 @@ export async function guardarPreferenciasCliente(categoriaIds: unknown) {
 
 export async function escolherTipoConta(tipo: unknown): Promise<{ ok: boolean; message: string }> {
   try {
-    // Só a escolha inicial de cliente é feita aqui. Pedidos de profissional e empresa
-    // passam pelos formulários de cadastro (RPC de criação + pedido), nunca por esta função.
-    if (tipo !== 'cliente') {
-      return { ok: false, message: 'Tipo de conta inválido.' }
+    if (tipo !== 'cliente') return { ok: false, message: 'Tipo de conta inválido.' }
+    const { supabase, user } = await sessao()
+    const metadata = user.user_metadata ?? {}
+    const nome = typeof metadata.customer_name === 'string' ? metadata.customer_name : ''
+    const morada = typeof metadata.customer_address === 'string' ? metadata.customer_address : ''
+    const telefone = typeof metadata.customer_phone === 'string' ? metadata.customer_phone : ''
+    if (metadata.registration_type !== 'cliente') {
+      return { ok: false, message: 'O tipo cliente só pode ser criado através do formulário completo de cadastro.' }
     }
-
-    const { user } = await sessao()
-
-    // A escolha inicial de cliente mantém-se directa; não é uma conversão de papel.
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-    const key = process.env.SUPABASE_SERVICE_ROLE_KEY
-    if (!url || !key) {
-      return { ok: false, message: 'A escolha segura do tipo de conta não está configurada neste ambiente.' }
-    }
-
-    const admin = createClient(url, key, {
-      auth: { autoRefreshToken: false, persistSession: false },
+    const { error } = await supabase.rpc('complete_customer_signup', {
+      p_nome: nome, p_morada: morada, p_telefone: telefone,
     })
-
-    const { data: registoAdmin, error: erroAdmin } = await admin
-      .from('admin_users').select('user_id').eq('user_id', user.id).maybeSingle()
-    if (erroAdmin || registoAdmin) {
-      return { ok: false, message: 'Contas administrativas não podem escolher um papel de utilizador.' }
-    }
-
-    const { data: perfil, error: leituraError } = await admin
-      .from('profiles').select('account_type,account_status').eq('id', user.id).maybeSingle()
-
-    if (leituraError) {
-      console.error('Erro ao verificar o tipo de conta. Código:', leituraError.code)
-      return { ok: false, message: 'Não foi possível verificar a conta.' }
-    }
-    if (perfil && perfil.account_status !== 'active') {
-      return { ok: false, message: 'A conta não está activa. Regularize o estado da conta antes de continuar.' }
-    }
-    if (perfil?.account_type === 'cliente') {
-      return { ok: true, message: 'A sua conta já está configurada como cliente.' }
-    }
-    if (perfil?.account_type !== null && perfil?.account_type !== undefined) {
-      return { ok: false, message: 'O tipo de conta já foi escolhido e não pode ser alterado sem aprovação.' }
-    }
-
-    if (perfil) {
-      const { data, error: updateError } = await admin
-        .from('profiles').update({ account_type: 'cliente' })
-        .eq('id', user.id).eq('account_status', 'active').is('account_type', null).select('id').maybeSingle()
-      if (updateError || !data) {
-        return { ok: false, message: 'A escolha já foi efectuada ou não pôde ser guardada.' }
-      }
-    } else {
-      const { error: insertError } = await admin
-        .from('profiles').insert({ id: user.id, account_type: 'cliente', account_status: 'active' })
-      if (insertError) {
-        console.error('Erro ao criar perfil pessoal. Código:', insertError.code)
-        return { ok: false, message: 'Não foi possível criar o perfil pessoal. Actualize a página e tente novamente.' }
-      }
-    }
-
+    if (error) return { ok: false, message: 'Preencha nome, morada e telefone no formulário de cadastro de cliente.' }
     revalidatePath('/', 'layout')
     revalidatePath('/perfil')
-    revalidatePath('/escolher-tipo')
-    return { ok: true, message: 'Tipo de conta guardado.' }
+    return { ok: true, message: 'Cadastro de cliente concluído.' }
   } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : 'Erro ao guardar a escolha.' }
+    return { ok: false, message: e instanceof Error ? e.message : 'Erro ao concluir o cadastro de cliente.' }
   }
 }
 
