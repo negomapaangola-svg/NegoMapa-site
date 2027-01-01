@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import Image from 'next/image'
 import { redirect } from 'next/navigation'
 import { MainLayout } from '@/components/layout/MainLayout'
 import { getUser, isAdmin } from '@/lib/auth'
@@ -32,15 +33,14 @@ export default async function EstadoCandidaturaPage() {
 
   const profissional = candidatura.tipo === 'profissional'
   const destino = profissional ? '/cadastrar-profissional' : '/cadastrar-empresa'
-  const tipo = profissional ? 'profissional' : 'empresa'
 
   return (
     <MainLayout ocultarCabecalho>
       <section className="min-h-[70vh] bg-white px-4 py-10 dark:bg-navy-dark sm:py-14">
         <div className="mx-auto max-w-xl rounded-xl border border-card-border bg-white p-6 shadow-sm dark:bg-neutral-800 sm:p-8">
           <div className="mb-6 flex justify-center">
-            <img src="/identidade/logo-negomapa-fundo-claro.svg" alt="NegóMapa" width="240" height="52" className="h-auto w-48 dark:hidden" />
-            <img src="/identidade/logo-negomapa-fundo-escuro.svg" alt="NegóMapa" width="240" height="52" className="hidden h-auto w-48 dark:block" />
+            <Image src="/identidade/logo-negomapa-fundo-claro.svg" alt="NegóMapa" width={240} height={52} priority className="h-auto w-48 dark:hidden" />
+            <Image src="/identidade/logo-negomapa-fundo-escuro.svg" alt="NegóMapa" width={240} height={52} priority className="hidden h-auto w-48 dark:block" />
           </div>
           <p className="text-center text-sm font-semibold text-orange-600 dark:text-orange-400">Estado da candidatura</p>
           <h1 className="mt-2 text-center text-2xl font-semibold text-ink dark:text-cream">
