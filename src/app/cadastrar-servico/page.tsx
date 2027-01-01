@@ -23,17 +23,26 @@ async function getProfile() {
   return await getUserProfile()
 }
 
-export default async function CadastrarServicoPage() {
+export default async function CadastrarServicoPage({ searchParams }: { searchParams: Promise<{ empresa?: string }> }) {
+  const { empresa: empresaParam } = await searchParams
   if (await isAdmin()) redirect('/admin')
   const contexto = await obterContextoUtilizador()
   // Empresas aprovadas e contas activas podem publicar serviços.
   // empresaAprovada já valida is_approved e estado; contaAtiva valida profiles.is_active.
   if (contexto.empresaAprovada && contexto.contaAtiva) {
+    const supabase = await createSupabaseServerClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    const { data: empresa } = user
+      ? await supabase.from('companies').select('id').eq('user_id', user.id).maybeSingle()
+      : { data: null }
     const categorias = await getCategories()
+    const successRedirect = empresa?.id
+      ? `/empresa/painel/conteudos?empresa=${encodeURIComponent(empresa.id)}&enviado=servico`
+      : '/empresa/painel/conteudos'
 
     return (
       <MainLayout>
-        <ServiceFormPage categorias={categorias} profileEstado="aprovado" />
+        <ServiceFormPage categorias={categorias} profileEstado="aprovado" successRedirect={successRedirect} />
       </MainLayout>
     )
   }
@@ -170,7 +179,7 @@ function ProfileSuspendedPage({ profile }: { profile: { estado: string; nome: st
   )
 }
 
-function ServiceFormPage({ categorias, profileEstado }: { categorias: { id: string; nome: string; slug: string }[]; profileEstado: string }) {
+function ServiceFormPage({ categorias, profileEstado, successRedirect = '/conta/conteudo?enviado=servico' }: { categorias: { id: string; nome: string; slug: string }[]; profileEstado: string; successRedirect?: string }) {
   return (
     <div className="min-h-screen py-12 lg:py-16 bg-white dark:bg-navy-dark">
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
@@ -187,7 +196,7 @@ function ServiceFormPage({ categorias, profileEstado }: { categorias: { id: stri
             </p>
           )}
         </div>
-        <ServiceForm categorias={categorias} />
+        <ServiceForm categorias={categorias} successRedirect={successRedirect} />
       </div>
     </div>
   )
