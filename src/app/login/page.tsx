@@ -69,6 +69,7 @@ function EyeIcon({ aberto }: { aberto: boolean }) {
 function LoginForm() {
   const [email, setEmail] = React.useState("")
   const [password, setPassword] = React.useState("")
+  const [aceitouDocumentos, setAceitouDocumentos] = React.useState(false)
   const [mostrarSenha, setMostrarSenha] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
   const [isLoading, setIsLoading] = React.useState(false)
@@ -108,6 +109,12 @@ function LoginForm() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setError(null)
+
+    if (!aceitouDocumentos) {
+      setError("Para continuar, confirme que leu e aceita a Política de Privacidade e os Termos de Utilização.")
+      return
+    }
+
     setIsLoading(true)
 
     const cleanEmail = email.trim().toLowerCase()
@@ -136,6 +143,12 @@ function LoginForm() {
 
   const handleGoogleLogin = async () => {
     setError(null)
+
+    if (!aceitouDocumentos) {
+      setError("Para continuar, confirme que leu e aceita a Política de Privacidade e os Termos de Utilização.")
+      return
+    }
+
     setIsGoogleLoading(true)
 
     try {
@@ -220,6 +233,26 @@ function LoginForm() {
               <EyeIcon aberto={mostrarSenha} />
             </button>
           </div>
+        </div>
+
+        <div className="flex items-start gap-3 rounded-lg border border-card-border p-3">
+          <input
+            id="login-aceitar-documentos"
+            type="checkbox"
+            checked={aceitouDocumentos}
+            onChange={(event) => setAceitouDocumentos(event.target.checked)}
+            className="mt-1 h-4 w-4 shrink-0 accent-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
+            disabled={isLoading || isGoogleLoading}
+          />
+          <label htmlFor="login-aceitar-documentos" className="text-sm leading-6 text-neutral-700 dark:text-cream-text">
+            Li e concordo com a{" "}
+            <Link href="/privacidade" target="_blank" rel="noopener noreferrer" className="font-medium text-orange-700 underline underline-offset-2 hover:text-orange-600 dark:text-orange-400">
+              Política de Privacidade
+            </Link>{" "}e os{" "}
+            <Link href="/termos" target="_blank" rel="noopener noreferrer" className="font-medium text-orange-700 underline underline-offset-2 hover:text-orange-600 dark:text-orange-400">
+              Termos de Utilização
+            </Link>.
+          </label>
         </div>
 
         <TurnstileWidget onToken={setCaptchaToken} resetSignal={captchaReset} />
