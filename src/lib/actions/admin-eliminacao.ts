@@ -110,14 +110,19 @@ export async function eliminarConteudoAdmin(
     revalidatePath('/vagas')
     revalidatePath('/servicos')
     revalidatePath('/produto')
+    revalidatePath('/empresa/painel')
+    revalidatePath('/empresa/painel/conteudos')
   }
   if (tipo === 'servico') {
     revalidatePath('/admin/servicos')
     revalidatePath('/servicos')
+    revalidatePath('/empresa/painel/conteudos')
   }
   if (tipo === 'produto') {
     revalidatePath('/admin/conteudos')
     revalidatePath('/produto')
+    revalidatePath('/descobrir')
+    revalidatePath('/empresa/painel/conteudos')
   }
 
   return { success: true, warning }
