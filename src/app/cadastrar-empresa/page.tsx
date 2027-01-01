@@ -11,7 +11,6 @@ import { MainLayout } from "@/components/layout/MainLayout"
 import { MultiStepForm, limparRascunho } from "@/components/forms/multi-step/MultiStepForm"
 import { buildEtapas, dadosVazios, type CategoriaOpcao, type DadosEmpresa } from "./_components/etapas"
 import { criarEmpresaPendente, verificarPodeCriarEmpresa } from "@/lib/actions/conversao-conta"
-import { escolherTipoConta } from "@/lib/actions/perfil-pessoal"
 import { useToast } from "@/components/ui/ToastProvider"
 import { TurnstileWidget, TURNSTILE_ATIVO } from "@/components/auth/TurnstileWidget"
 import { mensagemErroSupabase } from "@/lib/erros-supabase"
@@ -70,15 +69,8 @@ export default function CadastrarEmpresaPage() {
     if (submitError) toast({ type: "error", title: "Não foi possível concluir o cadastro", description: submitError })
   }, [submitError, toast])
 
-  // Um cadastro empresarial começa sempre por uma conta cliente activa.
-  // A escolha inicial é feita no servidor e nunca atribui o tipo empresa.
-  const prepararContaCliente = async (currentUser: User): Promise<boolean> => {
-    const escolha = await escolherTipoConta("cliente")
-    if (!escolha.ok) {
-      setAcessoBloqueado(escolha.message)
-      return false
-    }
-
+  // Uma candidatura empresarial usa uma identidade sem tipo de conta.
+  const prepararContaCandidatura = async (currentUser: User): Promise<boolean> => {
     const permissao = await verificarPodeCriarEmpresa()
     if (!permissao.success) {
       setAcessoBloqueado(permissao.error ?? "Esta conta não pode criar uma empresa.")
@@ -113,8 +105,11 @@ export default function CadastrarEmpresaPage() {
         if (empresa) {
           setUser(current)
         } else {
-          await prepararContaCliente(current)
+          await prepararContaCandidatura(current)
         }
+      } else {
+        window.location.replace("/registar?tipo=empresa")
+        return
       }
       setLoading(false)
     }
@@ -153,6 +148,7 @@ export default function CadastrarEmpresaPage() {
       options: {
         emailRedirectTo: `${window.location.origin}/auth/callback?next=/cadastrar-empresa`,
         captchaToken: captchaToken ?? undefined,
+        data: { registration_type: "empresa" },
       },
     })
     setAccountStatus("idle")
@@ -169,7 +165,7 @@ export default function CadastrarEmpresaPage() {
     }
     // Confirmação de email desactivada: a sessão já existe e segue para o formulário
     if (data.session) {
-      await prepararContaCliente(data.session.user)
+      await prepararContaCandidatura(data.session.user)
       return
     }
     // Confirmação de email activa: mostrar "Confirme o seu endereço de email"
@@ -373,7 +369,7 @@ export default function CadastrarEmpresaPage() {
               Cadastro de Empresa
             </h1>
             <p className="text-neutral-600 dark:text-cream-text text-center">
-              Crie a sua conta para registar a sua empresa.
+              Será encaminhado para o registo seguro da NegóMapa. A candidatura empresarial não cria uma conta de cliente.
             </p>
 
             <form onSubmit={handleAccountSubmit} className="space-y-4 bg-white rounded-lg p-6 dark:bg-neutral-800">
