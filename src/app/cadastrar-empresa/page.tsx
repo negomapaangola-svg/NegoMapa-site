@@ -448,6 +448,7 @@ export default function CadastrarEmpresaPage() {
               </p>
             ) : (
               <p className="text-neutral-600 dark:text-cream-text">Aguarda aprovação pela equipa NegóMapa.</p>
+              <Link href="/estado-candidatura" className="text-sm font-medium text-orange-700 hover:underline dark:text-orange-400">Consultar estado da candidatura</Link>
             )}
           </div>
         </div>
