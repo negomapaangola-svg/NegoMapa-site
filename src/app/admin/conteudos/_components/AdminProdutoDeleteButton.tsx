@@ -9,7 +9,7 @@ export function AdminProdutoDeleteButton({
   onEliminado,
 }: {
   produtoId: string
-  onEliminado: (produtoId: string) => void
+  onEliminado: (produtoId: string, warning?: string) => void
 }) {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -25,7 +25,7 @@ export function AdminProdutoDeleteButton({
 
     if (result.success) {
       setWarning(result.warning ?? null)
-      onEliminado(produtoId)
+      onEliminado(produtoId, result.warning)
     } else {
       setError(result.error || 'Não foi possível eliminar o produto.')
     }
