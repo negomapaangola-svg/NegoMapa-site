@@ -86,8 +86,8 @@ export async function avaliarPedidoMudancaTipoConta(
   const supabase = await createSupabaseServerClient()
   let ficheiros: Array<{ bucket: string; path: string }> = []
   if (decisao === 'reject') {
-    const { data: pedido } = await supabase.from('account_type_change_requests')
-      .select('user_id,requested_account_type').eq('id', requestId).maybeSingle()
+    const { data: pedidos } = await supabase.rpc('admin_list_account_type_change_requests')
+    const pedido = ((pedidos ?? []) as PedidoMudancaTipoConta[]).find(item => item.id === requestId)
     if (pedido) {
       if (pedido.requested_account_type === 'profissional') {
         const { data: perfil } = await supabase.from('profissionais')
@@ -124,7 +124,7 @@ export async function avaliarPedidoMudancaTipoConta(
   return {
     ok: true,
     message: decisao === 'approve'
-      ? 'Pedido aprovado. O tipo de conta foi actualizado e o perfil continua sujeito à aprovação própria.'
+      ? 'Candidatura aprovada. O tipo de conta e o perfil foram activados.'
       : 'Candidatura rejeitada. Os dados do perfil foram eliminados; o utilizador pode enviar uma nova candidatura.',
   }
 }
