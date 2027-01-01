@@ -4,7 +4,6 @@ import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { obterContextoUtilizador, podePublicarServico } from '@/lib/permissoes'
 import { isAdmin } from '@/lib/auth'
 import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
 import { registarErro } from '@/lib/log-seguro'
 
 export type PortfolioItem = {
@@ -339,8 +338,7 @@ export async function createService(formData: ServiceFormData): Promise<ActionRe
   revalidatePath('/cadastrar-servico')
   revalidatePath('/empresa/painel/conteudos')
   // A publicação é imediata pelo trigger da base de dados para contas elegíveis.
-  if (companyId) redirect(`/empresa/painel/conteudos?empresa=${encodeURIComponent(companyId)}&enviado=servico`)
-  redirect('/conta/conteudo?enviado=servico')
+  return { success: true }
 }
 
 export async function getUserProfile() {
