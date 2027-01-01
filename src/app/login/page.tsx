@@ -89,6 +89,10 @@ function LoginForm() {
       toast({ type: 'info', title: 'Sessão terminada', description: 'A conta foi desactivada. Pode reativá-la ao entrar com as mesmas credenciais.' })
     } else if (searchParams.get('erro') === 'confirmacao-navegador') {
       toast({ type: 'error', title: 'Abra o link no mesmo navegador', description: 'Confirme o email no navegador onde criou a conta, ou entre com a sua palavra-passe.' })
+    } else if (searchParams.get('erro') === 'google-sem-conta') {
+      toast({ type: 'error', title: 'Conta não encontrada', description: 'Este email Google ainda não tem uma conta NegóMapa. Seleccione “Criar conta” para se registar.' })
+    } else if (searchParams.get('erro') === 'google-verificacao') {
+      toast({ type: 'error', title: 'Não foi possível verificar a conta', description: 'Não foi possível confirmar se este email já tem uma conta NegóMapa. Tente novamente.' })
     } else if (searchParams.get('erro') === 'confirmacao') {
       toast({ type: 'error', title: 'Falha na confirmação', description: 'Não foi possível confirmar o seu email. Tente novamente.' })
     } else if (searchParams.get('mensagem') === 'senha-atualizada') {
@@ -138,6 +142,7 @@ function LoginForm() {
       const supabase = createBrowserSupabaseClient()
       const callbackUrl = new URL('/auth/callback', window.location.origin)
       callbackUrl.searchParams.set('next', redirectTo)
+      callbackUrl.searchParams.set('flow', 'login')
 
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',

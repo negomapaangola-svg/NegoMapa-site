@@ -27,6 +27,34 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL('/admin', origin))
   }
 
+  // O botão Google da página de entrada é exclusivamente para contas existentes.
+  // Identidades OAuth recém-criadas pelo Supabase não equivalem a uma conta NegóMapa:
+  // exigimos um tipo de conta já concluído ou uma candidatura registada.
+  if (searchParams.get('flow') === 'login' && data.user.app_metadata?.provider === 'google') {
+    const { data: perfilGoogle, error: perfilGoogleError } = await supabase
+      .from('profiles')
+      .select('account_type')
+      .eq('id', data.user.id)
+      .maybeSingle()
+
+    if (perfilGoogleError || !perfilGoogle) {
+      await supabase.auth.signOut({ scope: 'local' })
+      return NextResponse.redirect(new URL('/login?erro=google-verificacao', origin))
+    }
+
+    if (!perfilGoogle.account_type) {
+      const { data: candidatura, error: candidaturaError } = await supabase.rpc('my_account_application_status')
+      if (candidaturaError) {
+        await supabase.auth.signOut({ scope: 'local' })
+        return NextResponse.redirect(new URL('/login?erro=google-verificacao', origin))
+      }
+      if (!candidatura) {
+        await supabase.auth.signOut({ scope: 'local' })
+        return NextResponse.redirect(new URL('/login?erro=google-sem-conta', origin))
+      }
+    }
+  }
+
   const metadata = data.user.user_metadata ?? {}
   const tipoRegisto = metadata.registration_type
 
