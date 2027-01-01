@@ -165,7 +165,7 @@ function LoginForm() {
   }
 
   return (
-    <div className="w-full max-w-2xl bg-white rounded-lg p-6 sm:p-10 dark:bg-neutral-800 border border-card-border">
+    <div className="w-full max-w-md">
       <div className="mb-6 flex justify-center"><img src="/identidade/logo-negomapa-fundo-claro.svg" alt="NegóMapa" width="280" height="60" className="h-auto w-56 dark:hidden" /><img src="/identidade/logo-negomapa-fundo-escuro.svg" alt="NegóMapa" width="280" height="60" className="hidden h-auto w-56 dark:block" /></div>
       <h2 className="text-2xl sm:text-2xl font-semibold text-center mb-2 text-ink dark:text-cream">
         Entrar
@@ -280,7 +280,7 @@ function LoginForm() {
 export default function LoginPage() {
   return (
     <div className="min-h-screen p-4 sm:p-8 bg-white dark:bg-navy-dark flex items-center justify-center">
-      <React.Suspense fallback={<div className="w-full max-w-2xl bg-white rounded-lg p-6 sm:p-10 dark:bg-neutral-800 border border-card-border animate-pulse"><div className="h-8 bg-neutral-200 dark:bg-neutral-700 rounded-lg w-3/4 mx-auto mb-6"></div><div className="space-y-4"><div className="h-10 bg-neutral-200 dark:bg-neutral-700 rounded-lg"></div><div className="h-10 bg-neutral-200 dark:bg-neutral-700 rounded-lg"></div><div className="h-12 bg-neutral-200 dark:bg-neutral-700 rounded-lg"></div></div></div>}>
+      <React.Suspense fallback={<div className="w-full max-w-md animate-pulse"><div className="h-8 bg-neutral-200 dark:bg-neutral-700 rounded-lg w-3/4 mx-auto mb-6"></div><div className="space-y-4"><div className="h-10 bg-neutral-200 dark:bg-neutral-700 rounded-lg"></div><div className="h-10 bg-neutral-200 dark:bg-neutral-700 rounded-lg"></div><div className="h-12 bg-neutral-200 dark:bg-neutral-700 rounded-lg"></div></div></div>}>
         <LoginForm />
       </React.Suspense>
     </div>
