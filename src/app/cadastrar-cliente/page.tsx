@@ -32,6 +32,8 @@ export default async function CadastrarClientePage({ searchParams }: { searchPar
   if (error) throw new Error('Não foi possível carregar o perfil de cliente.')
   if (!perfil) throw new Error('Perfil de autenticação não encontrado.')
   if (perfil.account_type === 'cliente') redirect('/conta/perfil')
+  const { data: candidatura } = await supabase.rpc('my_account_application_status')
+  if (candidatura) redirect('/estado-candidatura')
   if (perfil.account_type !== null) redirect(perfil.account_type === 'profissional' ? '/profissional/painel' : '/empresa/painel')
   if (perfil.is_active !== true) redirect('/login')
 
