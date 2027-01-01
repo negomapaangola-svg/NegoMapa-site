@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { isAdmin } from '@/lib/auth'
+import { removerObjectosStorageAdmin } from '@/lib/storage-admin'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
@@ -83,6 +84,24 @@ export async function avaliarPedidoMudancaTipoConta(
   }
 
   const supabase = await createSupabaseServerClient()
+  let ficheiros: Array<{ bucket: string; path: string }> = []
+  if (decisao === 'reject') {
+    const { data: pedido } = await supabase.from('account_type_change_requests')
+      .select('user_id,requested_account_type').eq('id', requestId).maybeSingle()
+    if (pedido) {
+      if (pedido.requested_account_type === 'profissional') {
+        const { data: perfil } = await supabase.from('profissionais')
+          .select('bi_foto_path,avatar_url').eq('user_id', pedido.user_id).maybeSingle()
+        if (perfil?.bi_foto_path?.startsWith(pedido.user_id + '/')) ficheiros.push({ bucket: 'documentos-privados', path: perfil.bi_foto_path })
+        if (perfil?.avatar_url?.startsWith(pedido.user_id + '/')) ficheiros.push({ bucket: 'profissionais-avatars', path: perfil.avatar_url })
+      } else {
+        const { data: empresa } = await supabase.from('companies')
+          .select('logo_url,documento_legalizacao_path').eq('user_id', pedido.user_id).maybeSingle()
+        if (empresa?.logo_url?.startsWith(pedido.user_id + '/')) ficheiros.push({ bucket: 'empresas-logos', path: empresa.logo_url })
+        if (empresa?.documento_legalizacao_path?.startsWith(pedido.user_id + '/')) ficheiros.push({ bucket: 'documentos-privados', path: empresa.documento_legalizacao_path })
+      }
+    }
+  }
   const { data, error } = await supabase.rpc('admin_review_account_type_change', {
     p_request_id: requestId,
     p_decision: decisao,
@@ -94,6 +113,8 @@ export async function avaliarPedidoMudancaTipoConta(
     return { ok: false, message: 'Não foi possível avaliar o pedido. Actualize a lista e tente novamente.' }
   }
 
+  if (decisao === 'reject') await removerObjectosStorageAdmin(ficheiros)
+
   revalidatePath('/admin')
   revalidatePath('/admin/pedidos-tipo-conta')
   revalidatePath('/conta')
@@ -104,6 +125,6 @@ export async function avaliarPedidoMudancaTipoConta(
     ok: true,
     message: decisao === 'approve'
       ? 'Pedido aprovado. O tipo de conta foi actualizado e o perfil continua sujeito à aprovação própria.'
-      : 'Pedido rejeitado. A conta mantém o tipo cliente.',
+      : 'Candidatura rejeitada. Os dados do perfil foram eliminados; o utilizador pode enviar uma nova candidatura.',
   }
 }
