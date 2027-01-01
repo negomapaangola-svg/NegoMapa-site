@@ -37,8 +37,14 @@ async function validarClienteSemPerfil(supabase: Awaited<ReturnType<typeof creat
     console.error('Falha ao validar tipo de conta. Código:', perfilError.code)
     return { ok: false as const, message: 'Não foi possível validar a sua conta. Tente novamente.' }
   }
-  if (perfil?.account_type !== null || perfil.account_status !== 'active' || perfil.is_active !== true) {
+  if (!perfil || perfil.account_type !== null) {
     return { ok: false as const, message: 'A candidatura empresarial exige uma identidade sem tipo de conta.' }
+  }
+  const { data: estadoAnterior } = await supabase.rpc('my_account_application_status')
+  const reenvioRejeitado = estadoAnterior?.status === 'rejected' && perfil.account_status === 'deactivated' && perfil.is_active === false
+  const identidadeInicialActiva = perfil.account_status === 'active' && perfil.is_active === true
+  if (!identidadeInicialActiva && !reenvioRejeitado) {
+    return { ok: false as const, message: 'Esta identidade não pode iniciar uma candidatura neste estado.' }
   }
   const [profissional, empresa] = await Promise.all([
     supabase.from('profissionais').select('id').eq('user_id', userId).limit(1).maybeSingle(),
