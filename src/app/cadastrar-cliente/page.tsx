@@ -15,7 +15,8 @@ export const metadata: Metadata = {
  * Conclusão do perfil de cliente. Não substitui /registar: a conta de cliente já existe e está activa.
  * Não altera profiles.account_type nem exige aprovação.
  */
-export default async function CadastrarClientePage() {
+export default async function CadastrarClientePage({ searchParams }: { searchParams: Promise<{ erro?: string }> }) {
+  const params = await searchParams
   if (await isAdmin()) redirect('/admin')
 
   const user = await getUser()
@@ -42,7 +43,7 @@ export default async function CadastrarClientePage() {
             <h1 className="text-2xl font-semibold text-ink dark:text-cream">Cadastro de cliente</h1>
             <p className="mt-2 text-sm text-neutral-600 dark:text-cream-text">A conta só será criada depois de preencher os três dados obrigatórios.</p>
           </header>
-          {searchParams?.erro === 'cadastro' && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/30 dark:text-red-200">Não foi possível concluir automaticamente. Confirme os dados e tente novamente.</p>}
+          {params.erro === 'cadastro' && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/30 dark:text-red-200">Não foi possível concluir automaticamente. Confirme os dados e tente novamente.</p>}
           <CadastroClienteInicialForm nomeInicial={perfil.nome ?? ''} moradaInicial={perfil.morada ?? ''} telefoneInicial={perfil.telefone ?? ''}/>
         </div>
       </section>
