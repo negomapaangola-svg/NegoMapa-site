@@ -30,7 +30,7 @@ export default async function ConteudosEmpresaPage({ searchParams }: { searchPar
       .order('created_at', { ascending: false }),
     supabase
       .from('produtos')
-      .select('id, titulo, estado_aprovacao, criado_em')
+      .select('id, titulo, estado_aprovacao, motivo_rejeicao, criado_em')
       .eq('company_id', company.id)
       .order('criado_em', { ascending: false }),
   ])
@@ -85,7 +85,7 @@ export default async function ConteudosEmpresaPage({ searchParams }: { searchPar
                     <li key={produto.id} className="flex items-center justify-between gap-3 py-3">
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium text-ink dark:text-cream">{produto.titulo}</p>
-                        <p className="text-xs text-neutral-500 dark:text-neutral-400">Estado: {produto.estado_aprovacao}</p>
+                        <p className="text-xs text-neutral-500 dark:text-neutral-400">Estado: {produto.estado_aprovacao === "aprovado" ? "Publicado" : produto.estado_aprovacao === "pendente" ? "Em análise" : produto.estado_aprovacao === "rejeitado" ? "Rejeitado" : produto.estado_aprovacao}</p>{produto.estado_aprovacao === "rejeitado" && produto.motivo_rejeicao && <p className="mt-1 text-xs text-red-700 dark:text-red-300">Motivo: {produto.motivo_rejeicao}</p>}
                       </div>
                       <EliminarConteudoButton tipo="produto" id={produto.id} empresaId={company.id} />
                     </li>

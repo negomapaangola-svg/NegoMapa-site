@@ -40,39 +40,48 @@ export async function publicarProduto(form: FormData): Promise<void> {
   const promocionalTexto = texto(form, 'preco_promocional')
   const promocional = promocionalTexto ? Number(promocionalTexto.replace(',', '.')) : null
   const stockTexto = texto(form, 'quantidade_stock')
-  const stock = stockTexto ? Number(stockTexto) : null
+  const stock = stockTexto === '' ? null : Number(stockTexto)
   const disponibilidade = texto(form, 'disponibilidade') || 'disponivel_hoje'
   const fazEntrega = texto(form, 'faz_entrega') === 'sim'
-  const custoEntrega = texto(form, 'custo_entrega') ? Number(texto(form, 'custo_entrega').replace(',', '.')) : 0
+  const permiteLevantamento = texto(form, 'permite_levantamento') !== 'nao'
+  const custoEntregaTexto = texto(form, 'custo_entrega')
+  const custoEntrega = custoEntregaTexto ? Number(custoEntregaTexto.replace(',', '.')) : 0
   const file = form.get('foto')
 
   if (titulo.length < 3 || titulo.length > 150 || resumo.length < 5 || resumo.length > 180 || descricao.length < 10) throw new Error('Preencha o nome, a frase de apresentação e a descrição completa.')
   if (!UUID.test(categoriaId) || !provincia) throw new Error('Seleccione uma categoria e província válidas.')
   if (!Number.isFinite(preco) || preco <= 0 || (promocional !== null && (!Number.isFinite(promocional) || promocional <= 0 || promocional >= preco))) throw new Error('Verifique o preço e o preço promocional.')
-  if (stock !== null && (!Number.isInteger(stock) || stock < 0)) throw new Error('A quantidade em stock deve ser um número inteiro igual ou superior a zero.')
+  if (stock !== null && (!Number.isSafeInteger(stock) || stock < 0 || stock > 999999)) throw new Error('A quantidade em stock deve ser um número inteiro entre 0 e 999.999.')
   if (!['disponivel_hoje', 'por_encomenda', 'esgotado'].includes(disponibilidade)) throw new Error('Disponibilidade inválida.')
   if (fazEntrega && (!Number.isFinite(custoEntrega) || custoEntrega < 0)) throw new Error('Indique uma taxa de entrega válida.')
-  if (!fazEntrega && texto(form, 'permite_levantamento') === 'nao') throw new Error('O produto tem de permitir entrega ou levantamento na loja.')
+  if (!fazEntrega && !permiteLevantamento) throw new Error('O produto tem de permitir entrega ou levantamento na loja.')
   if (!(file instanceof File) || file.size <= 0 || file.size > 5 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error('Adicione uma foto JPG, PNG ou WebP até 5 MB.')
 
-  const { data: categoria } = await supabase.from('categorias').select('id').eq('id', categoriaId).eq('ativo', true).maybeSingle()
-  if (!categoria) throw new Error('A categoria seleccionada não está disponível.')
+  const { data: categoria, error: categoriaError } = await supabase.from('categorias').select('id').eq('id', categoriaId).eq('ativo', true).maybeSingle()
+  if (categoriaError || !categoria) throw new Error('A categoria seleccionada não está disponível.')
 
-  const baseSlug = slugify(titulo) || 'produto'
-  let slug = baseSlug
-  let n = 1
-  while (true) {
-    const { data } = await supabase.from('produtos').select('id').eq('slug', slug).maybeSingle()
-    if (!data) break
-    slug = baseSlug + '-' + n++
+  const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg'
+  const bytes = Buffer.from(await file.arrayBuffer())
+  const assinaturaValida = file.type === 'image/png'
+    ? bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
+    : file.type === 'image/jpeg'
+      ? bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255
+      : bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP'
+  if (!assinaturaValida) throw new Error('O conteúdo do ficheiro não corresponde ao formato da imagem.')
+
+  // O upload é feito primeiro porque o Storage não participa na transacção PostgreSQL.
+  // Depois, a RPC cria produto + associação da imagem + aprovação numa única transacção.
+  const produtoId = randomUUID()
+  const slug = (slugify(titulo) || 'produto') + '-' + produtoId.slice(0, 8)
+  const path = company.id + '/' + produtoId + '/' + randomUUID() + '.' + ext
+  const { error: uploadError } = await supabase.storage.from('produtos').upload(path, bytes, { contentType: file.type, upsert: false })
+  if (uploadError) {
+    console.error('Erro ao carregar foto do produto. Código:', uploadError.message)
+    throw new Error('Não foi possível guardar a foto do produto. Os restantes dados continuam guardados no rascunho.')
   }
 
-  const { data: produto, error } = await supabase.from('produtos').insert({
+  const dados = {
     company_id: company.id,
-    // O default histórico é "aprovado". Definir explicitamente "pendente"
-    // evita que contas com privilégio administrativo saltem a moderação no trigger.
-    estado_aprovacao: 'pendente',
-    criado_por: user.id,
     categoria_id: categoriaId,
     titulo,
     resumo,
@@ -86,59 +95,31 @@ export async function publicarProduto(form: FormData): Promise<void> {
     custo_entrega: fazEntrega ? custoEntrega : null,
     tempo_entrega: fazEntrega ? texto(form, 'tempo_entrega') || null : null,
     bairros_entrega: fazEntrega ? texto(form, 'bairros_entrega').split(',').map((v) => v.trim()).filter(Boolean) : [],
-    permite_levantamento: texto(form, 'permite_levantamento') !== 'nao',
+    permite_levantamento: permiteLevantamento,
     ponto_referencia: texto(form, 'ponto_referencia') || null,
     estado_produto: 'novo',
     entrega: fazEntrega ? (custoEntrega === 0 ? 'gratuita' : 'paga') : 'a_combinar',
     provincia,
     municipio: municipio || null,
     preco_tipo: 'fixo',
-  }).select('id,slug').single()
-
-  if (error || !produto) {
-    console.error('Erro ao publicar produto. Código:', error?.code)
-    throw new Error('Não foi possível criar o produto. Verifique os dados e tente novamente.')
   }
 
-  const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg'
-  const path = company.id + '/' + produto.id + '/' + randomUUID() + '.' + ext
-  const bytes = Buffer.from(await file.arrayBuffer())
-  const assinaturaValida = file.type === 'image/png'
-    ? bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
-    : file.type === 'image/jpeg'
-      ? bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255
-      : bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP'
-  if (!assinaturaValida) {
-    await supabase.from('produtos').delete().eq('id', produto.id).eq('company_id', company.id)
-    throw new Error('O conteúdo do ficheiro não corresponde ao formato da imagem.')
-  }
+  const { data: produtoCriado, error: criarError } = await supabase.rpc('criar_produto_publicado', {
+    p_produto_id: produtoId,
+    p_dados: dados,
+    p_imagem_path: path,
+  })
 
-  const { error: uploadError } = await supabase.storage.from('produtos').upload(path, bytes, { contentType: file.type, upsert: false })
-  if (uploadError) {
-    await supabase.from('produtos').delete().eq('id', produto.id).eq('company_id', company.id)
-    throw new Error('Não foi possível guardar a foto do produto.')
-  }
-
-  const { error: imageError } = await supabase.from('produto_imagens').insert({ produto_id: produto.id, url: path, ordem: 0 })
-  if (imageError) {
-    await supabase.storage.from('produtos').remove([path])
-    await supabase.from('produtos').delete().eq('id', produto.id).eq('company_id', company.id)
-    throw new Error('Não foi possível associar a foto ao produto.')
-  }
-
-  const { error: publishError } = await supabase.rpc('publicar_produto_imediatamente', { p_produto_id: produto.id })
-  if (publishError) {
-    await supabase.from('produto_imagens').delete().eq('produto_id', produto.id)
-    await supabase.storage.from('produtos').remove([path])
-    await supabase.from('produtos').delete().eq('id', produto.id).eq('company_id', company.id)
-    console.error('Erro ao publicar produto. Código:', publishError.code)
-    throw new Error('Não foi possível publicar o produto imediatamente. A empresa deve estar aprovada e a imagem válida.')
+  if (criarError || produtoCriado !== produtoId) {
+    const { error: cleanupError } = await supabase.storage.from('produtos').remove([path])
+    if (cleanupError) console.error('Falha ao limpar imagem órfã do produto:', cleanupError.message)
+    console.error('Erro na criação atómica do produto. Código:', criarError?.code)
+    throw new Error('Não foi possível publicar o produto. Os dados do formulário foram preservados; confirme a fotografia e tente novamente.')
   }
 
   revalidatePath('/descobrir')
   revalidatePath('/empresa/painel/conteudos')
   revalidatePath('/empresa/painel/produtos')
-  // Fica na página de novo produto com confirmação: aí o rascunho do formulário é apagado.
   redirect('/empresa/painel/produtos/novo?empresa=' + encodeURIComponent(company.id) + '&publicado=1')
 }
 
