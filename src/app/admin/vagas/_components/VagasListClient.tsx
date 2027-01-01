@@ -91,7 +91,7 @@ export function VagasListClient({ initialVagas, currentEstadoFilter }: VagasList
                 <span className={getEstadoBadgeClass(vaga.estado)}>{vaga.estado}</span>
               </div>
               <div className="pt-3 border-t border-card-border">
-                <VagaModerationActions vagaId={vaga.id} vagaTitulo={vaga.titulo} currentEstado={vaga.estado as EstadoVaga} onStateChange={handleStateChange} onEliminado={handleEliminado} />
+                <VagaModerationActions vagaId={vaga.id} vagaTitulo={vaga.titulo} currentEstado={vaga.estado as EstadoVaga} onStateChange={handleStateChange} />
               </div>
             </div>
           </Card>
