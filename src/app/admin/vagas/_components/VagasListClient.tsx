@@ -1,12 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { aprovarVaga, rejeitarVaga, type ActionResult } from '@/lib/actions/vagas';
-import { eliminarConteudoAdmin } from '@/lib/actions/admin-eliminacao';
-import { formatDate } from '@/lib/utils';
 
 type EstadoVaga = 'pendente' | 'aprovado' | 'rejeitado';
 
@@ -47,10 +44,6 @@ export function VagasListClient({ initialVagas, currentEstadoFilter }: VagasList
     setVagas((prev) => prev.map((vaga) => (vaga.id === vagaId ? { ...vaga, estado: newEstado } : vaga)));
   };
 
-  const handleEliminado = (vagaId: string) => {
-    setVagas((prev) => prev.filter((vaga) => vaga.id !== vagaId));
-  };
-
   if (vagas.length === 0) {
     return (
       <div className="text-center py-16" role="alert">
@@ -81,7 +74,7 @@ export function VagasListClient({ initialVagas, currentEstadoFilter }: VagasList
                 <td className="px-4 py-4 text-neutral-600 dark:text-cream-text/70 hidden md:table-cell">{vaga.company?.[0]?.name || '—'}</td>
                 <td className="px-4 py-4"><span className={getEstadoBadgeClass(vaga.estado)}>{vaga.estado}</span></td>
                 <td className="px-4 py-4">
-                  <VagaModerationActions vagaId={vaga.id} vagaTitulo={vaga.titulo} currentEstado={vaga.estado as EstadoVaga} onStateChange={handleStateChange} onEliminado={handleEliminado} />
+                  <VagaModerationActions vagaId={vaga.id} vagaTitulo={vaga.titulo} currentEstado={vaga.estado as EstadoVaga} onStateChange={handleStateChange} />
                 </td>
               </tr>
             ))}
@@ -108,12 +101,11 @@ export function VagasListClient({ initialVagas, currentEstadoFilter }: VagasList
   );
 }
 
-function VagaModerationActions({ vagaId, vagaTitulo, currentEstado, onStateChange, onEliminado }: {
+function VagaModerationActions({ vagaId, vagaTitulo, currentEstado, onStateChange }: {
   vagaId: string;
   vagaTitulo: string;
   currentEstado: EstadoVaga;
   onStateChange: (vagaId: string, newEstado: EstadoVaga) => void;
-  onEliminado: (vagaId: string) => void;
 }) {
   const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -148,20 +140,6 @@ function VagaModerationActions({ vagaId, vagaTitulo, currentEstado, onStateChang
     }
   };
 
-  const eliminar = async () => {
-    if (isPending) return;
-    if (!window.confirm('Tem certeza? Esta ação não pode ser revertida.')) return;
-    clearMessages();
-    setIsPending(true);
-    const result = await eliminarConteudoAdmin('vaga', vagaId);
-    setIsPending(false);
-    if (result.success) {
-      onEliminado(vagaId);
-    } else {
-      setError(result.error || 'Erro ao eliminar vaga.');
-    }
-  };
-
   const acoes = currentEstado === 'pendente' ? (
     <>
       <Button variant="primary" size="sm" disabled={isPending} onClick={() => handleAction(aprovarVaga, 'aprovado', 'Aprovar', false)}>Aprovar</Button>
@@ -178,9 +156,7 @@ function VagaModerationActions({ vagaId, vagaTitulo, currentEstado, onStateChang
       {error && <div className="text-red-600 dark:text-red-400 text-sm" role="alert">{error}</div>}
       {success && <div className="text-green-600 dark:text-green-400 text-sm" role="status">{success}</div>}
       {acoes}
-      <Button variant="destructive" size="sm" disabled={isPending} onClick={eliminar}>
-        {isPending ? 'A eliminar…' : 'Eliminar'}
-      </Button>
+      <span className="text-xs text-neutral-500 dark:text-cream-text/60">Para preservar candidaturas, utilize o encerramento da vaga.</span>
     </div>
   );
 }
