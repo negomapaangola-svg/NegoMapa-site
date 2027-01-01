@@ -466,10 +466,10 @@ export default function CadastrarEmpresaPage() {
           <div className="w-full space-y-4 bg-white dark:bg-navy-dark">
             <h1 className="text-2xl font-semibold text-ink dark:text-cream text-center">Registo enviado</h1>
             <p className="text-neutral-600 dark:text-cream-text">
-              A sua empresa fica pendente até a equipa NegóMapa a aprovar. Só será publicada depois da aprovação.
+              A candidatura foi recebida. Ainda não existe uma conta empresarial activa; a conta só será criada após aprovação pela equipa NegóMapa.
             </p>
             <p className="text-center">
-              <Link href="/" className="font-medium text-orange-700 dark:text-orange-400 hover:underline">Voltar ao início</Link>
+              <Link href="/estado-candidatura" className="font-medium text-orange-700 dark:text-orange-400 hover:underline">Consultar estado da candidatura</Link>
             </p>
           </div>
         </div>
