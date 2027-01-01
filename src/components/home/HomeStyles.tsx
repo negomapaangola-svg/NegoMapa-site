@@ -10,12 +10,12 @@ const css = `
 .nm-home .nm-atalhos{margin-top:14px;display:grid;gap:10px}
 .nm-home .nm-atalho-lista{list-style:none;margin:0;padding:0;display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;padding-bottom:4px}
 .nm-home .nm-atalho-lista>li{flex:0 0 auto;min-width:max-content}
-.nm-home .nm-atalhos-titulo{margin:4px 0 0;font-size:13px;color:var(--muted)}
-.nm-home .nm-atalho{display:flex;align-items:center;justify-content:center;flex:0 0 auto;min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--shadow-soft);text-decoration:none}
+.nm-home .nm-atalhos-titulo{margin:4px 0 0;font-size:13px;color:var(--muted);font-weight:600;text-align:left}
+.nm-home .nm-atalho{display:flex;align-items:center;justify-content:center;flex:0 0 auto;min-height:48px;padding:10px 18px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow-soft);text-decoration:none;transition:border-color .18s,background .18s,transform .18s}
 .nm-home .nm-atalho img{width:36px;height:36px;max-width:100%}
-.nm-home .nm-atalho:hover{border-color:var(--accent)}
+.nm-home .nm-atalho:hover{border-color:var(--accent);background:var(--soft);transform:translateY(-1px)}
 .nm-home .nm-atalho:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.nm-home .nm-atalho-texto{font-size:14px;font-weight:600;white-space:nowrap}
+.nm-home .nm-atalho-texto{font-size:15px;font-weight:700;white-space:nowrap}
 @keyframes nm-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .nm-home .nm-path-card,.nm-home .nm-step{animation:nm-rise var(--duration-fast) var(--ease-out-soft) both;animation-delay:calc(var(--i,0) * 20ms)}
 .nm-home a{color:inherit}
@@ -26,8 +26,8 @@ const css = `
 .nm-home p{margin:0}
 .nm-wrap{max-width:1160px;margin:0 auto;padding:clamp(28px,5vw,64px) 18px 64px}
 @media(min-width:640px){.nm-wrap{padding-inline:28px}}
-.nm-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(24px,4vw,52px);text-align:left;padding:clamp(28px,5vw,56px) 0 clamp(42px,6vw,70px)}
-.nm-hero-content{width:100%;max-width:900px;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.nm-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:'content media';align-items:center;gap:clamp(24px,4vw,52px);text-align:left;padding:clamp(28px,5vw,56px) 0 clamp(42px,6vw,70px)}
+.nm-hero-content{grid-area:content;width:100%;max-width:900px;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
 .nm-eyebrow{display:inline-block;font-size:.78rem;font-weight:750;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:18px}
 .nm-hero h1{margin:0}
 .nm-lead{color:var(--muted);font-size:clamp(1rem,1.8vw,1.2rem);max-width:780px;margin:16px 0 0!important}
@@ -45,7 +45,7 @@ const css = `
 .nm-hero-secondary{display:inline-flex;align-items:center;gap:8px;margin-top:20px;color:var(--text)!important;font-weight:650;text-decoration:none}
 .nm-hero-secondary span{color:var(--accent);font-size:1.2rem}
 .nm-hero-secondary:hover{text-decoration:underline;text-underline-offset:4px}
-.nm-hero-media{width:100%;min-width:0;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line);border-radius:22px;background:var(--card);box-shadow:var(--shadow-soft);padding:12px}
+.nm-hero-media{grid-area:media;width:100%;min-width:0;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line);border-radius:22px;background:var(--card);box-shadow:var(--shadow-soft);padding:12px}
 .nm-hero-image{display:block;width:100%;height:auto;max-height:460px;object-fit:contain;border-radius:14px}
 .nm-sec{padding:clamp(34px,5vw,58px) 0}
 .nm-sec-head{margin-bottom:22px}
@@ -70,10 +70,30 @@ const css = `
 .nm-cta p{color:var(--muted)}
 .nm-cta .nm-btn{margin-top:6px}
 .nm-home a:focus-visible,.nm-home button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.nm-mobile-nav{display:none}
+@media(max-width:640px){
+  .nm-mobile-nav{position:fixed;z-index:80;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px max(10px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:rgba(255,250,246,.96);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 -8px 28px -20px rgb(0 0 0/.3)}
+  .dark .nm-mobile-nav{background:rgba(16,24,32,.96)}
+  .nm-mobile-nav-item{display:flex;min-width:0;min-height:52px;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted);font-size:11px;font-weight:600;text-decoration:none}
+  .nm-mobile-nav-item svg{width:22px;height:22px}
+  .nm-mobile-nav-item.is-active{color:var(--accent)}
+  .nm-mobile-nav-item.is-active:after{content:"";position:absolute;bottom:calc(3px + env(safe-area-inset-bottom));width:28px;height:2px;border-radius:2px;background:var(--accent)}
+}
 @media(min-width:641px) and (max-width:1000px){.nm-path-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.nm-hero{gap:24px}.nm-hero h1{font-size:clamp(2rem,4vw,3rem)}}
 @media(max-width:640px){
-  .nm-wrap{padding-inline:16px}
-  .nm-hero{grid-template-columns:minmax(0,1fr);gap:20px;text-align:center;padding:30px 0 42px}
+  .nm-wrap{padding:18px 16px 104px}
+  .nm-hero{grid-template-areas:'content' 'media';}
+  .nm-hero-content{align-items:stretch;text-align:left}
+  .nm-hero h1{font-size:clamp(1.9rem,8vw,2.5rem)}
+  .nm-home .nm-eyebrow{margin-bottom:10px}
+  .nm-home .nm-lead{font-size:.98rem}
+  .nm-home .nm-hero-secondary{align-self:flex-start;margin-top:16px}
+  .nm-atalhos{width:calc(100vw - 32px);max-width:calc(100vw - 32px);gap:12px}
+  .nm-atalho-lista{scrollbar-width:none;scroll-snap-type:x proximity}
+  .nm-atalho-lista::-webkit-scrollbar{display:none}
+  .nm-atalho-lista>li{scroll-snap-align:start}
+  .nm-atalho{min-height:48px}
+  .nm-hero{grid-template-columns:minmax(0,1fr);gap:20px;text-align:left;padding:12px 0 30px}
   .nm-hero-content{max-width:none;align-items:center}
   .nm-hero h1{font-size:clamp(2rem,9vw,2.8rem)}
   .nm-lead{margin-top:16px!important}
