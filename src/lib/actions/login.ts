@@ -43,6 +43,9 @@ export async function loginAction(formData: FormData) {
 
   const status = profile?.account_status ?? 'active'
 
+  const adminCheck = await isAdminPapel()
+  if (adminCheck && redirectTo === '/') redirect('/admin')
+
   if (profile?.account_type === null || profile?.account_type === undefined) {
     const { data: candidatura, error: candidaturaError } = await supabase.rpc('my_account_application_status')
     if (candidaturaError) {
@@ -52,6 +55,9 @@ export async function loginAction(formData: FormData) {
     if (candidatura) redirect('/estado-candidatura')
     redirect('/escolher-tipo')
   }
+
+  const { data: estadoCandidatura } = await supabase.rpc('my_account_application_status')
+  if (estadoCandidatura?.status === 'approved') redirect('/estado-candidatura?aprovado=1')
 
   const { data: estadoCandidatura } = await supabase.rpc('my_account_application_status')
   if (estadoCandidatura?.status === 'approved') redirect('/estado-candidatura?aprovado=1')
@@ -77,11 +83,6 @@ export async function loginAction(formData: FormData) {
   if (profileError && !(profileError.code === '42703' || profileError.code === 'PGRST204')) {
     await supabase.auth.signOut({ scope: 'local' })
     return { error: 'Não foi possível confirmar o estado da conta. Tente novamente.' }
-  }
-
-  const adminCheck = await isAdminPapel()
-  if (adminCheck && redirectTo === '/') {
-    redirect('/admin')
   }
 
   redirect(redirectTo)
