@@ -1,7 +1,6 @@
 'use client'
 
 import * as React from 'react'
-import { useActionState } from 'react'
 import { createService } from '@/lib/actions/servicos'
 import { Button } from '@/components/ui/Button'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/Card'
@@ -62,10 +61,10 @@ export function ServiceForm({ categorias }: ServiceFormProps) {
     if (!formData.whatsapp.trim()) errors.whatsapp = 'WhatsApp é obrigatório'
     if (!formData.provincia.trim()) errors.provincia = 'Província é obrigatória'
     if (!formData.municipio.trim()) errors.municipio = 'Município é obrigatória'
-    if (formData.preco && (!Number.isFinite(Number(formData.preco)) || Number(formData.preco) < 0 || Number(formData.preco) > 1000000000000 || !/^\\d+(\\.\\d{1,2})?$/.test(formData.preco.trim()))) errors.preco = 'Indique um preço válido, com até 2 casas decimais'
+    if (formData.preco && (!Number.isFinite(Number(formData.preco)) || Number(formData.preco) < 0 || Number(formData.preco) > 1000000000000 || !/^\d+(\\.\d{1,2})?$/.test(formData.preco.trim()))) errors.preco = 'Indique um preço válido, com até 2 casas decimais'
     if (formData.preco_tipo === 'sob_consulta' && formData.preco) errors.preco = 'Para preço sob consulta, deixe o preço em branco'
-    const numeroWhatsApp = formData.whatsapp.replace(/[\\s()+.-]/g, '').replace(/^00244/, '').replace(/^244/, '')
-    if (formData.whatsapp.trim() && !/^9\\d{8}$/.test(numeroWhatsApp)) errors.whatsapp = 'Indique um número angolano válido com 9 dígitos (pode incluir +244)'
+    const numeroWhatsApp = formData.whatsapp.replace(/[\s()+.-]/g, '').replace(/^00244/, '').replace(/^244/, '')
+    if (formData.whatsapp.trim() && !/^9\d{8}$/.test(numeroWhatsApp)) errors.whatsapp = 'Indique um número angolano válido com 9 dígitos (pode incluir +244)'
 
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors)
