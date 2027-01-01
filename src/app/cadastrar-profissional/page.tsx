@@ -17,8 +17,8 @@ export default async function CadastrarProfissionalPage() {
   // O formulário só se mostra a quem tem sessão; sem sessão, entra-se primeiro.
   if (!contexto.autenticado || !contexto.userId) redirect('/login?redirectTo=' + encodeURIComponent('/cadastrar-profissional'))
   if (contexto.empresa) redirect('/empresa/painel')
-  if (contexto.profissional) redirect('/profissional/painel')
-  if (contexto.autenticado && contexto.accountType !== 'cliente') redirect('/')
+  if (contexto.profissional) redirect(contexto.accountType === 'profissional' ? '/profissional/painel' : '/estado-candidatura')
+  if (contexto.accountType && contexto.accountType !== 'profissional') redirect('/')
   // Carrega categorias activas; a gravação é feita pela Server Action no envio.
   const categorias = await getActiveCategories()
 
