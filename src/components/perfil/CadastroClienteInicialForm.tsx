@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState, useTransition, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/Button'
 import { finalizarCadastroClienteInicial } from '@/lib/actions/perfil-pessoal'
@@ -17,7 +17,7 @@ export function CadastroClienteInicialForm({ nomeInicial = '', moradaInicial = '
   const [pending,startTransition]=useTransition()
   const router=useRouter()
 
-  function submit(event: React.FormEvent<HTMLFormElement>) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setErro('')
     startTransition(async()=>{
