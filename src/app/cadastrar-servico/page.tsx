@@ -23,8 +23,7 @@ async function getProfile() {
   return await getUserProfile()
 }
 
-export default async function CadastrarServicoPage({ searchParams }: { searchParams: Promise<{ empresa?: string }> }) {
-  const { empresa: empresaParam } = await searchParams
+export default async function CadastrarServicoPage() {
   if (await isAdmin()) redirect('/admin')
   const contexto = await obterContextoUtilizador()
   // Empresas aprovadas e contas activas podem publicar serviços.
