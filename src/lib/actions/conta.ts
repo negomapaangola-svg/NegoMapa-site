@@ -644,7 +644,7 @@ export async function solicitarEliminacaoConta(form: FormData): Promise<void> {
 
 /** Actualiza exclusivamente os três dados permitidos no perfil de cliente. */
 export async function guardarDadosClienteBasicos(formData: FormData) {
-  const { supabase, user } = await authenticated()
+  const { supabase } = await authenticated()
   const nome = field(formData, 'nome')
   const morada = field(formData, 'morada')
   const telefone = field(formData, 'telefone')
