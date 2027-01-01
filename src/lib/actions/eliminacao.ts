@@ -128,7 +128,6 @@ export async function eliminarProduto(produtoId: string, companyId: string): Pro
     ? manifest.objects.filter((item) => item.bucket === 'produtos' && caminhoSeguro(item.path, company.id))
     : []
   const warning = await limparStorage(objects)
-  revalidatePath('/empresa/painel/conteudos')
   revalidatePath('/produto')
   revalidatePath('/descobrir')
   revalidatePath('/empresa/painel/conteudos')
@@ -158,6 +157,7 @@ export async function eliminarEmpresa(companyId: string): Promise<ActionResult> 
   revalidatePath('/vagas')
   revalidatePath('/servicos')
   revalidatePath('/produto')
+  revalidatePath('/descobrir')
   revalidatePath('/empresa/painel/conteudos')
   return { success: true, warning }
 }
