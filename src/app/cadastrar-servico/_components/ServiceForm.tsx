@@ -102,7 +102,7 @@ export function ServiceForm({ categorias }: ServiceFormProps) {
       <CardHeader>
         <CardTitle className="text-2xl">Detalhes do Serviço</CardTitle>
         <CardDescription>
-          Preencha as informações do serviço. Ele ficará pendente de aprovação antes de ficar visível publicamente.
+          Preencha as informações do serviço. Após a submissão, ficará disponível publicamente de imediato, desde que a conta e o perfil continuem aprovados e activos.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -167,6 +167,8 @@ export function ServiceForm({ categorias }: ServiceFormProps) {
               className={`w-full px-3 py-2 border border-card-border rounded-lg resize-y focus:outline-none focus:ring-2 focus:ring-orange-500 dark:bg-neutral-700 dark:text-cream ${fieldErrors.descricao ? 'border-red-500' : ''}`}
               disabled={status === 'submitting'}
               required
+              minLength={10}
+              maxLength={5000}
             />
             {fieldErrors.descricao && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{fieldErrors.descricao}</p>}
           </div>
