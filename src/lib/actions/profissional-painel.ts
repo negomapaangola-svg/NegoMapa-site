@@ -100,8 +100,8 @@ export async function criarPerfilProfissional(dados: DadosCadastroProfissional):
     console.error('Erro ao validar tipo de conta para cadastro profissional. Código:', erroConta.code)
     return { success: false, error: 'Não foi possível validar a sua conta. Tente novamente.' }
   }
-  if (perfilConta?.account_type !== 'cliente' || perfilConta.is_active !== true) {
-    return { success: false, error: 'Apenas contas de cliente sem perfil associado podem criar um perfil profissional.' }
+  if (perfilConta?.account_type !== null || perfilConta.is_active !== true) {
+    return { success: false, error: 'A candidatura profissional exige uma identidade sem tipo de conta.' }
   }
   const { data: empresaExistente, error: erroEmpresa } = await supabase
     .from('companies')
