@@ -35,10 +35,11 @@ async function obterObjectosStorage(
   const objects: StorageObject[] = []
 
   if (tipo === 'produto') {
-    const { data: imagens } = await supabase.from('produto_imagens').select('url').eq('produto_id', id)
-    for (const imagem of imagens ?? []) {
-      if (caminhoSeguro(imagem.url, id) || (typeof imagem.url === 'string' && !imagem.url.startsWith('http') && !imagem.url.startsWith('/') && !imagem.url.includes('..'))) {
-        objects.push({ bucket: 'produtos', path: imagem.url })
+    const { data: produto } = await supabase.from('produtos').select('company_id').eq('id', id).maybeSingle()
+    if (produto?.company_id) {
+      const { data: imagens } = await supabase.from('produto_imagens').select('url').eq('produto_id', id)
+      for (const imagem of imagens ?? []) {
+        if (caminhoSeguro(imagem.url, produto.company_id)) objects.push({ bucket: 'produtos', path: imagem.url })
       }
     }
   }
