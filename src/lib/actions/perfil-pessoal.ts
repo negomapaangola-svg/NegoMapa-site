@@ -14,7 +14,7 @@ function contactoValido(v: string) { return !v || (v.length <= 20 && /^\+?[0-9\s
 // Mantém profiles.profile_completed_at alinhado com esses campos: data quando completo, NULL quando não.
 async function sincronizarCadastroCliente(supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>, userId: string) {
   const { data } = await supabase.from('profiles')
-    .select('account_type,nome,telefone,localizacao_provincia,localizacao_municipio,profile_completed_at')
+    .select('account_type,nome,morada,telefone,profile_completed_at')
     .eq('id', userId).maybeSingle()
   if (!data || data.account_type !== 'cliente') return
   const completo = cadastroClienteCompleto(data)
