@@ -30,8 +30,8 @@ test('profissional e empresa submetem candidatura sem se tornarem clientes', asy
   assert.ok(callback.includes("tipoRegisto === 'profissional'"))
   assert.ok(callback.includes("tipoRegisto === 'empresa'"))
   assert.ok(!callback.includes("escolherTipoConta('cliente')"))
-  assert.ok(professional.includes("perfilConta?.account_type !== null"))
-  assert.ok(company.includes("perfil?.account_type !== null"))
+  assert.ok(professional.includes("!perfilConta || perfilConta.account_type !== null"))
+  assert.ok(company.includes("!perfil || perfil.account_type !== null"))
   assert.ok(migration.includes("account_type is null"))
 })
 
@@ -68,4 +68,18 @@ test('aprovação só atribui o tipo solicitado e activa o perfil correspondente
   assert.ok(migration.includes("account_type = v_request.requested_account_type"))
   assert.ok(migration.includes("set estado = 'aprovado'"))
   assert.ok(migration.includes("set is_approved = true"))
+})
+
+test('candidaturas ficam desactivadas até aprovação e podem ser reenviadas após rejeição', async () => {
+  const lifecycle = await read('../supabase/migrations/20270101160000_desativar_identidades_ate_aprovacao.sql')
+  const baseType = await read('../supabase/migrations/20270101170000_candidaturas_sem_tipo_cliente_base.sql')
+  const company = await read('../src/lib/actions/conversao-conta.ts')
+  const professional = await read('../src/lib/actions/profissional-painel.ts')
+
+  assert.ok(lifecycle.includes("account_status='deactivated', is_active=false"))
+  assert.ok(lifecycle.includes("account_status = 'deactivated' and is_active is false"))
+  assert.ok(lifecycle.includes("account_status = 'active' and is_active is true"))
+  assert.ok(company.includes("estadoAnterior?.status === 'rejected'"))
+  assert.ok(professional.includes("estadoAnterior?.status === 'rejected'"))
+  assert.ok(baseType.includes("'sem_conta'"))
 })
