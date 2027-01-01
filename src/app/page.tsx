@@ -1,6 +1,8 @@
 import { MainLayout } from '@/components/layout/MainLayout';
 import { HomeHero } from '@/components/home/HomeHero';
 import { HomeSearch } from '@/components/home/HomeSearch';
+import { HomeAtalhos } from '@/components/home/HomeAtalhos';
+import { HomeMobileNav } from '@/components/home/HomeMobileNav';
 import { HomeCaminhos } from '@/components/home/HomeCaminhos';
 import { HomeComoFunciona } from '@/components/home/HomeComoFunciona';
 import { HomeConfianca } from '@/components/home/HomeConfianca';
@@ -38,12 +40,18 @@ export default async function Home() {
         <div className="nm-wrap">
           <HomeHero ctaPublicar={ctaPublicarPara(contexto)}>
             <HomeSearch />
+            <HomeAtalhos categorias={[
+              { id: 'beleza', nome: 'Beleza', slug: 'beleza' },
+              { id: 'canalizacao', nome: 'Canalização', slug: 'canalizacao' },
+              { id: 'construcoes', nome: 'Construções', slug: 'construcoes' },
+            ]} />
           </HomeHero>
           <HomeCaminhos contadores={contadores} />
           <HomeComoFunciona />
           <HomeConfianca />
           <HomeCtaFinal />
         </div>
+        <HomeMobileNav />
       </div>
     </MainLayout>
   );
