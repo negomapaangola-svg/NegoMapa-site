@@ -12,12 +12,9 @@ export async function loginAction(formData: FormData) {
   const redirectTo = redirectSeguro(formData.get('redirectTo') as string | null)
   const captchaToken = (formData.get('captchaToken') as string | null) || undefined
 
-  if (!email || !password) {
-    return { error: 'Email e senha são obrigatórios' }
-  }
+  if (!email || !password) return { error: 'Email e senha são obrigatórios' }
 
   const cleanEmail = email.trim().toLowerCase()
-
   const supabase = await createSupabaseServerClient()
   const { data, error } = await supabase.auth.signInWithPassword({
     email: cleanEmail,
@@ -25,15 +22,8 @@ export async function loginAction(formData: FormData) {
     options: { captchaToken },
   })
 
-  if (error) {
-    return {
-      error: mensagemErroSupabase(error, 'Não foi possível entrar. Tente novamente.'),
-    }
-  }
-
-  if (!data.session || !data.user) {
-    return { error: 'Sessão não criada. Tente novamente.' }
-  }
+  if (error) return { error: mensagemErroSupabase(error, 'Não foi possível entrar. Tente novamente.') }
+  if (!data.session || !data.user) return { error: 'Sessão não criada. Tente novamente.' }
 
   const { data: profile, error: profileError } = await supabase
     .from('profiles')
@@ -41,12 +31,22 @@ export async function loginAction(formData: FormData) {
     .eq('id', data.user.id)
     .maybeSingle()
 
-  const status = profile?.account_status ?? 'active'
+  if (profileError && !(profileError.code === '42703' || profileError.code === 'PGRST204')) {
+    await supabase.auth.signOut({ scope: 'local' })
+    return { error: 'Não foi possível confirmar o estado da conta. Tente novamente.' }
+  }
 
   const adminCheck = await isAdminPapel()
-  if (adminCheck && redirectTo === '/') redirect('/admin')
+  if (adminCheck) redirect(redirectTo === '/' ? '/admin' : redirectTo)
 
-  if (profile?.account_type === null || profile?.account_type === undefined) {
+  if (!profile) {
+    await supabase.auth.signOut({ scope: 'local' })
+    return { error: 'O perfil da conta ainda não está disponível. Tente novamente.' }
+  }
+
+  // Identidades de candidaturas não têm papel cliente. Só entram na página
+  // privada que mostra o estado pendente/rejeitado até a aprovação.
+  if (profile.account_type === null || profile.account_type === undefined) {
     const { data: candidatura, error: candidaturaError } = await supabase.rpc('my_account_application_status')
     if (candidaturaError) {
       await supabase.auth.signOut({ scope: 'local' })
@@ -59,30 +59,16 @@ export async function loginAction(formData: FormData) {
   const { data: estadoCandidatura } = await supabase.rpc('my_account_application_status')
   if (estadoCandidatura?.status === 'approved') redirect('/estado-candidatura?aprovado=1')
 
-  const { data: estadoCandidatura } = await supabase.rpc('my_account_application_status')
-  if (estadoCandidatura?.status === 'approved') redirect('/estado-candidatura?aprovado=1')
-
-  if (status === 'deactivated') {
-    redirect(`/reativar-conta?redirectTo=${encodeURIComponent(redirectTo)}`)
-  }
-
+  const status = profile.account_status ?? 'active'
+  if (status === 'deactivated') redirect(`/reativar-conta?redirectTo=${encodeURIComponent(redirectTo)}`)
   if (status === 'suspended') {
     await supabase.auth.signOut({ scope: 'local' })
     return { error: 'Esta conta está suspensa. Contacte a administração da plataforma.' }
   }
-
-  if (status === 'pending_deletion') {
-    redirect('/conta/configuracoes?pedido=1')
-  }
-
+  if (status === 'pending_deletion') redirect('/conta/configuracoes?pedido=1')
   if (status === 'deleted') {
     await supabase.auth.signOut({ scope: 'local' })
     return { error: 'Esta conta foi eliminada e não pode ser restaurada.' }
-  }
-
-  if (profileError && !(profileError.code === '42703' || profileError.code === 'PGRST204')) {
-    await supabase.auth.signOut({ scope: 'local' })
-    return { error: 'Não foi possível confirmar o estado da conta. Tente novamente.' }
   }
 
   redirect(redirectTo)
