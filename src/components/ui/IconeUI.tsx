@@ -1,4 +1,4 @@
-import type { SVGProps } from 'react'
+import type { ReactNode, SVGProps } from 'react'
 
 export type IconeUIName =
   | 'home' | 'compass' | 'wrench' | 'user' | 'building' | 'package' | 'briefcase'
@@ -13,7 +13,7 @@ type Props = SVGProps<SVGSVGElement> & { name: IconeUIName; size?: number; strok
 /** Registo único de ícones funcionais da interface. Mantém traço simples e cores herdadas do contexto. */
 export function IconeUI({ name, size = 20, strokeWidth = 1.8, className, ...props }: Props) {
   const common = { fill: 'none', stroke: 'currentColor', strokeWidth, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
-  let desenho: React.ReactNode
+  let desenho: ReactNode
   switch (name) {
     case 'home': desenho = <><path d="m3 10 9-7 9 7M5 9v11h14V9M9 20v-7h6v7" /></>; break
     case 'compass': desenho = <><circle cx="12" cy="12" r="9" /><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" /></>; break
