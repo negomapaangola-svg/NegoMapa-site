@@ -15,6 +15,19 @@ const TIPOS_VALIDOS = ['empresa', 'servico', 'produto', 'vaga'] as const
 
 type TipoConteudo = (typeof TIPOS_VALIDOS)[number]
 
+function obterPathStorageProduto(value: string): string | null {
+  const clean = value.split('?')[0]
+  const marker = '/object/'
+  const index = clean.indexOf(marker)
+  if (index >= 0) {
+    const afterObject = clean.slice(index + marker.length)
+    if (afterObject.startsWith('public/produtos/')) return decodeURIComponent(afterObject.slice('public/produtos/'.length))
+    if (afterObject.startsWith('sign/produtos/')) return decodeURIComponent(afterObject.slice('sign/produtos/'.length))
+    return null
+  }
+  return clean.replace(/^\/+/, '')
+}
+
 export async function eliminarConteudoAdmin(
   tipo: TipoConteudo,
   id: string
@@ -32,6 +45,16 @@ export async function eliminarConteudoAdmin(
   }
 
   const supabase = await createSupabaseServerClient()
+  let imagePaths: string[] = []
+  if (tipo === 'produto') {
+    const { data, error: imagesError } = await supabase.from('produto_imagens').select('url').eq('produto_id', id)
+    if (imagesError) {
+      registarErro('Erro ao consultar imagens antes da eliminação administrativa:', imagesError)
+      return { success: false, error: 'Não foi possível verificar as imagens. A operação foi cancelada.' }
+    }
+    imagePaths = (data ?? []).map((item) => obterPathStorageProduto(item.url)).filter((path): path is string => Boolean(path))
+  }
+
   const { error } = await supabase.rpc('admin_eliminar_conteudo', {
     p_entity_type: tipo,
     p_entity_id: id,
@@ -47,7 +70,12 @@ export async function eliminarConteudoAdmin(
       return { success: false, error: 'Registo não encontrado ou já eliminado.' }
     }
 
-    return { success: false, error: 'Não foi possível eliminar o registo. A operação foi cancelada.' }
+    return { success: false, error: 'Não foi possível eliminar o registo. A operação foi cancelada e o histórico foi preservado.' }
+  }
+
+  if (tipo === 'produto' && imagePaths.length > 0) {
+    const { error: storageError } = await supabase.storage.from('produtos').remove(imagePaths)
+    if (storageError) registarErro('Não foi possível remover ficheiros de imagens do produto:', storageError)
   }
 
   if (tipo === 'empresa') {
@@ -55,11 +83,13 @@ export async function eliminarConteudoAdmin(
     revalidatePath('/empresas')
     revalidatePath('/vagas')
     revalidatePath('/servicos')
+    revalidatePath('/descobrir')
   }
 
   if (tipo === 'servico') {
     revalidatePath('/admin/servicos')
     revalidatePath('/servicos')
+    revalidatePath('/empresa/painel/conteudos')
   }
 
   if (tipo === 'vaga') {
@@ -70,6 +100,8 @@ export async function eliminarConteudoAdmin(
   if (tipo === 'produto') {
     revalidatePath('/admin/conteudos')
     revalidatePath('/produto')
+    revalidatePath('/descobrir')
+    revalidatePath('/empresa/painel/conteudos')
   }
 
   return { success: true }
