@@ -83,3 +83,15 @@ test('candidaturas ficam desactivadas até aprovação e podem ser reenviadas ap
   assert.ok(professional.includes("estadoAnterior?.status === 'rejected'"))
   assert.ok(baseType.includes("'sem_conta'"))
 })
+
+test('a base de dados bloqueia atribuição automática do papel cliente', async () => {
+  const guard = await read('../supabase/migrations/20270101105704_proteger_atribuicao_tipo_conta_por_fluxo.sql')
+  const oldAction = await read('../src/lib/actions/perfil-pessoal.ts')
+
+  assert.ok(guard.includes("new.account_type = 'cliente'"))
+  assert.ok(guard.includes("negomapa.customer_signup"))
+  assert.ok(guard.includes("negomapa.account_lifecycle"))
+  assert.ok(guard.includes("O tipo cliente só pode ser atribuído pelo formulário completo de cadastro."))
+  assert.ok(oldAction.includes("metadata.registration_type !== 'cliente'"))
+  assert.ok(oldAction.includes("complete_customer_signup"))
+})
