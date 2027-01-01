@@ -135,6 +135,45 @@ export function FolhaInferior({ rotulo, icone, resumo, titulo, children, id, des
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">{children}</div>
       </dialog>
+      <style jsx global>{`
+        .bottom-sheet-dialog[open] {
+          animation: bottom-sheet-enter 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+        }
+        .bottom-sheet-dialog[open]::backdrop {
+          animation: bottom-sheet-backdrop-in 220ms ease-out both;
+        }
+        .bottom-sheet-dialog[data-closing="true"] {
+          animation: bottom-sheet-exit 180ms cubic-bezier(0.4, 0, 1, 1) both;
+          pointer-events: none;
+        }
+        .bottom-sheet-dialog[data-closing="true"]::backdrop {
+          animation: bottom-sheet-backdrop-out 180ms ease-in both;
+        }
+        @keyframes bottom-sheet-enter {
+          from { opacity: 0; transform: translateY(28px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes bottom-sheet-exit {
+          from { opacity: 1; transform: translateY(0); }
+          to { opacity: 0; transform: translateY(24px); }
+        }
+        @keyframes bottom-sheet-backdrop-in {
+          from { background-color: rgb(0 0 0 / 0); backdrop-filter: blur(0); }
+          to { background-color: rgb(0 0 0 / .55); backdrop-filter: blur(2px); }
+        }
+        @keyframes bottom-sheet-backdrop-out {
+          from { background-color: rgb(0 0 0 / .55); backdrop-filter: blur(2px); }
+          to { background-color: rgb(0 0 0 / 0); backdrop-filter: blur(0); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .bottom-sheet-dialog[open],
+          .bottom-sheet-dialog[open]::backdrop,
+          .bottom-sheet-dialog[data-closing="true"],
+          .bottom-sheet-dialog[data-closing="true"]::backdrop {
+            animation-duration: 1ms;
+          }
+        }
+      `}</style>
     </>
   )
 }
