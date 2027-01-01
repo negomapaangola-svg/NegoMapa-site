@@ -36,7 +36,8 @@ interface ServiceRaw {
   provincia: string | null;
   municipio: string | null;
   created_at: string;
-  profissional_id: string;
+  profissional_id: string | null;
+  company_id: string | null;
   distancia_km?: number | null;
   categoria: {
     id: string;
@@ -62,6 +63,7 @@ interface Service {
     slug: string;
   } | null;
   distancia_km?: number | null;
+  empresa: { id: string; nome: string } | null;
   profissional: {
     id: string;
     nome: string;
@@ -87,9 +89,14 @@ async function getServices(params: {
 }, localizacao: LocalizacaoAdministrativa) {
   const supabase = await createSupabaseServerClient();
 
-  // Profissionais aprovados, pela vista pública. Os serviços filtram-se por estes ids (sem embed).
-  const idsProfissionais = await obterIdsProfissionaisPublicos();
-  if (idsProfissionais.length === 0) {
+  // Proprietários aprovados são obtidos exclusivamente pelas vistas públicas.
+  const [idsProfissionais, empresasPublicasResult] = await Promise.all([
+    obterIdsProfissionaisPublicos(),
+    supabase.from('empresas_publicas').select('id,name'),
+  ]);
+  const empresasPublicas = empresasPublicasResult.data ?? [];
+  const idsEmpresas = empresasPublicas.map((empresa) => empresa.id as string);
+  if (idsProfissionais.length === 0 && idsEmpresas.length === 0) {
     return { services: [], total: 0 };
   }
 
@@ -121,21 +128,25 @@ async function getServices(params: {
       municipio,
       created_at,
       profissional_id,
+      company_id,
       categoria:categoria_id (id, nome, slug)
     `, { count: 'exact' })
     .eq('estado', 'aprovado')
-    .in('profissional_id', idsProfissionais)
+    .or([...(idsProfissionais.length ? [`profissional_id.in.(${idsProfissionais.join(',')})`] : []), ...(idsEmpresas.length ? [`company_id.in.(${idsEmpresas.join(',')})`] : [])].join(','))
     .in('categoria_id', idsCategoriasAtivas)
     .order('created_at', { ascending: false })
     .limit(1000);
 
   if (termo) {
     // Título do serviço OU nome do profissional aprovado.
-    const idsPorNome = await obterIdsProfissionaisPublicosPorNome(termo);
+    const [idsPorNome, empresasPorNomeResult] = await Promise.all([
+      obterIdsProfissionaisPublicosPorNome(termo),
+      supabase.from('empresas_publicas').select('id').ilike('name', `%${termo}%`),
+    ]);
+    const idsEmpresasPorNome = (empresasPorNomeResult.data ?? []).map((empresa) => empresa.id as string);
     const condicoes = [`titulo.ilike.*${termo}*`];
-    if (idsPorNome.length > 0) {
-      condicoes.push(`profissional_id.in.(${idsPorNome.join(',')})`);
-    }
+    if (idsPorNome.length > 0) condicoes.push(`profissional_id.in.(${idsPorNome.join(',')})`);
+    if (idsEmpresasPorNome.length > 0) condicoes.push(`company_id.in.(${idsEmpresasPorNome.join(',')})`);
     query = query.or(condicoes.join(','));
   }
 
@@ -166,15 +177,18 @@ async function getServices(params: {
   const distancias = await obterDistanciasAproximadas('servico', rawData.map((item) => item.id));
   const linhasComDistancias = rawData.map((item) => ({ ...item, distancia_km: distancias[item.id] ?? null }));
   const paginaRaw = ordenarPorDistanciaEAdministrativa(linhasComDistancias, localizacao).slice(from, to + 1);
-  const profissionais = await obterProfissionaisContactoPorIds(paginaRaw.map((item) => item.profissional_id));
+  const profissionais = await obterProfissionaisContactoPorIds(paginaRaw.map((item) => item.profissional_id).filter((id): id is string => !!id));
+  const nomesEmpresas = new Map(empresasPublicas.map((empresa) => [empresa.id as string, empresa.name as string]));
   const services: Service[] = paginaRaw.map((item) => {
-    const p = profissionais.get(item.profissional_id);
+    const p = item.profissional_id ? profissionais.get(item.profissional_id) : null;
+    const empresaNome = item.company_id ? nomesEmpresas.get(item.company_id) : undefined;
     return {
       id: item.id, slug: item.slug, titulo: item.titulo, descricao: item.descricao,
       preco: item.preco, preco_tipo: item.preco_tipo, whatsapp: item.whatsapp,
       provincia: item.provincia, municipio: item.municipio, created_at: item.created_at,
       distancia_km: item.distancia_km,
       categoria: Array.isArray(item.categoria) ? item.categoria[0] ?? null : item.categoria,
+      empresa: item.company_id && empresaNome ? { id: item.company_id, nome: empresaNome } : null,
       profissional: p ? { id: p.id, nome: p.nome, slug: p.slug, whatsapp: p.whatsapp } : null,
     };
   });
