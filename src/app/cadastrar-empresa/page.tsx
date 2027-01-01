@@ -204,7 +204,7 @@ export default function CadastrarEmpresaPage() {
         return
       }
       empresaCriada = true
-      limparRascunho("cadastro-empresa")
+      limparRascunho(`cadastro-empresa-${user.id}`)
       setSubmitted(true)
     } catch {
       if (!empresaCriada) await limparUploadsOrfaos()
@@ -214,6 +214,8 @@ export default function CadastrarEmpresaPage() {
       setSubmitting(false)
     }
   }
+
+  const draftKey = user ? `cadastro-empresa-${user.id}` : "cadastro-empresa-indisponivel"
 
   if (loading) {
     return (
@@ -294,7 +296,7 @@ export default function CadastrarEmpresaPage() {
           <MultiStepForm<DadosEmpresa>
             steps={etapas}
             initialData={{ ...dadosVazios, email: user?.email ?? "" }}
-            draftKey="cadastro-empresa"
+            draftKey={draftKey}
             onSubmit={handleSubmit}
             submitLabel="Enviar para aprovação"
             submitting={submitting}
