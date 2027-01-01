@@ -23,7 +23,12 @@ export function AdminConteudosClient({
   }
 
   if (rows.length === 0) {
-    return <p className="rounded-lg bg-neutral-50 px-4 py-8 text-center text-sm text-neutral-600 dark:bg-neutral-900 dark:text-neutral-300">Não foram encontrados registos.</p>
+    return (
+      <div className="space-y-3">
+        {warning && <p role="status" className="rounded-lg border border-amber-300 px-4 py-3 text-sm text-amber-800 dark:border-amber-700 dark:text-amber-300">{warning}</p>}
+        <p className="rounded-lg bg-neutral-50 px-4 py-8 text-center text-sm text-neutral-600 dark:bg-neutral-900 dark:text-neutral-300">Não foram encontrados registos.</p>
+      </div>
+    )
   }
 
   return (
