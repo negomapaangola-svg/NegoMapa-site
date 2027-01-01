@@ -4,6 +4,7 @@ import { forwardRef, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
+import { IconeUI } from '@/components/ui/IconeUI';
 import { AuthUserMenu } from './AuthUserMenu';
 import { MobileMenu } from './MobileMenu';
 import { NotificacoesBotao } from './NotificacoesBotao';
@@ -16,7 +17,7 @@ import { rotaTemPesquisaGlobal } from '@/lib/pesquisa-rotas';
 
 type Contexto = Awaited<ReturnType<typeof obterContextoNavegacao>>
 
-function IconeMenu() { return <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg> }
+function IconeMenu() { return <IconeUI name="menu" size={20} strokeWidth={2} /> }
 
 export const Header = forwardRef<HTMLElement, { className?: string; hideGlobalSearch?: boolean }>(
   ({ className, hideGlobalSearch = false }, ref) => {
