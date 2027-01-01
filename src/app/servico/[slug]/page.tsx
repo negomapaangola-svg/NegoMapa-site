@@ -175,7 +175,6 @@ export default async function ServicoPage({ params }: { params: Promise<{ slug: 
       .eq('id', service.company_id)
       .maybeSingle();
     if (!empresa) notFound();
-    const user = await getUser();
     const media = await getMediaAvaliacoes({ tipo: 'servico', id: service.id });
     return (
       <MainLayout>
@@ -209,6 +208,8 @@ export default async function ServicoPage({ params }: { params: Promise<{ slug: 
     );
   }
 
+  // A restrição da tabela exige exactamente um proprietário.
+  if (!service.profissional_id) notFound();
   // A vista pública só devolve profissionais aprovados; se não existir, o serviço não é publicado.
   const profissional: ProfissionalContactoPublico | null =
     service.profissional_id ? await obterProfissionalContactoPorId(service.profissional_id) : null;
