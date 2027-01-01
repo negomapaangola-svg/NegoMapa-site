@@ -476,3 +476,122 @@ button:not(:disabled):active {
 @media (prefers-reduced-motion: reduce) {
   .nm-intro { display: none; }
 }
+
+
+/* NegóMapa Design System 2.0 — linguagem visual, feedback e movimento. */
+:root {
+  --nm-brand-navy: #0F2A4A;
+  --nm-brand-orange: #FF5A1F;
+  --nm-brand-gold: #F5B400;
+  --nm-brand-green: #2FB573;
+  --nm-surface: #FFFFFF;
+  --nm-surface-muted: #F7F9FC;
+  --nm-border: #E5EAF0;
+  --nm-shadow-card: 0 2px 8px rgb(15 42 74 / 0.06), 0 1px 2px rgb(15 42 74 / 0.04);
+  --nm-shadow-card-hover: 0 12px 28px rgb(15 42 74 / 0.10), 0 3px 8px rgb(15 42 74 / 0.05);
+  --nm-motion-fast: 140ms;
+  --nm-motion-base: 200ms;
+  --nm-motion-enter: 280ms;
+  --nm-motion-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+:root.dark {
+  --nm-surface: #102536;
+  --nm-surface-muted: #142D40;
+  --nm-border: #294255;
+  --nm-shadow-card: 0 2px 8px rgb(0 0 0 / 0.18);
+  --nm-shadow-card-hover: 0 12px 28px rgb(0 0 0 / 0.24);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --nm-surface: #102536;
+    --nm-surface-muted: #142D40;
+    --nm-border: #294255;
+    --nm-shadow-card: 0 2px 8px rgb(0 0 0 / 0.18);
+    --nm-shadow-card-hover: 0 12px 28px rgb(0 0 0 / 0.24);
+  }
+}
+
+/* Componentes de superfície e interação reutilizáveis. */
+.nm-card {
+  border: 1px solid var(--nm-border);
+  border-radius: 1rem;
+  background: var(--nm-surface);
+  box-shadow: var(--nm-shadow-card);
+  transition: box-shadow var(--nm-motion-base) var(--nm-motion-ease),
+    border-color var(--nm-motion-base) var(--nm-motion-ease),
+    transform var(--nm-motion-base) var(--nm-motion-ease);
+}
+.nm-card-interactive {
+  cursor: pointer;
+}
+.nm-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--nm-brand-navy) 18%, var(--nm-border));
+  box-shadow: var(--nm-shadow-card-hover);
+}
+.nm-button-depth {
+  border-radius: 0.75rem;
+  box-shadow: 0 3px 0 color-mix(in srgb, currentColor 18%, transparent),
+    0 5px 12px rgb(15 42 74 / 0.10);
+  transition: transform var(--nm-motion-fast) var(--nm-motion-ease),
+    box-shadow var(--nm-motion-fast) var(--nm-motion-ease),
+    background-color var(--nm-motion-fast) var(--nm-motion-ease);
+}
+.nm-button-depth:active:not(:disabled) {
+  transform: translateY(2px) scale(0.985);
+  box-shadow: 0 1px 0 color-mix(in srgb, currentColor 18%, transparent);
+}
+.nm-page-enter {
+  animation: nm-page-enter var(--nm-motion-enter) var(--nm-motion-ease) both;
+}
+.nm-feedback-success {
+  animation: nm-feedback-pop 360ms var(--nm-motion-ease) both;
+}
+.nm-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--nm-border) 72%, transparent);
+  border-radius: 0.5rem;
+}
+.nm-skeleton::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.62), transparent);
+  animation: nm-skeleton-shimmer 1.35s ease-in-out infinite;
+}
+.nm-progress-track {
+  overflow: hidden;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--nm-brand-navy) 10%, var(--nm-border));
+}
+.nm-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--nm-brand-green);
+  transform-origin: left center;
+  transition: width 420ms var(--nm-motion-ease);
+}
+@keyframes nm-page-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes nm-feedback-pop {
+  0% { opacity: 0; transform: scale(0.96); }
+  70% { opacity: 1; transform: scale(1.025); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes nm-skeleton-shimmer {
+  to { transform: translateX(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nm-card, .nm-button-depth, .nm-progress-fill { transition: none; }
+  .nm-page-enter, .nm-feedback-success, .nm-skeleton::after {
+    animation: none !important;
+  }
+}
+@media (prefers-contrast: more) {
+  .nm-card { border-width: 2px; box-shadow: none; }
+  .nm-button-depth { box-shadow: none; }
+}
