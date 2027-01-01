@@ -179,11 +179,11 @@ function ServiceFormPage({ categorias, profileEstado }: { categorias: { id: stri
             Cadastrar Novo Serviço
           </h1>
           <p className="mt-4 text-lg text-neutral-600 dark:text-cream-text">
-            Preencha os detalhes do seu serviço. Ele ficará pendente de aprovação.
+            Preencha os detalhes do seu serviço. Para contas aprovadas e activas, a publicação é imediata.
           </p>
           {profileEstado === 'pendente' && (
             <p className="mt-2 text-sm text-orange-600 dark:text-orange-400">
-              O seu perfil está pendente de aprovação. O serviço será criado com estado pendente.
+              O seu perfil está pendente de aprovação. Não poderá publicar serviços até à aprovação.
             </p>
           )}
         </div>
