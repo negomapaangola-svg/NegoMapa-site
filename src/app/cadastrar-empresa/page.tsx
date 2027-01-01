@@ -188,6 +188,7 @@ export default function CadastrarEmpresaPage() {
         legalizada,
         documentoPath: docPath,
         categorias: d.categorias,
+        faixaPreco: d.faixaPreco ? Number(d.faixaPreco) : null,
         tipoDocumento: legalizada ? (d.tipoDocumento || null) : null,
         estadoLegalizacao:
           d.legalizada === "ainda_nao"
