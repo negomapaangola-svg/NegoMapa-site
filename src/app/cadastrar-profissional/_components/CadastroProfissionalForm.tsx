@@ -26,7 +26,7 @@ export function CadastroProfissionalForm({ categorias, userId }: { categorias: R
           Cadastro enviado
         </h2>
         <p className="mt-3 text-neutral-600 dark:text-cream-text">
-          O seu cadastro foi gravado e enviado para aprovação. A sua conta continua como cliente até a equipa NegóMapa aprovar o perfil profissional.
+          Os dados da candidatura foram recebidos e estão em análise. Ainda não existe uma conta profissional activa. A conta só será criada após aprovação da equipa NegóMapa.
         </p>
         <ol aria-label="Estado do cadastro" className="mt-6 space-y-3">
           {[
@@ -59,10 +59,10 @@ export function CadastroProfissionalForm({ categorias, userId }: { categorias: R
         </ol>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           <Link
-            href="/perfil"
+            href="/estado-candidatura"
             className="inline-flex min-h-11 items-center justify-center rounded-lg bg-orange-700 px-5 text-sm font-semibold text-white transition-colors hover:bg-orange-800"
           >
-            Completar perfil
+            Consultar estado da candidatura
           </Link>
           <Link
             href="/profissionais"

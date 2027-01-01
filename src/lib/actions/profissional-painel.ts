@@ -90,18 +90,24 @@ export async function criarPerfilProfissional(dados: DadosCadastroProfissional):
   if (await isAdmin()) return { success: false, error: 'Contas administrativas não podem criar perfis profissionais.' }
   if (!dados || typeof dados !== 'object') return { success: false, error: 'Os dados enviados são inválidos.' }
 
-  // A conversão só é permitida a contas cliente sem qualquer perfil associado.
+  // Só identidades sem tipo de conta podem candidatar-se; contas cliente não se convertem.
   const { data: perfilConta, error: erroConta } = await supabase
     .from('profiles')
-    .select('account_type,is_active')
+    .select('account_type,is_active,account_status')
     .eq('id', user.id)
     .maybeSingle()
   if (erroConta) {
     console.error('Erro ao validar tipo de conta para cadastro profissional. Código:', erroConta.code)
     return { success: false, error: 'Não foi possível validar a sua conta. Tente novamente.' }
   }
-  if (perfilConta?.account_type !== 'cliente' || perfilConta.is_active !== true) {
-    return { success: false, error: 'Apenas contas de cliente sem perfil associado podem criar um perfil profissional.' }
+  if (!perfilConta || perfilConta.account_type !== null) {
+    return { success: false, error: 'A candidatura profissional exige uma identidade sem tipo de conta.' }
+  }
+  const { data: estadoAnterior } = await supabase.rpc('my_account_application_status')
+  const reenvioRejeitado = estadoAnterior?.status === 'rejected' && perfilConta.account_status === 'deactivated' && perfilConta.is_active === false
+  const identidadeInicialActiva = perfilConta.account_status === 'active' && perfilConta.is_active === true
+  if (!identidadeInicialActiva && !reenvioRejeitado) {
+    return { success: false, error: 'Esta identidade não pode iniciar uma candidatura neste estado.' }
   }
   const { data: empresaExistente, error: erroEmpresa } = await supabase
     .from('companies')

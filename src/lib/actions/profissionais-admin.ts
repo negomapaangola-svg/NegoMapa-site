@@ -4,6 +4,7 @@ import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { revalidatePath } from 'next/cache'
 import { isAdmin } from '@/lib/auth'
 import { SUSPENSAO_DISPONIVEL } from '@/lib/admin-profissionais-config'
+import { removerObjectosStorageAdmin } from '@/lib/storage-admin'
 
 // Campos devolvidos por admin_listar_profissionais() (sem whatsapp: não é mostrado nesta página).
 // categoria só existe depois da migração 20261102130000; antes disso chega undefined.
@@ -146,6 +147,9 @@ export async function avaliarProfissional(
     }
 
     const supabase = await createSupabaseServerClient()
+    const { data: dadosProfissional } = estado === 'rejeitado'
+      ? await supabase.from('profissionais').select('user_id,bi_foto_path,avatar_url').eq('id', profissionalId).maybeSingle()
+      : { data: null }
     const { error } = await supabase.rpc('admin_avaliar_profissional', {
       p_id: profissionalId,
       p_estado: estado,
@@ -155,6 +159,13 @@ export async function avaliarProfissional(
     if (error) {
       console.error('Erro ao avaliar profissional (admin). Código:', error.code)
       return { success: false, error: 'Não foi possível alterar o estado do profissional. Tente novamente.' }
+    }
+
+    if (estado === 'rejeitado' && dadosProfissional?.user_id) {
+      const ficheiros: Array<{ bucket: string; path: string }> = []
+      if (dadosProfissional.bi_foto_path?.startsWith(dadosProfissional.user_id + '/')) ficheiros.push({ bucket: 'documentos-privados', path: dadosProfissional.bi_foto_path })
+      if (dadosProfissional.avatar_url?.startsWith(dadosProfissional.user_id + '/')) ficheiros.push({ bucket: 'profissionais-avatars', path: dadosProfissional.avatar_url })
+      await removerObjectosStorageAdmin(ficheiros)
     }
 
     revalidatePath('/admin/profissionais')

@@ -29,7 +29,7 @@ export type DadosEmpresaPendente = {
   estadoLegalizacao?: 'sim' | 'nao' | 'ainda_nao' | null
 }
 
-async function validarClienteSemPerfil(supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>, userId: string) {
+async function validarIdentidadeSemTipo(supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>, userId: string) {
   if (await isAdmin()) return { ok: false as const, message: 'Contas administrativas não podem criar empresas.' }
   const { data: perfil, error: perfilError } = await supabase
     .from('profiles').select('account_type,account_status,is_active').eq('id', userId).maybeSingle()
@@ -37,8 +37,14 @@ async function validarClienteSemPerfil(supabase: Awaited<ReturnType<typeof creat
     console.error('Falha ao validar tipo de conta. Código:', perfilError.code)
     return { ok: false as const, message: 'Não foi possível validar a sua conta. Tente novamente.' }
   }
-  if (perfil?.account_type !== 'cliente' || perfil.account_status !== 'active' || perfil.is_active !== true) {
-    return { ok: false as const, message: 'Apenas contas de cliente sem perfil associado podem criar uma empresa.' }
+  if (!perfil || perfil.account_type !== null) {
+    return { ok: false as const, message: 'A candidatura empresarial exige uma identidade sem tipo de conta.' }
+  }
+  const { data: estadoAnterior } = await supabase.rpc('my_account_application_status')
+  const reenvioRejeitado = estadoAnterior?.status === 'rejected' && perfil.account_status === 'deactivated' && perfil.is_active === false
+  const identidadeInicialActiva = perfil.account_status === 'active' && perfil.is_active === true
+  if (!identidadeInicialActiva && !reenvioRejeitado) {
+    return { ok: false as const, message: 'Esta identidade não pode iniciar uma candidatura neste estado.' }
   }
   const [profissional, empresa] = await Promise.all([
     supabase.from('profissionais').select('id').eq('user_id', userId).limit(1).maybeSingle(),
@@ -64,7 +70,7 @@ export async function verificarPodeCriarEmpresa() {
   const { data: { user }, error } = await supabase.auth.getUser()
   if (error || !user) return { success: false, error: 'Inicie sessão para continuar.', isAdmin: false }
   if (await isAdmin()) return { success: false, error: 'Contas administrativas não podem utilizar o cadastro empresarial.', isAdmin: true }
-  const validacao = await validarClienteSemPerfil(supabase, user.id)
+  const validacao = await validarIdentidadeSemTipo(supabase, user.id)
   return validacao.ok ? { success: true, isAdmin: false } : { success: false, error: validacao.message, isAdmin: false }
 }
 
@@ -74,7 +80,7 @@ export async function criarEmpresaPendente(dados: DadosEmpresaPendente) {
   if (authError || !user) return { success: false, error: 'A sessão expirou. Inicie sessão novamente.' }
   if (!dados || typeof dados !== 'object') return { success: false, error: 'Os dados enviados são inválidos.' }
 
-  const validacao = await validarClienteSemPerfil(supabase, user.id)
+  const validacao = await validarIdentidadeSemTipo(supabase, user.id)
   if (!validacao.ok) return { success: false, error: validacao.message }
 
   const nome = typeof dados.nome === 'string' ? dados.nome.trim() : ''

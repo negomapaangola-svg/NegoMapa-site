@@ -2,10 +2,8 @@ import { FormSubmitButton } from '@/components/ui/FormSubmitButton'
 import { ImageFields } from '@/components/images/ImageFields'
 import { EstadoPendente } from '@/components/conta/EstadoPendente'
 import type { Metadata } from 'next'
-import { getContaSnapshot, guardarPerfilConta } from '@/lib/actions/conta'
+import { getContaSnapshot, guardarPerfilConta, guardarDadosClienteBasicos } from '@/lib/actions/conta'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
-import { cadastroClienteCompleto } from '@/lib/cadastro-cliente'
-import { redirect } from 'next/navigation'
 export const metadata: Metadata = { title: 'Perfil | NegóMapa' }
 function Field({label,name,value,type='text',required=false,readOnly=false}:{label:string;name:string;value?:string|null;type?:string;required?:boolean;readOnly?:boolean}) {
  return <label className="block space-y-1.5 text-sm font-medium text-slate-700 dark:text-slate-200"><span>{label}</span><input name={name} type={type} defaultValue={value??''} required={required} readOnly={readOnly} aria-readonly={readOnly} className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base text-slate-900 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100 dark:border-slate-700 dark:bg-slate-950 dark:text-white"/></label>
@@ -15,8 +13,22 @@ function Area({label,name,value,hint,required=false}:{label:string;name:string;v
 }
 export default async function ContaPerfilPage({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}) {
  const [data,params]=await Promise.all([getContaSnapshot(),searchParams]); if(!data)return null
+
+ if(data.accountType==='cliente') {
+  const erroCliente = params.erro === 'cliente-dados'
+  return <section className="mx-auto max-w-2xl space-y-6">
+   <header className="space-y-2"><h1 className="text-2xl font-semibold tracking-tight">Dados da conta</h1><p className="text-sm text-slate-500">A conta de cliente utiliza apenas nome, morada e telefone.</p><a href="/conta" className="inline-flex min-h-10 items-center text-sm font-semibold text-orange-700 hover:underline">← Voltar à conta</a></header>
+   {erroCliente&&<p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">Verifique o nome, a morada e o telefone.</p>}
+   {params.salvo&&<p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">Dados guardados com sucesso.</p>}
+   <form action={guardarDadosClienteBasicos} className="space-y-4 rounded-lg border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+    <label className="block space-y-1.5 text-sm font-medium">Nome completo<input name="nome" defaultValue={data.profile.nome??''} required minLength={2} maxLength={80} autoComplete="name" className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base dark:border-slate-700 dark:bg-slate-950"/></label>
+    <label className="block space-y-1.5 text-sm font-medium">Morada<input name="morada" defaultValue={data.profile.morada??''} required minLength={5} maxLength={240} autoComplete="street-address" className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base dark:border-slate-700 dark:bg-slate-950"/></label>
+    <label className="block space-y-1.5 text-sm font-medium">Telefone<input name="telefone" type="tel" defaultValue={data.profile.telefone??''} required minLength={7} maxLength={20} autoComplete="tel" className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base dark:border-slate-700 dark:bg-slate-950"/></label>
+    <button type="submit" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-orange-600 px-5 text-sm font-semibold text-white hover:bg-orange-700">Guardar dados</button>
+   </form>
+  </section>
+ }
  // Conta de cliente sem cadastro concluído: encaminha para completar os dados em vez de mostrar um formulário vazio.
- if(data.accountType==='cliente'&&!cadastroClienteCompleto(data.profile)) redirect('/cadastrar-cliente')
  const supabase=await createSupabaseServerClient()
  const {data:categorias}=await supabase.from('categorias').select('id,nome').eq('ativo',true).order('nome')
  // Registos de profissional/empresa pendentes existem enquanto account_type é cliente; o snapshot só os carrega após aprovação.

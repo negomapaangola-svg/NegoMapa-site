@@ -1,6 +1,5 @@
 'use server'
 import 'server-only'
-import { createClient } from '@supabase/supabase-js'
 import { revalidatePath } from 'next/cache'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { PROVINCIAS_ANGOLA } from '@/lib/listas-selecao'
@@ -11,11 +10,11 @@ type PerfilInput = { nome: string; telefone: string; whatsapp: string; avatar_ur
 const emailValido = (v: string) => v.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)
 function contactoValido(v: string) { return !v || (v.length <= 20 && /^\+?[0-9\s().-]{7,20}$/.test(v) && v.replace(/\D/g, '').length >= 7 && v.replace(/\D/g, '').length <= 15) }
 
-// Cadastro de cliente concluído = nome, telefone, província e município preenchidos.
-// Mantém profiles.profile_completed_at alinhado com esses campos: data quando completo, NULL quando não.
+// Cadastro de cliente concluído = nome, morada e telefone preenchidos.
+// Mantém profiles.profile_completed_at alinhado com estes três campos.
 async function sincronizarCadastroCliente(supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>, userId: string) {
   const { data } = await supabase.from('profiles')
-    .select('account_type,nome,telefone,localizacao_provincia,localizacao_municipio,profile_completed_at')
+    .select('account_type,nome,morada,telefone,profile_completed_at')
     .eq('id', userId).maybeSingle()
   if (!data || data.account_type !== 'cliente') return
   const completo = cadastroClienteCompleto(data)
@@ -65,7 +64,11 @@ export async function actualizarPerfilPessoal(input: PerfilInput) {
       if (avatar.length > 2048 || !base || url.protocol !== 'https:' || url.origin !== new URL(base).origin || !url.pathname.startsWith('/storage/v1/object/public/')) return { ok: false, message: 'O avatar deve ser um ficheiro HTTPS do armazenamento da NegóMapa.' }
       avatar_url = url.toString()
     }
-    const { data, error } = await supabase.from('profiles').update({ nome, telefone: telefone || null, whatsapp: whatsapp || null, avatar_url }).eq('id', user.id).select('id').maybeSingle()
+    const { data: perfilActual } = await supabase.from('profiles').select('account_type').eq('id', user.id).maybeSingle()
+    const actualizacao = perfilActual?.account_type === 'cliente'
+      ? { nome, telefone: telefone || null, whatsapp: null, avatar_url: null }
+      : { nome, telefone: telefone || null, whatsapp: whatsapp || null, avatar_url }
+    const { data, error } = await supabase.from('profiles').update(actualizacao).eq('id', user.id).select('id').maybeSingle()
     if (error || !data) return { ok: false, message: 'Não foi possível guardar o perfil. Verifique a sessão e tente novamente.' }
     await sincronizarCadastroCliente(supabase, user.id)
     revalidatePath('/perfil')
@@ -173,70 +176,24 @@ export async function guardarPreferenciasCliente(categoriaIds: unknown) {
 
 export async function escolherTipoConta(tipo: unknown): Promise<{ ok: boolean; message: string }> {
   try {
-    // Só a escolha inicial de cliente é feita aqui. Pedidos de profissional e empresa
-    // passam pelos formulários de cadastro (RPC de criação + pedido), nunca por esta função.
-    if (tipo !== 'cliente') {
-      return { ok: false, message: 'Tipo de conta inválido.' }
+    if (tipo !== 'cliente') return { ok: false, message: 'Tipo de conta inválido.' }
+    const { supabase, user } = await sessao()
+    const metadata = user.user_metadata ?? {}
+    const nome = typeof metadata.customer_name === 'string' ? metadata.customer_name : ''
+    const morada = typeof metadata.customer_address === 'string' ? metadata.customer_address : ''
+    const telefone = typeof metadata.customer_phone === 'string' ? metadata.customer_phone : ''
+    if (metadata.registration_type !== 'cliente') {
+      return { ok: false, message: 'O tipo cliente só pode ser criado através do formulário completo de cadastro.' }
     }
-
-    const { user } = await sessao()
-
-    // A escolha inicial de cliente mantém-se directa; não é uma conversão de papel.
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-    const key = process.env.SUPABASE_SERVICE_ROLE_KEY
-    if (!url || !key) {
-      return { ok: false, message: 'A escolha segura do tipo de conta não está configurada neste ambiente.' }
-    }
-
-    const admin = createClient(url, key, {
-      auth: { autoRefreshToken: false, persistSession: false },
+    const { error } = await supabase.rpc('complete_customer_signup', {
+      p_nome: nome, p_morada: morada, p_telefone: telefone,
     })
-
-    const { data: registoAdmin, error: erroAdmin } = await admin
-      .from('admin_users').select('user_id').eq('user_id', user.id).maybeSingle()
-    if (erroAdmin || registoAdmin) {
-      return { ok: false, message: 'Contas administrativas não podem escolher um papel de utilizador.' }
-    }
-
-    const { data: perfil, error: leituraError } = await admin
-      .from('profiles').select('account_type,account_status').eq('id', user.id).maybeSingle()
-
-    if (leituraError) {
-      console.error('Erro ao verificar o tipo de conta. Código:', leituraError.code)
-      return { ok: false, message: 'Não foi possível verificar a conta.' }
-    }
-    if (perfil && perfil.account_status !== 'active') {
-      return { ok: false, message: 'A conta não está activa. Regularize o estado da conta antes de continuar.' }
-    }
-    if (perfil?.account_type === 'cliente') {
-      return { ok: true, message: 'A sua conta já está configurada como cliente.' }
-    }
-    if (perfil?.account_type !== null && perfil?.account_type !== undefined) {
-      return { ok: false, message: 'O tipo de conta já foi escolhido e não pode ser alterado sem aprovação.' }
-    }
-
-    if (perfil) {
-      const { data, error: updateError } = await admin
-        .from('profiles').update({ account_type: 'cliente' })
-        .eq('id', user.id).eq('account_status', 'active').is('account_type', null).select('id').maybeSingle()
-      if (updateError || !data) {
-        return { ok: false, message: 'A escolha já foi efectuada ou não pôde ser guardada.' }
-      }
-    } else {
-      const { error: insertError } = await admin
-        .from('profiles').insert({ id: user.id, account_type: 'cliente', account_status: 'active' })
-      if (insertError) {
-        console.error('Erro ao criar perfil pessoal. Código:', insertError.code)
-        return { ok: false, message: 'Não foi possível criar o perfil pessoal. Actualize a página e tente novamente.' }
-      }
-    }
-
+    if (error) return { ok: false, message: 'Preencha nome, morada e telefone no formulário de cadastro de cliente.' }
     revalidatePath('/', 'layout')
     revalidatePath('/perfil')
-    revalidatePath('/escolher-tipo')
-    return { ok: true, message: 'Tipo de conta guardado.' }
+    return { ok: true, message: 'Cadastro de cliente concluído.' }
   } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : 'Erro ao guardar a escolha.' }
+    return { ok: false, message: e instanceof Error ? e.message : 'Erro ao concluir o cadastro de cliente.' }
   }
 }
 
@@ -282,5 +239,32 @@ export async function guardarLocalizacaoGpsCliente(input: { latitude: unknown; l
     return { ok: true, message: 'Localização aproximada guardada com o seu consentimento.' };
   } catch (e) {
     return { ok: false, message: e instanceof Error ? e.message : 'Não foi possível guardar a localização.' };
+  }
+}
+
+
+/** Conclui o registo inicial de cliente apenas depois dos três dados obrigatórios. */
+export async function finalizarCadastroClienteInicial(input: { nome: string; morada: string; telefone: string }) {
+  try {
+    const { supabase } = await sessao()
+    const nome = typeof input?.nome === 'string' ? input.nome.trim() : ''
+    const morada = typeof input?.morada === 'string' ? input.morada.trim() : ''
+    const telefone = typeof input?.telefone === 'string' ? input.telefone.trim() : ''
+    if (nome.length < 2 || nome.length > 80 || morada.length < 5 || morada.length > 240 ||
+        !contactoValido(telefone) || telefone.length < 7) {
+      return { ok: false, message: 'Preencha nome, morada e telefone válidos.' }
+    }
+    const { error } = await supabase.rpc('complete_customer_signup', {
+      p_nome: nome, p_morada: morada, p_telefone: telefone,
+    })
+    if (error) {
+      console.error('Erro ao concluir cadastro inicial de cliente. Código:', error.code)
+      return { ok: false, message: 'Não foi possível concluir o cadastro. Verifique os dados e tente novamente.' }
+    }
+    revalidatePath('/', 'layout')
+    revalidatePath('/conta')
+    return { ok: true, message: 'Cadastro de cliente concluído.' }
+  } catch (e) {
+    return { ok: false, message: e instanceof Error ? e.message : 'Não foi possível concluir o cadastro.' }
   }
 }
