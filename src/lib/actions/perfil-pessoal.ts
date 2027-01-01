@@ -10,8 +10,8 @@ type PerfilInput = { nome: string; telefone: string; whatsapp: string; avatar_ur
 const emailValido = (v: string) => v.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)
 function contactoValido(v: string) { return !v || (v.length <= 20 && /^\+?[0-9\s().-]{7,20}$/.test(v) && v.replace(/\D/g, '').length >= 7 && v.replace(/\D/g, '').length <= 15) }
 
-// Cadastro de cliente concluído = nome, telefone, província e município preenchidos.
-// Mantém profiles.profile_completed_at alinhado com esses campos: data quando completo, NULL quando não.
+// Cadastro de cliente concluído = nome, morada e telefone preenchidos.
+// Mantém profiles.profile_completed_at alinhado com estes três campos.
 async function sincronizarCadastroCliente(supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>, userId: string) {
   const { data } = await supabase.from('profiles')
     .select('account_type,nome,morada,telefone,profile_completed_at')
@@ -64,7 +64,11 @@ export async function actualizarPerfilPessoal(input: PerfilInput) {
       if (avatar.length > 2048 || !base || url.protocol !== 'https:' || url.origin !== new URL(base).origin || !url.pathname.startsWith('/storage/v1/object/public/')) return { ok: false, message: 'O avatar deve ser um ficheiro HTTPS do armazenamento da NegóMapa.' }
       avatar_url = url.toString()
     }
-    const { data, error } = await supabase.from('profiles').update({ nome, telefone: telefone || null, whatsapp: whatsapp || null, avatar_url }).eq('id', user.id).select('id').maybeSingle()
+    const { data: perfilActual } = await supabase.from('profiles').select('account_type').eq('id', user.id).maybeSingle()
+    const actualizacao = perfilActual?.account_type === 'cliente'
+      ? { nome, telefone: telefone || null, whatsapp: null, avatar_url: null }
+      : { nome, telefone: telefone || null, whatsapp: whatsapp || null, avatar_url }
+    const { data, error } = await supabase.from('profiles').update(actualizacao).eq('id', user.id).select('id').maybeSingle()
     if (error || !data) return { ok: false, message: 'Não foi possível guardar o perfil. Verifique a sessão e tente novamente.' }
     await sincronizarCadastroCliente(supabase, user.id)
     revalidatePath('/perfil')
