@@ -88,18 +88,6 @@ export function FolhaInferior({ rotulo, icone, resumo, titulo, children, id, des
     if (deslocamento > 85) fechar()
   }
 
-  useEffect(() => {
-    if (!id) return
-    const aoClicar = (evento: MouseEvent) => {
-      if (!(evento.target instanceof Element) || !evento.target.closest(`a[href="#${id}"]`)) return
-      evento.preventDefault()
-      abrir()
-    }
-    if (window.location.hash === `#${id}`) abrir()
-    document.addEventListener('click', aoClicar)
-    return () => document.removeEventListener('click', aoClicar)
-  }, [id, abrir])
-
   useEffect(() => () => {
     if (scrollBloqueado.current) {
       libertarScroll()
