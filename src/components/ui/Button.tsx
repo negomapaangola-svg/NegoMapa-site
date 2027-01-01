@@ -16,7 +16,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const baseStyles = `
   inline-flex min-h-11 items-center justify-center gap-2
-  font-semibold rounded-lg
+  font-semibold rounded-xl
+  nm-button-depth
   transition-all duration-200 ease-out
   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-neutral-950
   disabled:opacity-70 disabled:cursor-not-allowed disabled:pointer-events-none
