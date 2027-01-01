@@ -96,3 +96,26 @@ test('a base de dados bloqueia atribuição automática do papel cliente', async
   assert.ok(oldAction.includes("metadata.registration_type !== 'cliente'"))
   assert.ok(oldAction.includes("complete_customer_signup"))
 })
+
+test('cadastro empresarial isola rascunhos por utilizador e persiste campos V2 sem depender da flag', async () => {
+  const page = await read('../src/app/cadastrar-empresa/page.tsx')
+  const action = await read('../src/lib/actions/conversao-conta.ts')
+  const steps = await read('../src/app/cadastrar-empresa/_components/etapas.tsx')
+
+  assert.ok(page.includes('cadastro-empresa-${user.id}'))
+  assert.ok(page.includes('draftKey={draftKey}'))
+  assert.ok(action.includes('payload.categorias = categorias'))
+  assert.ok(action.includes('payload.tipo_documento_legalizacao'))
+  assert.ok(action.includes('website = typeof dados.website'))
+  assert.ok(action.includes('documentoPath.startsWith(`${user.id}/`)'))
+  assert.ok(action.includes('new Set(categorias).size !== categorias.length'))
+  assert.ok(steps.includes('A faixa de preço ainda não é guardada'))
+})
+
+test('cadastro empresarial valida URL, legalização e categorias no servidor', async () => {
+  const action = await read('../src/lib/actions/conversao-conta.ts')
+  assert.ok(action.includes("['http:', 'https:'].includes(url.protocol)"))
+  assert.ok(action.includes("['sim', 'nao', 'ainda_nao', 'legalizada'].includes(estadoLegalizacao)"))
+  assert.ok(action.includes('categorias.length > 20'))
+  assert.ok(action.includes('!documentoPath || !tipoDocumento'))
+})
