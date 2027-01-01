@@ -74,7 +74,7 @@ const css = `
 @media(max-width:640px){
   .nm-mobile-nav{position:fixed;z-index:80;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px max(10px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:rgba(255,250,246,.96);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 -8px 28px -20px rgb(0 0 0/.3)}
   .dark .nm-mobile-nav{background:rgba(16,24,32,.96)}
-  .nm-mobile-nav-item{display:flex;min-width:0;min-height:52px;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted);font-size:11px;font-weight:600;text-decoration:none}
+  .nm-mobile-nav-item{position:relative;display:flex;min-width:0;min-height:52px;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted);font-size:11px;font-weight:600;text-decoration:none}
   .nm-mobile-nav-item svg{width:22px;height:22px}
   .nm-mobile-nav-item.is-active{color:var(--accent)}
   .nm-mobile-nav-item.is-active:after{content:"";position:absolute;bottom:calc(3px + env(safe-area-inset-bottom));width:28px;height:2px;border-radius:2px;background:var(--accent)}
@@ -94,7 +94,7 @@ const css = `
   .nm-atalho-lista>li{scroll-snap-align:start}
   .nm-atalho{min-height:48px}
   .nm-hero{grid-template-columns:minmax(0,1fr);gap:20px;text-align:left;padding:12px 0 30px}
-  .nm-hero-content{max-width:none;align-items:center}
+  .nm-hero-content{max-width:none;align-items:flex-start}
   .nm-hero h1{font-size:clamp(2rem,9vw,2.8rem)}
   .nm-lead{margin-top:16px!important}
   .nm-search-section{margin-top:22px}
