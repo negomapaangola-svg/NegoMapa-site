@@ -8,6 +8,8 @@ import { createBrowserSupabaseClient } from '@/lib/supabase-browser'
 import { checkIsAdmin } from '@/lib/actions/admin'
 import { logoutAction } from '@/lib/actions/logout'
 import { IconeUI } from '@/components/ui/IconeUI'
+import { FormConfirmado } from '@/components/ui/ConfirmarAcao'
+import { CONFIRMAR_TERMINAR_SESSAO } from '@/lib/confirmacoes'
 
 const itemBase =
   'flex flex-1 flex-col items-center justify-center text-sm font-medium text-cream hover:text-orange-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-500'
@@ -86,9 +88,9 @@ export function AdminBottomBar() {
             </Link>
           </li>
           <li className="flex flex-1">
-            <form action={logoutAction} className="flex flex-1">
+            <FormConfirmado action={logoutAction} confirmacao={CONFIRMAR_TERMINAR_SESSAO} className="flex flex-1">
               <FormSubmitButton className={`${itemBase} w-full`} pendingText="A sair…"><IconeUI name="log-out" size={18} />Sair</FormSubmitButton>
-            </form>
+            </FormConfirmado>
           </li>
         </ul>
       </nav>

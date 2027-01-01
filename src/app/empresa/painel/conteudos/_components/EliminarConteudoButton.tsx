@@ -4,6 +4,7 @@ import * as React from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/Button'
 import { eliminarServico, eliminarProduto } from '@/lib/actions/eliminacao'
+import { useConfirmarAcao } from '@/components/ui/ConfirmarAcao'
 
 type Props = {
   tipo: 'servico' | 'produto'
@@ -16,11 +17,18 @@ export function EliminarConteudoButton({ tipo, id, empresaId }: Props) {
   const [pending, startTransition] = React.useTransition()
   const [error, setError] = React.useState<string | null>(null)
 
-  function eliminar() {
+  const { confirmar, modalConfirmacao } = useConfirmarAcao()
+
+  async function eliminar() {
     const descricao = tipo === 'produto'
       ? 'O produto e as suas imagens serão removidos. Os pedidos anteriores serão preservados no histórico, sem ligação ao produto.'
       : 'O serviço será removido. Os pedidos, avaliações e denúncias anteriores serão preservados, sem ligação ao serviço.'
-    if (!window.confirm(`Tem a certeza? ${descricao}`)) return
+    if (!(await confirmar({
+      titulo: tipo === 'produto' ? 'Eliminar o produto?' : 'Eliminar o serviço?',
+      descricao,
+      textoConfirmar: 'Eliminar',
+      destrutiva: true,
+    }))) return
 
     setError(null)
     startTransition(async () => {
@@ -38,6 +46,7 @@ export function EliminarConteudoButton({ tipo, id, empresaId }: Props) {
 
   return (
     <div className="flex flex-col items-end gap-1">
+      {modalConfirmacao}
       <Button variant="destructive" size="sm" disabled={pending} onClick={eliminar}>
         {pending ? 'A eliminar…' : 'Eliminar'}
       </Button>

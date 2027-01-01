@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { approveService, rejectService, suspendService, reactivateService } from '@/lib/actions/servicos';
 import { eliminarConteudoAdmin } from '@/lib/actions/admin-eliminacao';
 import { Button } from '@/components/ui/Button';
+import { useConfirmarAcao } from '@/components/ui/ConfirmarAcao';
 import { ActionResult } from '@/lib/actions/servicos';
 
 type EstadoServico = 'pendente' | 'aprovado' | 'rejeitado' | 'suspenso';
@@ -28,6 +29,8 @@ export function ServiceModerationActions({ serviceId, serviceTitulo, currentEsta
     setSuccess(null);
   };
 
+  const { confirmar, modalConfirmacao } = useConfirmarAcao();
+
   const handleAction = async (
     action: typeof approveService | typeof rejectService | typeof suspendService | typeof reactivateService,
     newEstado: EstadoServico,
@@ -37,8 +40,13 @@ export function ServiceModerationActions({ serviceId, serviceTitulo, currentEsta
     if (isPending) return;
 
     if (requiresConfirmation) {
-      const confirmed = window.confirm(`Tem a certeza que deseja ${actionLabel.toLowerCase()} o serviço "${serviceTitulo}"?`);
-      if (!confirmed) return;
+      const confirmado = await confirmar({
+        titulo: `${actionLabel} o serviço?`,
+        descricao: `Tem a certeza que deseja ${actionLabel.toLowerCase()} o serviço "${serviceTitulo}"?`,
+        textoConfirmar: actionLabel,
+        destrutiva: true,
+      });
+      if (!confirmado) return;
     }
 
     clearMessages();
@@ -58,7 +66,12 @@ export function ServiceModerationActions({ serviceId, serviceTitulo, currentEsta
 
   const eliminar = async () => {
     if (isPending) return;
-    if (!window.confirm('Tem certeza? Esta ação não pode ser revertida.')) return;
+    if (!(await confirmar({
+      titulo: 'Eliminar o serviço?',
+      descricao: `O serviço "${serviceTitulo}" será eliminado permanentemente. Esta ação não pode ser revertida.`,
+      textoConfirmar: 'Eliminar',
+      destrutiva: true,
+    }))) return;
 
     clearMessages();
     setIsPending(true);
@@ -90,6 +103,7 @@ export function ServiceModerationActions({ serviceId, serviceTitulo, currentEsta
 
   return (
     <div className="flex flex-wrap items-center gap-2">
+      {modalConfirmacao}
       {error && <div className="text-red-600 dark:text-red-400 text-sm" role="alert">{error}</div>}
       {success && <div className="text-green-600 dark:text-green-400 text-sm" role="status">{success}</div>}
       {acoes}

@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { aprovarVaga, rejeitarVaga, type ActionResult } from '@/lib/actions/vagas';
 import { eliminarConteudoAdmin } from '@/lib/actions/admin-eliminacao';
+import { useConfirmarAcao } from '@/components/ui/ConfirmarAcao';
 import { formatDate } from '@/lib/utils';
 
 type EstadoVaga = 'pendente' | 'aprovado' | 'rejeitado';
@@ -124,6 +125,8 @@ function VagaModerationActions({ vagaId, vagaTitulo, currentEstado, onStateChang
     setSuccess(null);
   };
 
+  const { confirmar, modalConfirmacao } = useConfirmarAcao();
+
   const handleAction = async (
     action: typeof aprovarVaga | typeof rejeitarVaga,
     newEstado: EstadoVaga,
@@ -132,8 +135,13 @@ function VagaModerationActions({ vagaId, vagaTitulo, currentEstado, onStateChang
   ) => {
     if (isPending) return;
     if (requiresConfirmation) {
-      const confirmed = window.confirm(`Tem a certeza que deseja ${actionLabel.toLowerCase()} a vaga "${vagaTitulo}"?`);
-      if (!confirmed) return;
+      const confirmado = await confirmar({
+        titulo: `${actionLabel} a vaga?`,
+        descricao: `Tem a certeza que deseja ${actionLabel.toLowerCase()} a vaga "${vagaTitulo}"?`,
+        textoConfirmar: actionLabel,
+        destrutiva: true,
+      });
+      if (!confirmado) return;
     }
     clearMessages();
     setIsPending(true);
@@ -150,7 +158,12 @@ function VagaModerationActions({ vagaId, vagaTitulo, currentEstado, onStateChang
 
   const eliminar = async () => {
     if (isPending) return;
-    if (!window.confirm('Tem certeza? Esta ação não pode ser revertida.')) return;
+    if (!(await confirmar({
+      titulo: 'Eliminar a vaga?',
+      descricao: `A vaga "${vagaTitulo}" será eliminada permanentemente. Esta ação não pode ser revertida.`,
+      textoConfirmar: 'Eliminar',
+      destrutiva: true,
+    }))) return;
     clearMessages();
     setIsPending(true);
     const result = await eliminarConteudoAdmin('vaga', vagaId);
@@ -175,6 +188,7 @@ function VagaModerationActions({ vagaId, vagaTitulo, currentEstado, onStateChang
 
   return (
     <div className="flex flex-wrap items-center gap-2">
+      {modalConfirmacao}
       {error && <div className="text-red-600 dark:text-red-400 text-sm" role="alert">{error}</div>}
       {success && <div className="text-green-600 dark:text-green-400 text-sm" role="status">{success}</div>}
       {acoes}

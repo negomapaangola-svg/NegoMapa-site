@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button'
 import { aprovarEmpresa, rejeitarEmpresa, suspenderEmpresa } from '@/lib/actions/empresas'
 import { eliminarConteudoAdmin } from '@/lib/actions/admin-eliminacao'
 import { useToast } from '@/components/ui/ToastProvider'
+import { useConfirmarAcao } from '@/components/ui/ConfirmarAcao'
 
 type Props = { empresaId: string; isApproved: boolean }
 
@@ -13,6 +14,7 @@ export function EmpresaAdminActions({ empresaId, isApproved }: Props) {
   const { toast } = useToast()
   const [pending, startTransition] = React.useTransition()
   const [eliminado, setEliminado] = React.useState(false)
+  const { confirmar, modalConfirmacao } = useConfirmarAcao()
 
   function run(action: (id: string) => Promise<{ success: boolean; error?: string }>) {
     startTransition(async () => {
@@ -52,8 +54,23 @@ export function EmpresaAdminActions({ empresaId, isApproved }: Props) {
     })
   }
 
-  function eliminar() {
-    if (!window.confirm('Tem certeza? Esta ação não pode ser revertida.')) return
+  async function suspender() {
+    if (!(await confirmar({
+      titulo: 'Suspender a empresa?',
+      descricao: 'A empresa deixará de estar visível na plataforma até ser aprovada novamente.',
+      textoConfirmar: 'Suspender',
+      destrutiva: true,
+    }))) return
+    run(suspenderEmpresa)
+  }
+
+  async function eliminar() {
+    if (!(await confirmar({
+      titulo: 'Eliminar a empresa?',
+      descricao: 'Esta ação não pode ser revertida.',
+      textoConfirmar: 'Eliminar',
+      destrutiva: true,
+    }))) return
     startTransition(async () => {
       try {
         const result = await eliminarConteudoAdmin('empresa', empresaId)
@@ -74,10 +91,11 @@ export function EmpresaAdminActions({ empresaId, isApproved }: Props) {
 
   return (
     <div className="flex w-full flex-col gap-2 sm:w-auto">
+      {modalConfirmacao}
       {isApproved ? (
         <div className="flex flex-col gap-2 sm:flex-row">
           <span className="self-center text-sm font-semibold text-green-700 dark:text-green-400">Aprovada</span>
-          <Button variant="destructive" size="sm" disabled={pending} onClick={() => run(suspenderEmpresa)} className="min-h-10 w-full sm:w-auto">Suspender</Button>
+          <Button variant="destructive" size="sm" disabled={pending} onClick={suspender} className="min-h-10 w-full sm:w-auto">Suspender</Button>
         </div>
       ) : (
         <div className="flex flex-col gap-2 sm:flex-row">

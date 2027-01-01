@@ -6,6 +6,7 @@ import { PROVINCIAS_ANGOLA } from '@/lib/listas-selecao'
 import { PedidoServico, ServicoParaPedido, cancelarPedido, criarPedido } from '@/lib/actions/pedidos-servico'
 import { formatDate } from '@/lib/utils'
 import { useToast } from '@/components/ui/ToastProvider'
+import { useConfirmarAcao } from '@/components/ui/ConfirmarAcao'
 
 import { MosaicoSelect } from '@/components/ui/MosaicoSelect'
 type Props = {
@@ -71,8 +72,16 @@ export function PedidosCliente({ pedidos, prefill = null }: Props) {
     })
   }
 
-  function cancelar(pedido: PedidoServico) {
-    if (!window.confirm(`Cancelar o pedido "${pedido.titulo}"? Esta ação não pode ser desfeita.`)) return
+  const { confirmar, modalConfirmacao } = useConfirmarAcao()
+
+  async function cancelar(pedido: PedidoServico) {
+    if (!(await confirmar({
+      titulo: 'Cancelar o pedido?',
+      descricao: `O pedido "${pedido.titulo}" será cancelado. Esta ação não pode ser desfeita.`,
+      textoConfirmar: 'Cancelar pedido',
+      textoCancelar: 'Voltar',
+      destrutiva: true,
+    }))) return
     setFeedback(null)
     startTransition(async () => {
       const resultado = await cancelarPedido(pedido.id)
@@ -88,6 +97,7 @@ export function PedidosCliente({ pedidos, prefill = null }: Props) {
 
   return (
     <div className="space-y-10">
+      {modalConfirmacao}
       <form ref={formRef} onSubmit={submeter} className="space-y-5" aria-labelledby="novo-pedido-titulo">
         <h2 id="novo-pedido-titulo" className="text-xl font-semibold text-ink dark:text-cream">Novo pedido</h2>
 

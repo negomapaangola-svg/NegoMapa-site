@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/Button'
 import { encerrarVaga } from '@/lib/actions/vagas'
+import { useConfirmarAcao } from '@/components/ui/ConfirmarAcao'
 
 type Props = {
   vagaId: string
@@ -19,8 +20,15 @@ export function VagaActions({ vagaId, vagaSlug, empresaId, estado, encerradaEm }
   const [pending, startTransition] = React.useTransition()
   const [error, setError] = React.useState<string | null>(null)
 
-  function fechar() {
-    if (!window.confirm('Tem a certeza de que pretende encerrar esta vaga? Deixará de aparecer na pesquisa e de aceitar candidaturas.')) return
+  const { confirmar, modalConfirmacao } = useConfirmarAcao()
+
+  async function fechar() {
+    if (!(await confirmar({
+      titulo: 'Encerrar esta vaga?',
+      descricao: 'Deixará de aparecer na pesquisa e de aceitar candidaturas.',
+      textoConfirmar: 'Encerrar vaga',
+      destrutiva: true,
+    }))) return
     setError(null)
     startTransition(async () => {
       const result = await encerrarVaga(vagaId, empresaId)
@@ -34,6 +42,7 @@ export function VagaActions({ vagaId, vagaSlug, empresaId, estado, encerradaEm }
 
   return (
     <div className="flex flex-col items-start gap-2 sm:items-end">
+      {modalConfirmacao}
       {estado === 'aprovado' && !encerradaEm && (
         <Link href={`/vaga/${vagaSlug}`}>
           <Button variant="outline" size="sm">Ver detalhe</Button>

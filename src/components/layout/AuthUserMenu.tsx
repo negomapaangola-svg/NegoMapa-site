@@ -1,6 +1,8 @@
 'use client'
 
 import { FormSubmitButton } from '@/components/ui/FormSubmitButton'
+import { FormConfirmado } from '@/components/ui/ConfirmarAcao'
+import { CONFIRMAR_TERMINAR_SESSAO } from '@/lib/confirmacoes'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -82,7 +84,7 @@ export function AuthUserMenu({ variante = 'cabecalho', onNavigate }: { variante?
           {(['claro', 'escuro', 'sistema'] as const).map((opcao) => <button key={opcao} type="button" aria-pressed={tema === opcao} onClick={() => { definirTema(opcao); setTema(opcao) }} className={`rounded-lg px-2 py-2 text-xs capitalize focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 ${tema === opcao ? 'bg-orange-500/15 font-semibold text-orange-700 dark:text-orange-300' : 'hover:bg-cream dark:hover:bg-white/10'}`}>{opcao === 'sistema' ? 'Sistema' : opcao}</button>)}
         </div>
         <div className="my-2 border-t border-card-border" />
-        <form action={logoutAction}><FormSubmitButton className="w-full rounded-lg px-3 py-2.5 text-left text-sm font-medium text-red-700 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 dark:text-red-300 dark:hover:bg-red-950/30" pendingText="A terminar sessão…">Terminar sessão</FormSubmitButton></form>
+        <FormConfirmado action={logoutAction} confirmacao={CONFIRMAR_TERMINAR_SESSAO}><FormSubmitButton className="w-full rounded-lg px-3 py-2.5 text-left text-sm font-medium text-red-700 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 dark:text-red-300 dark:hover:bg-red-950/30" pendingText="A terminar sessão…">Terminar sessão</FormSubmitButton></FormConfirmado>
       </div>}
     </div>
   }
@@ -93,7 +95,7 @@ export function AuthUserMenu({ variante = 'cabecalho', onNavigate }: { variante?
       if (!itens.length) return null
       return <section key={grupo.id} aria-labelledby={`menu-${grupo.id}`}>
         <h2 id={`menu-${grupo.id}`} className="px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-cream-text/70">{grupo.titulo}</h2>
-        <ul className="space-y-1">{itens.map((item) => <li key={item.id}>{item.id === 'sair' ? <form action={logoutAction}><FormSubmitButton className={`${classeLink} w-full text-left`} pendingText="A sair…">Sair</FormSubmitButton></form> : link(item)}</li>)}</ul>
+        <ul className="space-y-1">{itens.map((item) => <li key={item.id}>{item.id === 'sair' ? <FormConfirmado action={logoutAction} confirmacao={CONFIRMAR_TERMINAR_SESSAO}><FormSubmitButton className={`${classeLink} w-full text-left`} pendingText="A sair…">Sair</FormSubmitButton></FormConfirmado> : link(item)}</li>)}</ul>
       </section>
     })}
     <section aria-labelledby="menu-tema">
