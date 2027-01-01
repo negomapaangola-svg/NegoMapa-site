@@ -76,7 +76,6 @@ export function SettingsSheet({ title = 'Filtros', activeCount = 0, children, cl
         <FolhaInferior
           rotulo={activeCount > 0 ? `${title} (${activeCount})` : title}
           titulo={title}
-          icone="pin"
         >
           {children}
         </FolhaInferior>
