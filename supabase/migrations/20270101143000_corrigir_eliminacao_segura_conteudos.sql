@@ -199,6 +199,60 @@ BEGIN
 END;
 $function$;
 
+
+-- Profissionais também podem eliminar os próprios serviços, preservando pedidos e avaliações.
+CREATE OR REPLACE FUNCTION public.eliminar_servico_profissional(p_servico_id uuid)
+RETURNS boolean
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO ''
+AS $function$
+DECLARE
+  v_user uuid := auth.uid();
+  v_profissional_id uuid;
+BEGIN
+  IF v_user IS NULL OR NOT EXISTS (
+    SELECT 1 FROM public.profiles p
+    WHERE p.id = v_user AND p.is_active IS TRUE
+  ) THEN
+    RAISE EXCEPTION 'SESSAO_INVALIDA' USING ERRCODE = '42501';
+  END IF;
+
+  SELECT pr.id INTO v_profissional_id
+  FROM public.profissionais pr
+  WHERE pr.user_id = v_user
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'ACESSO_NEGADO' USING ERRCODE = '42501';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.servicos s
+    WHERE s.id = p_servico_id
+      AND s.profissional_id = v_profissional_id
+      AND s.company_id IS NULL
+  ) THEN
+    RAISE EXCEPTION 'REGISTO_NAO_ENCONTRADO' USING ERRCODE = 'P0002';
+  END IF;
+
+  ALTER TABLE public.pedidos_servico DISABLE TRIGGER pedidos_servico_validar_servico;
+  UPDATE public.pedidos_servico
+    SET servico_id = NULL
+    WHERE servico_id = p_servico_id;
+  ALTER TABLE public.pedidos_servico ENABLE TRIGGER pedidos_servico_validar_servico;
+
+  UPDATE public.avaliacoes SET servico_id = NULL WHERE servico_id = p_servico_id;
+  UPDATE public.denuncias SET servico_id = NULL WHERE servico_id = p_servico_id;
+  DELETE FROM public.servicos WHERE id = p_servico_id AND profissional_id = v_profissional_id;
+
+  RETURN true;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.eliminar_servico_profissional(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.eliminar_servico_profissional(uuid) TO authenticated;
+
 -- A administração segue exactamente as mesmas regras de preservação.
 CREATE OR REPLACE FUNCTION public.admin_eliminar_conteudo(
   p_entity_type text,
