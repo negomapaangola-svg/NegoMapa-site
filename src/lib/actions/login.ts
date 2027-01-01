@@ -37,11 +37,24 @@ export async function loginAction(formData: FormData) {
 
   const { data: profile, error: profileError } = await supabase
     .from('profiles')
-    .select('account_status')
+    .select('account_status,account_type')
     .eq('id', data.user.id)
     .maybeSingle()
 
   const status = profile?.account_status ?? 'active'
+
+  if (profile?.account_type === null || profile?.account_type === undefined) {
+    const { data: candidatura, error: candidaturaError } = await supabase.rpc('my_account_application_status')
+    if (candidaturaError) {
+      await supabase.auth.signOut({ scope: 'local' })
+      return { error: 'Não foi possível consultar o estado da candidatura. Tente novamente.' }
+    }
+    if (candidatura) redirect('/estado-candidatura')
+    redirect('/escolher-tipo')
+  }
+
+  const { data: estadoCandidatura } = await supabase.rpc('my_account_application_status')
+  if (estadoCandidatura?.status === 'approved') redirect('/estado-candidatura?aprovado=1')
 
   if (status === 'deactivated') {
     redirect(`/reativar-conta?redirectTo=${encodeURIComponent(redirectTo)}`)
