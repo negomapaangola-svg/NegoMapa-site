@@ -4,29 +4,68 @@ import { readFile } from 'node:fs/promises'
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8')
 
-test('cadastro directo escolhe apenas cliente e exige conta activa antes do formulário', async () => {
-  const page = await read('../src/app/cadastrar-empresa/page.tsx')
-  const action = await read('../src/lib/actions/perfil-pessoal.ts')
+test('cadastro cliente exige nome, morada e telefone antes de atribuir o papel', async () => {
+  const form = await read('../src/app/registar/_components/RegistarForm.tsx')
   const callback = await read('../src/app/auth/callback/route.ts')
-  const companyAction = await read('../src/lib/actions/conversao-conta.ts')
+  const migration = await read('../supabase/migrations/20270101100000_separar_candidaturas_de_contas_cliente.sql')
+  const profile = await read('../src/app/conta/perfil/page.tsx')
 
-  assert.ok(page.includes('await escolherTipoConta("cliente")'))
-  assert.ok(page.includes('await verificarPodeCriarEmpresa()'))
-  assert.ok(callback.includes("safeNext === '/cadastrar-empresa'"))
-  assert.ok(callback.includes("perfilActualizado?.account_type === 'cliente'"))
-  assert.ok(callback.includes("perfilActualizado.account_status === 'active'"))
-  assert.ok(action.includes("perfil.account_status !== 'active'"))
-  assert.ok(companyAction.includes("perfil.account_status !== 'active'"))
+  for (const field of ['nomeCliente', 'moradaCliente', 'telefoneCliente']) assert.ok(form.includes(field))
+  assert.ok(form.includes('required disabled={a_submeter}'))
+  assert.ok(form.includes("finalizarCadastroClienteInicial({ nome: nomeCliente, morada: moradaCliente, telefone: telefoneCliente })"))
+  assert.ok(callback.includes("if (tipoRegisto === 'cliente')"))
+  assert.ok(callback.includes("complete_customer_signup"))
+  assert.ok(migration.includes("p_morada text"))
+  assert.ok(profile.includes('A conta de cliente utiliza apenas nome, morada e telefone.'))
 })
 
-test('submissão mantém aprovação administrativa e remove uploads quando falha', async () => {
-  const page = await read('../src/app/cadastrar-empresa/page.tsx')
-  const companyAction = await read('../src/lib/actions/conversao-conta.ts')
+test('profissional e empresa submetem candidatura sem se tornarem clientes', async () => {
+  const form = await read('../src/app/registar/_components/RegistarForm.tsx')
+  const callback = await read('../src/app/auth/callback/route.ts')
+  const professional = await read('../src/lib/actions/profissional-painel.ts')
+  const company = await read('../src/lib/actions/conversao-conta.ts')
+  const migration = await read('../supabase/migrations/20270101100000_separar_candidaturas_de_contas_cliente.sql')
 
-  assert.ok(companyAction.includes("rpc('create_company_profile_and_request'"))
-  assert.ok(page.includes('storage.from("empresas-logos").remove([logoPath])'))
-  assert.ok(page.includes('storage.from("documentos-privados").remove([docPath])'))
-  assert.match(page, /if \(!resultado\.success\)[\s\S]*?await limparUploadsOrfaos\(\)/)
-  assert.ok(page.includes('empresaCriada = true'))
-  assert.ok(page.includes('if (!empresaCriada) await limparUploadsOrfaos()'))
+  assert.ok(form.includes("tipo === 'profissional' ? '/cadastrar-profissional' : '/cadastrar-empresa'"))
+  assert.ok(callback.includes("tipoRegisto === 'profissional'"))
+  assert.ok(callback.includes("tipoRegisto === 'empresa'"))
+  assert.ok(!callback.includes("escolherTipoConta('cliente')"))
+  assert.ok(professional.includes("perfilConta?.account_type !== null"))
+  assert.ok(company.includes("perfil?.account_type !== null"))
+  assert.ok(migration.includes("account_type is null"))
+})
+
+test('login encaminha pendentes e rejeitados para a página de estado', async () => {
+  const login = await read('../src/lib/actions/login.ts')
+  const status = await read('../src/app/estado-candidatura/page.tsx')
+  const migration = await read('../supabase/migrations/20270101100000_separar_candidaturas_de_contas_cliente.sql')
+
+  assert.ok(login.includes("rpc('my_account_application_status')"))
+  assert.ok(login.includes("redirect('/estado-candidatura')"))
+  assert.ok(status.includes('Candidatura pendente'))
+  assert.ok(status.includes('Motivo da rejeição'))
+  assert.ok(status.includes('Editar e enviar novamente'))
+  assert.ok(status.includes('Entrar na minha conta'))
+  assert.ok(migration.includes('my_account_application_status'))
+})
+
+test('rejeição elimina dados profissionais e empresariais e mantém motivo no pedido', async () => {
+  const migration = await read('../supabase/migrations/20270101100000_separar_candidaturas_de_contas_cliente.sql')
+  const companyAction = await read('../src/lib/actions/empresas.ts')
+  const professionalAction = await read('../src/lib/actions/profissionais-admin.ts')
+  const storage = await read('../src/lib/storage-admin.ts')
+
+  assert.ok(migration.includes("delete from public.profissionais where user_id = v_request.user_id"))
+  assert.ok(migration.includes("delete from public.companies where user_id = v_request.user_id"))
+  assert.ok(migration.includes("review_reason = btrim(p_reason)"))
+  assert.ok(companyAction.includes("rpc('admin_rejeitar_empresa'"))
+  assert.ok(professionalAction.includes("rpc('admin_avaliar_profissional'"))
+  assert.ok(storage.includes("admin.storage.from(bucket).remove"))
+})
+
+test('aprovação só atribui o tipo solicitado e activa o perfil correspondente', async () => {
+  const migration = await read('../supabase/migrations/20270101110000_sincronizar_aprovacao_candidaturas.sql')
+  assert.ok(migration.includes("account_type = v_request.requested_account_type"))
+  assert.ok(migration.includes("set estado = 'aprovado'"))
+  assert.ok(migration.includes("set is_approved = true"))
 })
