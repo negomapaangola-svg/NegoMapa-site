@@ -18,7 +18,10 @@ export function EliminarConteudoButton({ tipo, id, empresaId }: Props) {
   const [warning, setWarning] = React.useState<string | null>(null)
 
   function eliminar() {
-    if (!window.confirm('Tem certeza? Esta ação não pode ser revertida.')) return
+    const mensagem = tipo === 'servico'
+      ? 'O serviço deixará de estar disponível. Pedidos, avaliações e denúncias anteriores serão preservados sem ligação ao serviço. Esta acção não pode ser revertida.'
+      : 'O produto deixará de estar disponível. Pedidos anteriores serão preservados sem ligação ao produto. As imagens serão removidas. Esta acção não pode ser revertida.'
+    if (!window.confirm(mensagem)) return
 
     setError(null)
     setWarning(null)
