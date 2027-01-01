@@ -90,7 +90,7 @@ export async function criarPerfilProfissional(dados: DadosCadastroProfissional):
   if (await isAdmin()) return { success: false, error: 'Contas administrativas não podem criar perfis profissionais.' }
   if (!dados || typeof dados !== 'object') return { success: false, error: 'Os dados enviados são inválidos.' }
 
-  // A conversão só é permitida a contas cliente sem qualquer perfil associado.
+  // Só identidades sem tipo de conta podem candidatar-se; contas cliente não se convertem.
   const { data: perfilConta, error: erroConta } = await supabase
     .from('profiles')
     .select('account_type,is_active,account_status')
