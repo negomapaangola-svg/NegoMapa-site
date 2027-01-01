@@ -109,7 +109,7 @@ test('cadastro empresarial isola rascunhos por utilizador e persiste campos V2 s
   assert.ok(action.includes('website = typeof dados.website'))
   assert.ok(action.includes('documentoPath.startsWith(`${user.id}/`)'))
   assert.ok(action.includes('new Set(categorias).size !== categorias.length'))
-  assert.ok(steps.includes('A faixa de preço ainda não é guardada'))
+  assert.ok(steps.includes('As categorias e a faixa de preço são guardadas com o registo da empresa.'))
 })
 
 test('cadastro empresarial valida URL, legalização e categorias no servidor', async () => {
