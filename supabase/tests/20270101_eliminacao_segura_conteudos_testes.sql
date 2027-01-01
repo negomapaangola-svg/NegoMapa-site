@@ -26,6 +26,11 @@ BEGIN
     RAISE EXCEPTION 'FALHA: pedidos empresariais de serviço não preservam snapshots com SET NULL';
   END IF;
 
+  IF NOT has_function_privilege('authenticated', 'public.eliminar_servico_profissional(uuid)', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.eliminar_servico_profissional(uuid)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'FALHA: privilégios inesperados em eliminar_servico_profissional';
+  END IF;
+
   SELECT lower(pg_get_functiondef('public.admin_eliminar_conteudo(text,uuid)'::regprocedure))
     INTO v_admin_def;
   IF position('delete from public.candidaturas' IN v_admin_def) > 0
