@@ -105,6 +105,26 @@ export async function eliminarServico(servicoId: string, companyId: string): Pro
   return { success: true }
 }
 
+export async function eliminarServicoProfissional(servicoId: string): Promise<ActionResult> {
+  if (!idValido(servicoId)) return { success: false, error: 'Serviço inválido.' }
+
+  const supabase = await createSupabaseServerClient()
+  const { error } = await supabase.rpc('eliminar_servico_profissional', {
+    p_servico_id: servicoId,
+  })
+
+  if (error) {
+    registarErro('Erro ao eliminar serviço profissional:', error)
+    if (error.message.includes('REGISTO_NAO_ENCONTRADO')) return { success: false, error: 'Serviço não encontrado ou já eliminado.' }
+    return { success: false, error: 'Não foi possível eliminar o serviço. Os pedidos e o histórico dos clientes foram protegidos.' }
+  }
+
+  revalidatePath('/conta/conteudo')
+  revalidatePath('/servicos')
+  revalidatePath('/conta')
+  return { success: true }
+}
+
 export async function eliminarProduto(produtoId: string, companyId: string): Promise<ActionResult> {
   if (!idValido(produtoId) || !idValido(companyId)) return { success: false, error: 'Produto ou empresa inválidos.' }
   const company = await obterEmpresaAutorizada(companyId)
