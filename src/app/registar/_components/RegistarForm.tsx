@@ -171,7 +171,8 @@ export function RegistarForm({ destino, tipoInicial }: Props) {
       if (tipo === 'cliente') {
         const resultado = await finalizarCadastroClienteInicial({ nome: nomeCliente, morada: moradaCliente, telefone: telefoneCliente })
         if (!resultado.ok) {
-          setErro(resultado.message)
+          router.replace('/cadastrar-cliente?erro=cadastro')
+          router.refresh()
           return
         }
         destinoFinal = '/conta'
