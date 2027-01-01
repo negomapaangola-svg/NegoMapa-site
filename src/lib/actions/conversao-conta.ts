@@ -37,8 +37,8 @@ async function validarClienteSemPerfil(supabase: Awaited<ReturnType<typeof creat
     console.error('Falha ao validar tipo de conta. Código:', perfilError.code)
     return { ok: false as const, message: 'Não foi possível validar a sua conta. Tente novamente.' }
   }
-  if (perfil?.account_type !== 'cliente' || perfil.account_status !== 'active' || perfil.is_active !== true) {
-    return { ok: false as const, message: 'Apenas contas de cliente sem perfil associado podem criar uma empresa.' }
+  if (perfil?.account_type !== null || perfil.account_status !== 'active' || perfil.is_active !== true) {
+    return { ok: false as const, message: 'A candidatura empresarial exige uma identidade sem tipo de conta.' }
   }
   const [profissional, empresa] = await Promise.all([
     supabase.from('profissionais').select('id').eq('user_id', userId).limit(1).maybeSingle(),
