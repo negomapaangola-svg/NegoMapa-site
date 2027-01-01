@@ -15,9 +15,11 @@ export function AdminConteudosClient({
   initialRows: Row[]
 }) {
   const [rows, setRows] = useState<Row[]>(initialRows)
+  const [warning, setWarning] = useState<string | null>(null)
 
-  const handleEliminado = (id: string) => {
+  const handleEliminado = (id: string, aviso?: string) => {
     setRows((prev) => prev.filter((row) => row.id !== id))
+    setWarning(aviso ?? null)
   }
 
   if (rows.length === 0) {
@@ -25,7 +27,9 @@ export function AdminConteudosClient({
   }
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="space-y-3">
+      {warning && <p role="status" className="rounded-lg border border-amber-300 px-4 py-3 text-sm text-amber-800 dark:border-amber-700 dark:text-amber-300">{warning}</p>}
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {rows.map((row) => (
         <article key={row.id} className="rounded-lg bg-white p-5 ring-1 ring-black/5 dark:bg-slate-900 dark:ring-white/10">
           <div className="flex items-start justify-between gap-3">
@@ -37,6 +41,7 @@ export function AdminConteudosClient({
           {tipo === 'produtos' && <AdminProdutoDeleteButton produtoId={row.id} onEliminado={handleEliminado} />}
         </article>
       ))}
+      </div>
     </div>
   )
 }
