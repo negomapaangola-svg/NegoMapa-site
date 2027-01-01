@@ -65,7 +65,7 @@ export default async function ConteudosEmpresaPage({ searchParams }: { searchPar
                     <li key={servico.id} className="flex items-center justify-between gap-3 py-3">
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium text-ink dark:text-cream">{servico.titulo}</p>
-                        <p className="text-xs text-neutral-500 dark:text-neutral-400">Estado: {servico.estado}</p>
+                        <p className="text-xs text-neutral-500 dark:text-neutral-400">Estado: {servico.estado === 'aprovado' ? 'Publicado' : servico.estado === 'pendente' ? 'Em análise' : servico.estado === 'rejeitado' ? 'Rejeitado' : servico.estado === 'suspenso' ? 'Suspenso' : servico.estado}</p>
                       </div>
                       <EliminarConteudoButton tipo="servico" id={servico.id} empresaId={company.id} />
                     </li>
