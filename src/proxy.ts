@@ -72,8 +72,13 @@ export async function proxy(request: NextRequest) {
 
   // Administradores não escolhem tipo de conta: sem esta excepção, /admin e
   // /escolher-tipo redirecionam-se mutuamente. Só se consulta para contas sem tipo.
-  const { data: eAdmin, error: adminError } = await supabase.rpc('is_admin')
-  if (!adminError && eAdmin === true) return supabaseResponse
+  // A primeira fase da sessão administrativa ainda é aal1. is_admin() exige aal2
+  // e faria o proxy enviar o administrador para /escolher-tipo antes do MFA.
+  // is_admin_papel() reconhece o papel activo sem conceder acesso ao painel;
+  // o AdminLayout continua a exigir aal2 antes de renderizar qualquer conteúdo.
+  const { data: eAdmin, error: adminError } = await supabase.rpc('is_admin_papel')
+  if (adminError) return supabaseResponse
+  if (eAdmin === true) return supabaseResponse
 
   const destino = request.nextUrl.clone()
   destino.pathname = '/escolher-tipo'
