@@ -90,17 +90,25 @@ async function getService(slug: string): Promise<ServiceDetail | null> {
 async function getRelatedServices(service: ServiceDetail): Promise<RelatedService[]> {
   if (!service.categoria?.id) return [];
 
-  const professionalIds = await obterIdsProfissionaisPublicos();
-  if (professionalIds.length === 0) return [];
-
   const supabase = await createSupabaseServerClient();
+  const [professionalIds, companiesResult] = await Promise.all([
+    obterIdsProfissionaisPublicos(),
+    supabase.from('empresas_publicas').select('id'),
+  ]);
+  const companyIds = (companiesResult.data ?? []).map((empresa) => empresa.id as string);
+  const owners = [
+    ...(professionalIds.length ? [`profissional_id.in.(${professionalIds.join(',')})`] : []),
+    ...(companyIds.length ? [`company_id.in.(${companyIds.join(',')})`] : []),
+  ];
+  if (owners.length === 0) return [];
+
   const { data, error } = await supabase
     .from('servicos')
     .select('id,slug,titulo,preco,preco_tipo,provincia,municipio')
     .eq('estado', 'aprovado')
     .eq('categoria_id', service.categoria.id)
     .neq('id', service.id)
-    .in('profissional_id', professionalIds)
+    .or(owners.join(','))
     .order('created_at', { ascending: false })
     .limit(3);
 
