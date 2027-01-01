@@ -1,6 +1,7 @@
 'use client';
 
 import { FormSubmitButton } from '@/components/ui/FormSubmitButton'
+import { IconeUI, type IconeUIName } from '@/components/ui/IconeUI'
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import Link from 'next/link';
 import { logoutAction } from '@/lib/actions/logout';
@@ -9,42 +10,21 @@ import { GRUPOS_MENU_MOBILE, ITENS_NAVEGACAO, podeVerItem, type ItemNavegacao } 
 
 type Contexto = Awaited<ReturnType<typeof obterContextoNavegacao>>;
 
-const ICONES: Record<string, ReactNode> = {
-  inicio: <><path d="m3 10 9-7 9 7" /><path d="M5 9v11h14V9M9 20v-7h6v7" /></>,
-  descobrir: <><circle cx="11" cy="11" r="7" /><path d="m16 16 5 5M11 7v4l3 2" /></>,
-  servicos: <><path d="m14.7 6.3 3-3a5 5 0 0 1-6.4 6.4L5 16l3 3 6.3-6.3a5 5 0 0 1 6.4-6.4l-3 3-3-3Z" /><path d="m4 20 2-2" /></>,
-  profissionais: <><circle cx="12" cy="8" r="3.5" /><path d="M5 21v-2a7 7 0 0 1 14 0v2Z" /></>,
-  empresas: <><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M9 7h2m2 0h2M9 11h2m2 0h2M10 21v-5h4v5" /></>,
-  produtos: <><path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="M3 8v9l9 5 9-5V8M12 13v9" /></>,
-  vagas: <><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18m-11 0v2h4v-2" /></>,
-  'publicar-servico': <><path d="m15 5 4 4M4 20l4-.8L19 8a2.8 2.8 0 0 0-4-4L4 15l-.0 5Z" /><path d="M13 20h8" /></>,
-  'publicar-vaga': <><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" /><path d="M14 3v6h5M9 14h6m-6 4h6" /></>,
-  'cadastrar-empresa': <><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M9 7h2m2 0h2M9 11h2m2 0h2M10 21v-5h4v5" /></>,
-  'cadastrar-profissional': <><circle cx="12" cy="8" r="3.5" /><path d="M5 21v-2a7 7 0 0 1 14 0v2Z" /><path d="M19 5v4m-2-2h4" /></>,
-  entrar: <><path d="M10 17l5-5-5-5m5 5H3" /><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7" /></>,
-  registar: <><circle cx="9" cy="8" r="3.5" /><path d="M3 21v-2a6 6 0 0 1 12 0v2m4-13v6m-3-3h6" /></>,
-  configuracoes: <><circle cx="12" cy="12" r="3" /><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z" transform="translate(-1 -1) scale(1.08)" /></>,
-  perfil: <><circle cx="12" cy="8" r="3.5" /><path d="M5 21v-2a7 7 0 0 1 14 0v2Z" /></>,
-  candidaturas: <><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" /><path d="M14 3v6h5M9 14h6m-6 4h6" /></>,
-  mensagens: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></>,
-  pedidos: <><path d="M8 4h11v17H5V4h3Zm0-2h8v4H8z" /><path d="M9 11h6m-6 4h6" /></>,
-  notificacoes: <><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12h4" /></>,
-  preferencias: <><circle cx="12" cy="12" r="3" /><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z" transform="translate(-1 -1) scale(1.08)" /></>,
-  'painel-profissional': <><path d="m14.7 6.3 3-3a5 5 0 0 1-6.4 6.4L5 16l3 3 6.3-6.3a5 5 0 0 1 6.4-6.4l-3 3-3-3Z" /></>,
-  'painel-empresa': <><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M9 7h2m2 0h2M9 11h2m2 0h2M10 21v-5h4v5" /></>,
-  administracao: <><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" /><path d="m9 12 2 2 4-4" /></>,
-  sair: <><path d="m14 7 5 5-5 5m5-5H8" /><path d="M11 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6" /></>,
-  contacto: <><path d="M5 4h4l2 5-3 2a15 15 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" /></>,
-  termos: <><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" /><path d="M14 3v6h5M9 14h6m-6 4h6" /></>,
-  privacidade: <><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3" /></>,
-  cookies: <><path d="M20 13a8 8 0 1 1-9-9 5 5 0 0 0 9 9Z" /><path d="M8 11h.01M12 15h.01M14 8h.01" /></>,
-  'regras-empresas': <><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" /><path d="M14 3v6h5M9 14h6m-6 4h6" /></>,
-  'regras-profissionais': <><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" /><path d="M14 3v6h5M9 14h6m-6 4h6" /></>,
+const ICONES_MENU: Record<string, IconeUIName> = {
+  inicio: 'home', descobrir: 'compass', servicos: 'wrench', profissionais: 'user',
+  empresas: 'building', produtos: 'package', vagas: 'briefcase', 'publicar-servico': 'edit',
+  'publicar-vaga': 'file', 'cadastrar-empresa': 'building', 'cadastrar-profissional': 'user-plus',
+  entrar: 'log-in', registar: 'user-plus', configuracoes: 'settings', perfil: 'user',
+  candidaturas: 'file', mensagens: 'mail', pedidos: 'clipboard', notificacoes: 'bell',
+  preferencias: 'settings', 'painel-profissional': 'wrench', 'painel-empresa': 'building',
+  administracao: 'shield', sair: 'log-out', contacto: 'phone', termos: 'file',
+  privacidade: 'lock', cookies: 'cookie', 'regras-empresas': 'file', 'regras-profissionais': 'file',
+  'pedidos-empresa': 'clipboard', 'eliminar-conta': 'user',
 };
 
 function IconeMenu({ id }: { id: string }) {
   return <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-500/10 text-orange-700 dark:bg-orange-400/10 dark:text-orange-300">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">{ICONES[id] ?? <><circle cx="12" cy="12" r="8" /><path d="M12 8v8m-4-4h8" /></>}</svg>
+    <IconeUI name={ICONES_MENU[id] ?? 'plus'} size={20} strokeWidth={1.7} />
   </span>;
 }
 
