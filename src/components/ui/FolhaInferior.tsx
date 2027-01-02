@@ -119,7 +119,7 @@ export function FolhaInferior({ rotulo, icone, resumo, titulo, children, id, des
         onAnimationEnd={(evento) => { if (evento.target === evento.currentTarget && aFechar) concluirFecho() }}
         onClick={(evento) => { if (evento.target === evento.currentTarget) fechar() }}
         data-closing={aFechar ? 'true' : undefined}
-        className="bottom-sheet-dialog fixed inset-x-0 bottom-0 top-auto mx-auto mb-0 mt-auto flex max-h-[90dvh] w-full max-w-xl flex-col overflow-hidden overscroll-contain rounded-t-2xl border-0 bg-white p-0 text-left text-ink shadow-2xl backdrop:bg-black/55 backdrop:backdrop-blur-[2px] dark:bg-neutral-900 dark:text-cream sm:rounded-2xl">
+        className="bottom-sheet-dialog fixed inset-x-0 bottom-0 top-auto mx-auto mb-0 mt-auto hidden open:flex max-h-[90dvh] w-full max-w-xl flex-col overflow-hidden overscroll-contain rounded-t-2xl border-0 bg-white p-0 text-left text-ink shadow-2xl backdrop:bg-black/55 backdrop:backdrop-blur-[2px] dark:bg-neutral-900 dark:text-cream sm:rounded-2xl">
         <div className="shrink-0 touch-pan-y border-b border-card-border bg-white px-4 pb-3 pt-2 dark:bg-neutral-900"
           onPointerDown={iniciarArrasto} onPointerUp={terminarArrasto} onPointerCancel={() => { toqueInicial.current = null }}>
           <div className="mx-auto mb-2 h-1.5 w-11 rounded-full bg-neutral-300 dark:bg-neutral-600" aria-hidden="true" />
