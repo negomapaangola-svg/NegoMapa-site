@@ -64,7 +64,20 @@ export async function proxy(request: NextRequest) {
     return supabaseResponse
   }
 
-  if (path === '/escolher-tipo' || path.startsWith('/auth') || path.startsWith('/api') || path === '/logout') {
+  // Contas sem tipo precisam destas rotas para concluir a escolha e os cadastros iniciais.
+  // Sem elas, o redireccionamento para /escolher-tipo cria um ciclo: o botão navega e volta atrás.
+  // Cada página continua a validar a sessão e o estado da conta.
+  const rotasSemTipo = [
+    '/escolher-tipo',
+    '/cadastrar-cliente',
+    '/cadastrar-profissional',
+    '/cadastrar-empresa',
+    '/estado-candidatura',
+  ]
+  if (
+    rotasSemTipo.some((rota) => path === rota || path.startsWith(rota + '/')) ||
+    path.startsWith('/auth') || path.startsWith('/api') || path === '/logout'
+  ) {
     return supabaseResponse
   }
 
