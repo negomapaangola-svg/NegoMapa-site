@@ -14,6 +14,8 @@ import { LocalizacaoPrestadorForm } from '@/components/localizacao/LocalizacaoPr
 import { DashboardMetric } from '@/components/ui/DashboardMetric'
 import { EliminarEmpresaButton } from './_components/EliminarEmpresaButton'
 import { FolhaInferior } from '@/components/ui/FolhaInferior'
+import { EditarDadosEmpresaForm } from './_components/EditarDadosEmpresaForm'
+import { obterDadosEditaveisEmpresa } from '@/lib/actions/empresa-dados'
 import { Icone } from '@/components/ui/Icone'
 import { MosaicoSelect } from '@/components/ui/MosaicoSelect'
 const CTA_BASE = 'inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-lg px-5 text-base font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 '
@@ -37,6 +39,7 @@ export default async function EmpresaPainelPage({ searchParams }: { searchParams
   const { empresa: empresaSolicitada } = await searchParams
   const company = await getUserCompany(empresaSolicitada)
   if (!company) redirect('/empresa/painel')
+  const dadosEmpresa = await obterDadosEditaveisEmpresa(company.id)
   const [vagas, candidaturas, resultadoConversas] = await Promise.all([getUserVagas(company.id), listarCandidaturasDaEmpresa(company.id), listarConversas()])
   const queryEmpresa = '?empresa=' + encodeURIComponent(company.id)
   const conversasEmpresa = resultadoConversas.success ? resultadoConversas.data.filter((conversa) => conversa.papel === 'empresa' && conversa.empresa_id === company.id) : []
@@ -102,7 +105,8 @@ export default async function EmpresaPainelPage({ searchParams }: { searchParams
           <Link href={'/empresa/painel/candidaturas' + queryEmpresa} className={'mt-3 ' + BOTAO_ENTRAR}>Ver candidaturas</Link>
         </section>
 
-        <FolhaInferior icone="user" rotulo="Dados e configurações" resumo="Sector, localização e conta">
+        <FolhaInferior icone="user" rotulo="Dados e configurações" resumo="Editar dados da empresa e conta">
+          {dadosEmpresa ? <EditarDadosEmpresaForm empresaId={company.id} dados={dadosEmpresa} /> : <p className="text-sm text-neutral-700 dark:text-neutral-300">Não foi possível carregar os dados da empresa.</p>}
           <dl className="grid grid-cols-2 gap-3 text-sm">
             <div><dt className="text-xs text-neutral-700 dark:text-neutral-300">Sector</dt><dd className="font-medium text-ink dark:text-neutral-100">{company.sector ?? 'Não indicado'}</dd></div>
             <div><dt className="text-xs text-neutral-700 dark:text-neutral-300">Localização</dt><dd className="font-medium text-ink dark:text-neutral-100">{[company.province, company.city].filter(Boolean).join(' · ') || 'Não indicada'}</dd></div>

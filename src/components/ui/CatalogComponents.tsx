@@ -6,7 +6,6 @@ import { linkWhatsApp } from '@/lib/telefone';
 import Link from 'next/link';
 import { AppImage } from './AppImage';
 import { Avatar } from './Avatar';
-import { CompanyLogo } from './CompanyLogo';
 import { Button } from './Button';
 import { Card } from './Card';
 import { Badge } from './Badge';
@@ -151,10 +150,10 @@ export function ProductCard({ product }: { product: ProductCardData }) {
       {product.location && <p className="text-sm text-neutral-600 dark:text-cream-text">⌖ {product.location}</p>}
       {typeof product.distanceKm === 'number' && <p className="text-sm font-semibold text-orange-700 dark:text-orange-300">Aproximadamente {product.distanceKm} km</p>}
       {product.fulfilment && <InfoChip>{product.fulfilment}</InfoChip>}
-      {product.rating ? <p className="text-sm text-amber-600" aria-label={product.rating.media.toFixed(1) + ' de 5 estrelas, ' + product.rating.total + ' avaliações'}>{'★'.repeat(Math.round(product.rating.media))}{'☆'.repeat(5-Math.round(product.rating.media))} <span className="text-neutral-500">({product.rating.total})</span></p> : <p className="text-sm text-neutral-500">Sem avaliações</p>}
+      {product.rating && <p className="text-sm text-amber-600" aria-label={product.rating.media.toFixed(1) + ' de 5 estrelas, ' + product.rating.total + ' avaliações'}>{'★'.repeat(Math.round(product.rating.media))}{'☆'.repeat(5-Math.round(product.rating.media))} <span className="text-neutral-500">({product.rating.total})</span></p>}
       <div className="mt-auto space-y-3 border-t border-card-border pt-3">
         {product.companyName ? (product.companyHref ? <Link href={product.companyHref} className="relative z-10 inline-flex min-h-11 items-center text-sm font-semibold text-ink hover:text-orange-600 dark:text-cream">{product.companyName}</Link> : <span className="inline-flex min-h-8 text-sm font-semibold text-ink dark:text-cream">{product.companyName}</span>) : null}
-        <div className="relative z-10 grid grid-cols-3 gap-2"><ContactCTA whatsapp={product.whatsapp} message={`Olá! Tenho interesse em ${product.name}.`} className="w-full px-1 text-center text-xs" />{product.mapHref && <a href={product.mapHref} target="_blank" rel="noreferrer" className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-card-border px-1 text-center text-xs font-semibold">Ver no mapa</a>}<Link href={product.href} className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-orange-500 px-1 text-center text-xs font-semibold text-ink">Ver detalhes</Link></div>
+        <div className="relative z-10 flex gap-2"><ContactCTA whatsapp={product.whatsapp} message={`Olá! Tenho interesse em ${product.name}.`} className="min-w-0 flex-1 px-1 text-center text-xs" />{product.mapHref && <a href={product.mapHref} target="_blank" rel="noreferrer" className="inline-flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-lg border border-card-border px-1 text-center text-xs font-semibold">Ver no mapa</a>}</div>
       </div>
     </div>
   </Card>;
@@ -195,17 +194,20 @@ export interface CompanyCardData {
 }
 
 export function CompanyCard({ company, contactAction }: { company: CompanyCardData; contactAction?: ReactNode }) {
-  return <Card padding="md" className="flex h-full flex-col gap-3">
-    <div className="flex items-start gap-3">
-      <CompanyLogo src={company.logo} alt={company.name} name={company.name} width={56} height={56} className="h-14 w-14 shrink-0 rounded-lg" />
-      <div className="min-w-0 flex-1"><h3 className="line-clamp-2 font-semibold text-ink dark:text-cream"><Link href={company.href} className="hover:text-orange-600">{company.name}</Link></h3>
-        {company.category && <p className="mt-1 text-sm text-neutral-600 dark:text-cream-text">{company.category}</p>}
+  return <Card padding="none" className="relative flex h-full flex-col overflow-hidden focus-within:ring-2 focus-within:ring-orange-500">
+    <Link href={company.href} tabIndex={-1} aria-hidden="true" className="group block">
+      <div className="aspect-[4/3] overflow-hidden bg-neutral-100 dark:bg-neutral-800">
+        <AppImage src={company.logo} alt={company.name} width={800} height={600} className="h-full w-full object-contain p-6 transition-transform duration-300 group-hover:scale-[1.03]" fallback={<span className="flex h-full items-center justify-center text-4xl text-neutral-600 dark:text-neutral-400" aria-hidden="true">🏢</span>} />
       </div>
-    </div>
-    {company.location && <p className="text-sm text-neutral-600 dark:text-cream-text">⌖ {company.location}</p>}
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      {typeof company.rating === 'number' ? <Rating media={company.rating} total={company.reviewCount ?? 0} size="sm" /> : <RatingBadge average={0} total={0} />}
-      {contactAction ?? <ContactCTA whatsapp={company.whatsapp} />}
+    </Link>
+    <div className="flex flex-1 flex-col gap-2 p-4">
+      <h3 className="line-clamp-2 text-base font-semibold text-ink dark:text-cream"><Link href={company.href} className="hover:text-orange-600 after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{company.name}</Link></h3>
+      {company.category && <p className="text-sm text-neutral-600 dark:text-cream-text">{company.category}</p>}
+      {company.location && <p className="text-sm text-neutral-600 dark:text-cream-text">⌖ {company.location}</p>}
+      {typeof company.rating === 'number' && <p className="text-sm text-amber-600" aria-label={company.rating.toFixed(1) + ' de 5 estrelas, ' + (company.reviewCount ?? 0) + ' avaliações'}>{'★'.repeat(Math.round(company.rating))}{'☆'.repeat(5-Math.round(company.rating))} <span className="text-neutral-500">({company.reviewCount ?? 0})</span></p>}
+      <div className="mt-auto space-y-3 border-t border-card-border pt-3">
+        <div className="relative z-10 flex gap-2">{contactAction ?? <ContactCTA whatsapp={company.whatsapp} className="min-w-0 flex-1 px-1 text-center text-xs" />}</div>
+      </div>
     </div>
   </Card>;
 }

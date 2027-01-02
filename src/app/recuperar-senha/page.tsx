@@ -54,9 +54,6 @@ export default function RecuperarSenhaPage() {
         <h1 className="text-2xl font-semibold text-center mb-2 text-ink dark:text-cream">
           Recuperar senha
         </h1>
-        <p className="text-center text-neutral-600 dark:text-cream-text mb-6">
-          Introduza o e-mail da sua conta para receber um link de recuperação.
-        </p>
 
         {sucesso ? (
           <div className="mb-4 rounded-lg bg-green-100 p-3 text-sm text-green-800 dark:bg-green-900 dark:text-green-200">
