@@ -25,7 +25,7 @@ export default async function ContaPerfilPage({searchParams}:{searchParams:Promi
     <label className="block space-y-1.5 text-sm font-medium">Nome completo<input name="nome" defaultValue={data.profile.nome??''} required minLength={2} maxLength={80} autoComplete="name" className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base dark:border-slate-700 dark:bg-slate-950"/></label>
     <label className="block space-y-1.5 text-sm font-medium">Morada<input name="morada" defaultValue={data.profile.morada??''} required minLength={5} maxLength={240} autoComplete="street-address" className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base dark:border-slate-700 dark:bg-slate-950"/></label>
     <label className="block space-y-1.5 text-sm font-medium">Telefone<input name="telefone" type="tel" defaultValue={data.profile.telefone??''} required minLength={7} maxLength={20} autoComplete="tel" className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base dark:border-slate-700 dark:bg-slate-950"/></label>
-    <button type="submit" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-orange-600 px-5 text-sm font-semibold text-white hover:bg-orange-700">Guardar dados</button>
+    <FormSubmitButton pendingText="A guardar…" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-orange-600 px-5 text-sm font-semibold text-white hover:bg-orange-700 disabled:opacity-70">Guardar dados</FormSubmitButton>
    </form>
   </section>
  }

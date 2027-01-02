@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { PROVINCIAS_ANGOLA, municipiosDeProvincia } from '@/lib/listas-selecao'
+import { IosSpinner } from '@/components/ui/IosSpinner'
 
 import { MosaicoSelect } from '@/components/ui/MosaicoSelect'
 type Props = {
@@ -85,7 +86,8 @@ export function LocalizacaoPicker({
           {opcao === 'automatica' && (
             <div className="mt-4">
               <p className="text-sm text-neutral-600 dark:text-cream-text">A localização aproximada será arredondada a duas casas decimais antes de ser enviada. Não guardamos coordenadas exactas.</p>
-              <button type="button" disabled={pendente} onClick={obterLocalizacao} className="mt-3 min-h-10 rounded-lg border border-card-border px-4 py-2 text-sm font-semibold disabled:opacity-50">
+              <button type="button" disabled={pendente} onClick={obterLocalizacao} className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-lg border border-card-border px-4 py-2 text-sm font-semibold disabled:opacity-50">
+                {pendente && <IosSpinner className="h-4 w-4" />}
                 {pendente ? 'A obter localização...' : 'Obter localização aproximada'}
               </button>
               {latitude !== null && longitude !== null && <p className="mt-2 text-sm text-green-700 dark:text-green-300">Localização aproximada obtida.</p>}
@@ -96,7 +98,8 @@ export function LocalizacaoPicker({
         <>
           <h3 className="font-semibold text-ink dark:text-cream">Geolocalização aproximada (opcional)</h3>
           <p className="mt-1 text-sm text-neutral-600 dark:text-cream-text">Complementa a província e o município obrigatórios. Só são usadas coordenadas arredondadas a duas casas decimais.</p>
-          <button type="button" disabled={pendente} onClick={obterLocalizacao} className="mt-3 min-h-10 rounded-lg border border-card-border px-4 py-2 text-sm font-semibold disabled:opacity-50">
+          <button type="button" disabled={pendente} onClick={obterLocalizacao} className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-lg border border-card-border px-4 py-2 text-sm font-semibold disabled:opacity-50">
+            {pendente && <IosSpinner className="h-4 w-4" />}
             {pendente ? 'A obter localização...' : 'Adicionar localização aproximada'}
           </button>
           {latitude !== null && longitude !== null && <p className="mt-2 text-sm text-green-700 dark:text-green-300">Localização aproximada adicionada.</p>}

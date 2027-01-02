@@ -107,7 +107,7 @@ export function ServiceModerationActions({ serviceId, serviceTitulo, currentEsta
       {error && <div className="text-red-600 dark:text-red-400 text-sm" role="alert">{error}</div>}
       {success && <div className="text-green-600 dark:text-green-400 text-sm" role="status">{success}</div>}
       {acoes}
-      <Button variant="destructive" size="sm" disabled={isPending} onClick={eliminar}>
+      <Button variant="destructive" size="sm" loading={isPending} disabled={isPending} onClick={eliminar}>
         {isPending ? 'A eliminar…' : 'Eliminar'}
       </Button>
     </div>

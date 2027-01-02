@@ -85,7 +85,7 @@ export default function RecuperarSenhaPage() {
 
           <TurnstileWidget onToken={setCaptchaToken} resetSignal={captchaReset} />
 
-          <Button type="submit" className="w-full" disabled={isLoading}>
+          <Button type="submit" className="w-full" loading={isLoading} disabled={isLoading}>
             {isLoading ? 'A enviar...' : 'Enviar link de recuperação'}
           </Button>
         </form>

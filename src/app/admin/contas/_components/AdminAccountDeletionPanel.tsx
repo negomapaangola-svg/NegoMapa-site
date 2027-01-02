@@ -3,6 +3,7 @@
 import * as React from 'react'
 import { useRouter } from 'next/navigation'
 import { eliminarContaAdmin, type DeletionAuditEntry, type DeletionCandidate } from '@/lib/actions/admin-account-deletion'
+import { IosSpinner } from '@/components/ui/IosSpinner'
 
 type Props = {
   accounts: DeletionCandidate[]
@@ -151,7 +152,8 @@ export function AdminAccountDeletionPanel({ accounts, audit }: Props) {
 
           <div className="flex flex-col gap-2 sm:flex-row">
             <button type="button" onClick={confirmDeletion} disabled={pending || reason.trim().length < 10 || confirmation !== 'SUSPENDER'}
-              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-red-700 bg-red-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:border-red-600 dark:bg-red-700 dark:hover:bg-red-600 dark:focus-visible:ring-offset-slate-900">
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-red-700 bg-red-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:border-red-600 dark:bg-red-700 dark:hover:bg-red-600 dark:focus-visible:ring-offset-slate-900">
+              {pending && <IosSpinner className="h-4 w-4" />}
               {pending ? 'A suspender…' : 'Confirmar suspensão segura'}
             </button>
             <button type="button" onClick={cancelConfirmation} disabled={pending}

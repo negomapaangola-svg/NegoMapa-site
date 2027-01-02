@@ -206,7 +206,7 @@ export function ProfissionaisAdminList({ profissionais }: Props) {
             </div>
           )}
           <div className="flex flex-col gap-2 sm:flex-row">
-            <Button variant={acao.tipo === 'aprovado' ? 'primary' : 'destructive'} aria-label={`${TITULO_CONFIRMACAO[acao.tipo]} de ${acao.profissional.nome}`} size="sm" disabled={pending} onClick={confirmar}>
+            <Button variant={acao.tipo === 'aprovado' ? 'primary' : 'destructive'} aria-label={`${TITULO_CONFIRMACAO[acao.tipo]} de ${acao.profissional.nome}`} size="sm" loading={pending} disabled={pending} onClick={confirmar}>
               {pending ? 'A guardar…' : 'Confirmar'}
             </Button>
             <Button variant="outline" size="sm" disabled={pending} onClick={cancelar}>Cancelar</Button>

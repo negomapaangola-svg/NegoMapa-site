@@ -7,12 +7,14 @@ import {
   type DecisaoMudancaTipoConta,
   type PedidoMudancaTipoConta,
 } from '@/lib/actions/conta-tipo'
+import { IosSpinner } from '@/components/ui/IosSpinner'
 
 export function PedidosTipoContaList({ pedidos, historico }: { pedidos: PedidoMudancaTipoConta[]; historico: DecisaoMudancaTipoConta[] }) {
   const [motivos, setMotivos] = useState<Record<string, string>>({})
   const [mensagem, setMensagem] = useState('')
   const [erro, setErro] = useState('')
   const [pendente, startTransition] = useTransition()
+  const [emCurso, setEmCurso] = useState<{ id: string; decisao: 'approve' | 'reject' } | null>(null)
   const router = useRouter()
 
   function avaliar(id: string, decisao: 'approve' | 'reject') {
@@ -23,8 +25,10 @@ export function PedidosTipoContaList({ pedidos, historico }: { pedidos: PedidoMu
       setErro('Indique um motivo entre 10 e 1000 caracteres para aprovar ou rejeitar.')
       return
     }
+    setEmCurso({ id, decisao })
     startTransition(async () => {
       const resultado = await avaliarPedidoMudancaTipoConta(id, decisao, motivo)
+      setEmCurso(null)
       if (!resultado.ok) {
         setErro(resultado.message)
         return
@@ -67,10 +71,12 @@ export function PedidosTipoContaList({ pedidos, historico }: { pedidos: PedidoMu
             />
           </label>
           <div className="flex flex-wrap gap-3">
-            <button type="button" disabled={pendente} onClick={() => avaliar(pedido.id, 'approve')} className="inline-flex min-h-10 items-center rounded-lg bg-emerald-700 px-4 text-sm font-semibold text-white disabled:opacity-50">
+            <button type="button" disabled={pendente} onClick={() => avaliar(pedido.id, 'approve')} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-emerald-700 px-4 text-sm font-semibold text-white disabled:opacity-50">
+              {emCurso?.id === pedido.id && emCurso.decisao === 'approve' && <IosSpinner className="h-4 w-4" />}
               Aprovar pedido
             </button>
-            <button type="button" disabled={pendente} onClick={() => avaliar(pedido.id, 'reject')} className="inline-flex min-h-10 items-center rounded-lg border border-red-300 px-4 text-sm font-semibold text-red-700 disabled:opacity-50 dark:border-red-900 dark:text-red-300">
+            <button type="button" disabled={pendente} onClick={() => avaliar(pedido.id, 'reject')} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-red-300 px-4 text-sm font-semibold text-red-700 disabled:opacity-50 dark:border-red-900 dark:text-red-300">
+              {emCurso?.id === pedido.id && emCurso.decisao === 'reject' && <IosSpinner className="h-4 w-4" />}
               Rejeitar pedido
             </button>
           </div>

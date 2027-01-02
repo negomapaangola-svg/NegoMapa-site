@@ -282,6 +282,7 @@ export function FileUpload({ bucket, folder, onUpload, label, accept, currentUrl
               <Button
                 variant="primary"
                 onClick={handleUpload}
+                loading={(status as UploadStatus) === 'loading'}
                 disabled={(status as UploadStatus) === 'loading'}
                 className="flex-1"
               >

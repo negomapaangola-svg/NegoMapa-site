@@ -39,7 +39,7 @@ export function AdminProdutoDeleteButton({
   return (
     <div className="mt-3 flex flex-col items-start gap-1">
       {modalConfirmacao}
-      <Button variant="destructive" size="sm" disabled={pending} onClick={eliminar}>
+      <Button variant="destructive" size="sm" loading={pending} disabled={pending} onClick={eliminar}>
         {pending ? 'A eliminar…' : 'Eliminar'}
       </Button>
       {error && <p role="alert" className="text-xs text-red-600 dark:text-red-400">{error}</p>}
