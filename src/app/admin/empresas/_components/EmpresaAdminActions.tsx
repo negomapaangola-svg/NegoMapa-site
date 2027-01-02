@@ -8,16 +8,30 @@ import { useToast } from '@/components/ui/ToastProvider'
 import { useConfirmarAcao } from '@/components/ui/ConfirmarAcao'
 
 type Props = { empresaId: string; isApproved: boolean }
+type AcaoEmCurso = 'aprovar' | 'rejeitar' | 'suspender' | 'eliminar'
 
 export function EmpresaAdminActions({ empresaId, isApproved }: Props) {
   const router = useRouter()
   const { toast } = useToast()
   const [pending, startTransition] = React.useTransition()
+  const [acaoEmCurso, setAcaoEmCurso] = React.useState<AcaoEmCurso | null>(null)
   const [eliminado, setEliminado] = React.useState(false)
   const { confirmar, modalConfirmacao } = useConfirmarAcao()
 
-  function run(action: (id: string) => Promise<{ success: boolean; error?: string }>) {
+  /** Corre a tarefa numa transição e mantém a indicação da ação que está em curso. */
+  function executar(acao: AcaoEmCurso, tarefa: () => Promise<void>) {
+    setAcaoEmCurso(acao)
     startTransition(async () => {
+      try {
+        await tarefa()
+      } finally {
+        setAcaoEmCurso(null)
+      }
+    })
+  }
+
+  function run(acao: AcaoEmCurso, action: (id: string) => Promise<{ success: boolean; error?: string }>) {
+    executar(acao, async () => {
       try {
         const result = await action(empresaId)
         if (result.success) {
@@ -39,7 +53,7 @@ export function EmpresaAdminActions({ empresaId, isApproved }: Props) {
       toast({ type: 'error', title: 'Motivo demasiado curto', description: 'O motivo deve ter pelo menos 10 caracteres.' })
       return
     }
-    startTransition(async () => {
+    executar('rejeitar', async () => {
       try {
         const result = await rejeitarEmpresa(empresaId, motivo)
         if (result.success) {
@@ -61,7 +75,7 @@ export function EmpresaAdminActions({ empresaId, isApproved }: Props) {
       textoConfirmar: 'Suspender',
       destrutiva: true,
     }))) return
-    run(suspenderEmpresa)
+    run('suspender', suspenderEmpresa)
   }
 
   async function eliminar() {
@@ -71,7 +85,7 @@ export function EmpresaAdminActions({ empresaId, isApproved }: Props) {
       textoConfirmar: 'Eliminar',
       destrutiva: true,
     }))) return
-    startTransition(async () => {
+    executar('eliminar', async () => {
       try {
         const result = await eliminarConteudoAdmin('empresa', empresaId)
         if (result.success) {
@@ -95,16 +109,16 @@ export function EmpresaAdminActions({ empresaId, isApproved }: Props) {
       {isApproved ? (
         <div className="flex flex-col gap-2 sm:flex-row">
           <span className="self-center text-sm font-semibold text-green-700 dark:text-green-400">Aprovada</span>
-          <Button variant="destructive" size="sm" disabled={pending} onClick={suspender} className="min-h-10 w-full sm:w-auto">Suspender</Button>
+          <Button variant="destructive" size="sm" loading={acaoEmCurso === 'suspender'} disabled={pending} onClick={suspender} className="min-h-10 w-full sm:w-auto">Suspender</Button>
         </div>
       ) : (
         <div className="flex flex-col gap-2 sm:flex-row">
-          <Button variant="primary" size="sm" disabled={pending} onClick={() => run(aprovarEmpresa)} className="min-h-10 w-full sm:w-auto">Aprovar</Button>
-          <Button variant="destructive" size="sm" disabled={pending} onClick={reject} className="min-h-10 w-full sm:w-auto">Rejeitar</Button>
+          <Button variant="primary" size="sm" loading={acaoEmCurso === 'aprovar'} disabled={pending} onClick={() => run('aprovar', aprovarEmpresa)} className="min-h-10 w-full sm:w-auto">Aprovar</Button>
+          <Button variant="destructive" size="sm" loading={acaoEmCurso === 'rejeitar'} disabled={pending} onClick={reject} className="min-h-10 w-full sm:w-auto">Rejeitar</Button>
         </div>
       )}
-      <Button variant="destructive" size="sm" disabled={pending} onClick={eliminar} className="min-h-10 w-full sm:w-auto">
-        {pending ? 'A eliminar…' : 'Eliminar'}
+      <Button variant="destructive" size="sm" loading={acaoEmCurso === 'eliminar'} disabled={pending} onClick={eliminar} className="min-h-10 w-full sm:w-auto">
+        {acaoEmCurso === 'eliminar' ? 'A eliminar…' : 'Eliminar'}
       </Button>
     </div>
   )
