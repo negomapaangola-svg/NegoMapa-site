@@ -18,7 +18,7 @@ export const ITENS_NAVEGACAO: ItemNavegacao[] = [
  {id:'cadastrar-profissional',rotulo:'Cadastrar profissional',rota:'/cadastrar-profissional',regras:['cliente_sem_perfil'],locais:[]},
  {id:'entrar',rotulo:'Entrar',rota:'/login',regras:['visitante'],locais:['menu_mobile']},
  {id:'registar',rotulo:'Registar',rota:'/registar',regras:['visitante'],locais:['menu_mobile']},
- {id:'minha-conta',rotulo:'Conta',rota:'/conta',regras:['utilizador'],locais:['cabecalho','menu_mobile']},
+ {id:'minha-conta',rotulo:'Conta',rota:'/conta',regras:['utilizador'],locais:[]},
  {id:'perfil',rotulo:'Perfil',rota:'/conta/perfil',regras:['utilizador'],locais:['menu_mobile']},
  {id:'configuracoes',rotulo:'Configurações',rota:'/conta/configuracoes',regras:['utilizador'],locais:['menu_mobile']},
  {id:'candidaturas',rotulo:'Candidaturas',rota:'/candidaturas',regras:['cliente'],locais:['menu_mobile']},
@@ -61,6 +61,6 @@ export function podeVerItem(item: ItemNavegacao, c: ContextoNavegacao): boolean 
 export const GRUPOS_MENU_MOBILE = [
  {id:'explorar',titulo:'Explorar',itens:['inicio','descobrir','servicos','profissionais','empresas','produtos','vagas']},
  {id:'publicar',titulo:'Publicar',itens:['publicar-servico','publicar-vaga','cadastrar-empresa','cadastrar-profissional']},
- {id:'conta',titulo:'A minha conta',itens:['minha-conta','perfil','candidaturas','mensagens','pedidos','painel-profissional','painel-empresa','pedidos-empresa','administracao','eliminar-conta','entrar','registar','sair']},
+ {id:'conta',titulo:'A minha conta',itens:['perfil','candidaturas','mensagens','pedidos','painel-profissional','painel-empresa','pedidos-empresa','administracao','eliminar-conta','entrar','registar','sair']},
  {id:'configuracoes',titulo:'Configurações',itens:['configuracoes','notificacoes','preferencias']},
 ] as const
