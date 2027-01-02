@@ -127,7 +127,7 @@ export function LocalizacaoPreferenciasForm({
           {mensagemLocal && <p role="status" className={okLocal ? 'text-sm text-green-700 dark:text-green-300' : 'text-sm text-red-700 dark:text-red-300'}>{mensagemLocal}</p>}
           <div className="flex flex-wrap gap-3">
             <Button type="submit" loading={pendenteLocal} disabled={pendenteLocal}>Guardar localização</Button>
-            <Button type="button" variant="outline" disabled={pendenteLocal} onClick={removerLocal}>Remover localização e consentimento</Button>
+            <Button type="button" variant="outline" loading={pendenteLocal} disabled={pendenteLocal} onClick={removerLocal}>Remover localização e consentimento</Button>
           </div>
         </form>
       </section>

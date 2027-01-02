@@ -2,7 +2,6 @@ import { MainLayout } from '@/components/layout/MainLayout';
 import { HomeHero } from '@/components/home/HomeHero';
 import { HomeSearch } from '@/components/home/HomeSearch';
 import { HomeAtalhos } from '@/components/home/HomeAtalhos';
-import { HomeMobileNav } from '@/components/home/HomeMobileNav';
 import { HomeCaminhos } from '@/components/home/HomeCaminhos';
 import { HomeComoFunciona } from '@/components/home/HomeComoFunciona';
 import { HomeConfianca } from '@/components/home/HomeConfianca';
@@ -51,7 +50,6 @@ export default async function Home() {
           <HomeConfianca />
           <HomeCtaFinal />
         </div>
-        <HomeMobileNav />
       </div>
     </MainLayout>
   );

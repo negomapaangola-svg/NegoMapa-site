@@ -7,6 +7,7 @@ import { getUser, isAdmin } from '@/lib/auth'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { logoutAction } from '@/lib/actions/logout'
 import { FormConfirmado } from '@/components/ui/ConfirmarAcao'
+import { FormSubmitButton } from '@/components/ui/FormSubmitButton'
 import { CONFIRMAR_TERMINAR_SESSAO } from '@/lib/confirmacoes'
 
 export const metadata: Metadata = {
@@ -86,9 +87,9 @@ export default async function EstadoCandidaturaPage() {
             )}
             {candidatura.status === 'pending' && (
               <FormConfirmado action={logoutAction} confirmacao={CONFIRMAR_TERMINAR_SESSAO}>
-                <button type="submit" className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-card-border px-4 py-2 text-sm font-semibold text-ink dark:text-cream">
+                <FormSubmitButton pendingText="A terminar sessão…" className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-card-border px-4 py-2 text-sm font-semibold text-ink dark:text-cream">
                   Terminar sessão
-                </button>
+                </FormSubmitButton>
               </FormConfirmado>
             )}
             <Link href="/" className="text-center text-sm font-medium text-orange-700 hover:underline dark:text-orange-400">Voltar ao início</Link>

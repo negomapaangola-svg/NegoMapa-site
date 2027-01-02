@@ -19,6 +19,17 @@ function IconePerfil() {
   return <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5"><circle cx="12" cy="8" r="3.5" /><path d="M5 21v-2a7 7 0 0 1 14 0v2" /></svg>
 }
 
+/** Imagem de perfil quando existe; senão, a primeira letra do nome; senão, o ícone genérico. */
+function AvatarConta({ nome, avatarUrl }: { nome?: string | null; avatarUrl?: string | null }) {
+  const [imagemFalhou, setImagemFalhou] = useState(false)
+  const inicial = nome?.trim().charAt(0).toUpperCase()
+  if (avatarUrl && !imagemFalhou) {
+    return <img src={avatarUrl} alt="" onError={() => setImagemFalhou(true)} className="h-full w-full rounded-full object-cover" />
+  }
+  if (inicial) return <span aria-hidden="true" className="text-sm font-semibold">{inicial}</span>
+  return <IconePerfil />
+}
+
 export function AuthUserMenu({ variante = 'cabecalho', onNavigate }: { variante?: 'cabecalho' | 'lista'; onNavigate?: () => void }) {
   const [contexto, setContexto] = useState<Contexto | null>(null)
   const [aberto, setAberto] = useState(false)
@@ -65,7 +76,7 @@ export function AuthUserMenu({ variante = 'cabecalho', onNavigate }: { variante?
     if (!contexto.autenticado) return <Link href="/login" aria-label="Entrar na conta" title="Entrar" className="inline-flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-card-border bg-white/70 text-navy transition-colors hover:border-orange-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:bg-navy-dark/70 dark:text-cream"><IconePerfil /></Link>
     const itemPerfil = ITENS_NAVEGACAO.find((i) => i.id === 'perfil')!
     return <div className="relative shrink-0">
-      <button type="button" onClick={() => setAberto((valor) => !valor)} aria-expanded={aberto} aria-haspopup="true" aria-label="Abrir menu da conta" title="A minha conta" className="inline-flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-card-border bg-white/70 text-navy transition-colors hover:border-orange-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:bg-navy-dark/70 dark:text-cream"><IconePerfil /></button>
+      <button type="button" onClick={() => setAberto((valor) => !valor)} aria-expanded={aberto} aria-haspopup="true" aria-label="Abrir menu da conta" title="A minha conta" className="inline-flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-card-border bg-white/70 text-navy transition-colors hover:border-orange-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:bg-navy-dark/70 dark:text-cream"><AvatarConta nome={contexto.nome} avatarUrl={contexto.avatarUrl} /></button>
       {aberto && <div aria-label="Menu da conta" className="absolute right-0 top-14 z-[250] w-64 rounded-xl border border-card-border bg-white p-3 shadow-xl dark:bg-neutral-900">
         <div className="px-3 pb-2 text-xs text-neutral-500">A minha conta</div>
         <div className="space-y-1">

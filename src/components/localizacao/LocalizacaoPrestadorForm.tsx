@@ -52,7 +52,7 @@ export function LocalizacaoPrestadorForm({ tipo, entidadeId }: Props) {
         />
       </div>
       <div className="mt-3 flex flex-wrap gap-3">
-        <Button type="button" variant="outline" disabled={pendente} onClick={remover}>
+        <Button type="button" variant="outline" loading={pendente} disabled={pendente} onClick={remover}>
           Remover localização
         </Button>
       </div>

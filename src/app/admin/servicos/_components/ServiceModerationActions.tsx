@@ -20,6 +20,8 @@ interface ServiceModerationActionsProps {
 export function ServiceModerationActions({ serviceId, serviceTitulo, currentEstado, onStateChange }: ServiceModerationActionsProps) {
   const router = useRouter();
   const [isPending, setIsPending] = useState(false);
+  // Rótulo da ação em curso (ex.: 'Aprovar', 'Eliminar'), para mostrar o spinner só nesse botão.
+  const [acaoEmCurso, setAcaoEmCurso] = useState<string | null>(null);
   const [eliminado, setEliminado] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -51,9 +53,11 @@ export function ServiceModerationActions({ serviceId, serviceTitulo, currentEsta
 
     clearMessages();
     setIsPending(true);
+    setAcaoEmCurso(actionLabel);
 
     const result: ActionResult = await action(serviceId);
     setIsPending(false);
+    setAcaoEmCurso(null);
 
     if (result.success) {
       setSuccess(`Serviço ${actionLabel.toLowerCase()} com sucesso.`);
@@ -75,8 +79,10 @@ export function ServiceModerationActions({ serviceId, serviceTitulo, currentEsta
 
     clearMessages();
     setIsPending(true);
+    setAcaoEmCurso('Eliminar');
     const result = await eliminarConteudoAdmin('servico', serviceId);
     setIsPending(false);
+    setAcaoEmCurso(null);
 
     if (result.success) {
       setEliminado(true);
@@ -88,17 +94,19 @@ export function ServiceModerationActions({ serviceId, serviceTitulo, currentEsta
 
   if (eliminado) return null;
 
+  const emCurso = (rotulo: string) => isPending && acaoEmCurso === rotulo;
+
   const acoes = currentEstado === 'pendente' ? (
     <>
-      <Button variant="primary" size="sm" disabled={isPending} onClick={() => handleAction(approveService, 'aprovado', 'Aprovar', false)}>Aprovar</Button>
-      <Button variant="destructive" size="sm" disabled={isPending} onClick={() => handleAction(rejectService, 'rejeitado', 'Rejeitar', true)}>Rejeitar</Button>
+      <Button variant="primary" size="sm" loading={emCurso('Aprovar')} disabled={isPending} onClick={() => handleAction(approveService, 'aprovado', 'Aprovar', false)}>Aprovar</Button>
+      <Button variant="destructive" size="sm" loading={emCurso('Rejeitar')} disabled={isPending} onClick={() => handleAction(rejectService, 'rejeitado', 'Rejeitar', true)}>Rejeitar</Button>
     </>
   ) : currentEstado === 'aprovado' ? (
-    <Button variant="outline" size="sm" disabled={isPending} onClick={() => handleAction(suspendService, 'suspenso', 'Suspender', true)}>Suspender</Button>
+    <Button variant="outline" size="sm" loading={emCurso('Suspender')} disabled={isPending} onClick={() => handleAction(suspendService, 'suspenso', 'Suspender', true)}>Suspender</Button>
   ) : currentEstado === 'rejeitado' ? (
-    <Button variant="primary" size="sm" disabled={isPending} onClick={() => handleAction(approveService, 'aprovado', 'Aprovar', false)}>Aprovar</Button>
+    <Button variant="primary" size="sm" loading={emCurso('Aprovar')} disabled={isPending} onClick={() => handleAction(approveService, 'aprovado', 'Aprovar', false)}>Aprovar</Button>
   ) : currentEstado === 'suspenso' ? (
-    <Button variant="primary" size="sm" disabled={isPending} onClick={() => handleAction(reactivateService, 'aprovado', 'Reativar', false)}>Reativar</Button>
+    <Button variant="primary" size="sm" loading={emCurso('Reativar')} disabled={isPending} onClick={() => handleAction(reactivateService, 'aprovado', 'Reativar', false)}>Reativar</Button>
   ) : null;
 
   return (
@@ -107,8 +115,8 @@ export function ServiceModerationActions({ serviceId, serviceTitulo, currentEsta
       {error && <div className="text-red-600 dark:text-red-400 text-sm" role="alert">{error}</div>}
       {success && <div className="text-green-600 dark:text-green-400 text-sm" role="status">{success}</div>}
       {acoes}
-      <Button variant="destructive" size="sm" disabled={isPending} onClick={eliminar}>
-        {isPending ? 'A eliminar…' : 'Eliminar'}
+      <Button variant="destructive" size="sm" loading={emCurso('Eliminar')} disabled={isPending} onClick={eliminar}>
+        {isPending && acaoEmCurso === 'Eliminar' ? 'A eliminar…' : 'Eliminar'}
       </Button>
     </div>
   );
