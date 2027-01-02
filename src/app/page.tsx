@@ -51,7 +51,7 @@ export default async function Home() {
           <HomeConfianca />
           <HomeCtaFinal />
         </div>
-        <HomeMobileNav />
+        <HomeMobileNav podePublicar={Boolean(contexto && (eProfissionalAprovado(contexto) || eEmpresaAprovada(contexto)))} />
       </div>
     </MainLayout>
   );

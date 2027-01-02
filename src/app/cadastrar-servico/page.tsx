@@ -75,7 +75,9 @@ export default async function CadastrarServicoPage() {
   }
 
   if (contexto.empresa) redirect('/empresa/painel')
-  if (contexto.accountType && contexto.accountType !== 'cliente' && !contexto.profissional) redirect('/')
+  // Contas cliente não publicam serviços: não mostrar o formulário de perfil profissional.
+  if (contexto.accountType === 'cliente') redirect('/cadastrar-profissional')
+  if (contexto.accountType && !contexto.profissional) redirect('/')
 
   const [profile, categorias] = await Promise.all([getProfile(), getCategories()])
 
